@@ -27,7 +27,7 @@ clears the open Sonar issues
 | Feature | Epic | State |
 | -- | -- | -- |
 | [F34.1 — Explicit client errors](../../specs/epics/E34-explicit-client-errors/F34.1-explicit-client-errors.md) | E34 | New |
-| [F35.1 — kiln pin to 9f1a6036](../../specs/epics/E35-release-13-maintenance/F35.1-kiln-pin.md) | E35 | New |
+| [F35.1 — kiln pin to 9f1a6036](../../specs/epics/E35-release-13-maintenance/F35.1-kiln-pin.md) | E35 | Closed |
 | [F35.2 — Sonar debt](../../specs/epics/E35-release-13-maintenance/F35.2-sonar-debt.md) | E35 | New |
 
 <!-- END derived scope -->
@@ -45,10 +45,10 @@ None so far.
 
 ## Progress
 
-E34 and E35 are elaborated. S35.1.1, the kiln pin, goes first, so every story
-after it validates on the new kiln. Dependabot pull request
-[#45](https://github.com/rn-forge/pykit/pull/45), deferred from Release 12, is
-taken at the cut.
+F35.1 is closed: kiln is pinned at `9f1a6036`, with the Pages deploy retry, the
+epic-list fix and E21's security evidence. S34.1.1 and S35.2.1 are next.
+Dependabot pull request [#45](https://github.com/rn-forge/pykit/pull/45),
+deferred from Release 12, is taken at the cut.
 
 ## Commits
 

@@ -4,6 +4,7 @@
       "begin_marker": null,
       "content_hash": "3f9ecf7da46a1c1ba04fcb6816c6785979cdd3a7e8b19f4a898da06877faba3e",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": ".editorconfig"
     },
@@ -11,6 +12,7 @@
       "begin_marker": null,
       "content_hash": "142b186bbb42bededeb94f84c3c566df0b5c98309eeefbe3a75a65f680451194",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": ".github/actions/setup/action.yml"
     },
@@ -18,13 +20,15 @@
       "begin_marker": null,
       "content_hash": "6a1c42ee9c77d38c05bc55ab1837999ef984581fbf57d968bdcd5cc069fdf5cf",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": ".github/dependabot.yml"
     },
     ".github/workflows/_docs.yml": {
       "begin_marker": null,
-      "content_hash": "63d23fcdbd5961654dd9baaa068a7d24fc855c8e25225f10aaf8c79639ee2eb0",
+      "content_hash": "dec5e77577eab08c9b75ada75aff79159faa374a26fa65f0c9667ea1334180e0",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": ".github/workflows/_docs.yml"
     },
@@ -32,6 +36,7 @@
       "begin_marker": null,
       "content_hash": "72c1137d84cd9f894bef711785fdb70ae98817859abaa1e13e2f41b10413b98d",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": ".github/workflows/_integration.yml"
     },
@@ -39,6 +44,7 @@
       "begin_marker": null,
       "content_hash": "d778a528748b54db0b4334bbd6fea947770e08aa8d5342c1572e7090dfbadf64",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": ".github/workflows/_smoke.yml"
     },
@@ -46,6 +52,7 @@
       "begin_marker": null,
       "content_hash": "4f66451e3ac5777ea836fc44500f3486966ae61725a629dabf90fd5b53de50f3",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": ".github/workflows/_sonar.yml"
     },
@@ -53,6 +60,7 @@
       "begin_marker": null,
       "content_hash": "2f0379d01d80510d20c9e7549d7b8b822b009785d942d5c577bc5d8d796eef04",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": ".github/workflows/_verify-release.yml"
     },
@@ -60,6 +68,7 @@
       "begin_marker": null,
       "content_hash": "484d5b561e763872778698d4f7b24d6bec2ea06456c143febb67e546d2e2369f",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": ".github/workflows/ci.yml"
     },
@@ -67,6 +76,7 @@
       "begin_marker": null,
       "content_hash": "c3cf70e24af6392093fbfc1bd911c347017adc67a2d4b098f4cc30c8d2019114",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": ".github/workflows/scorecard.yml"
     },
@@ -74,13 +84,15 @@
       "begin_marker": "# BEGIN rn-forge kiln",
       "content_hash": "1d96c90030c07d0e898b19e501f3dd28e45cb3acb90668e2f7d639b92ab53095",
       "end_marker": "# END rn-forge kiln",
+      "key_paths": null,
       "kind": "block",
       "path": ".gitignore"
     },
     ".importlinter#rn-forge kiln": {
       "begin_marker": "# BEGIN rn-forge kiln",
-      "content_hash": "bedf9a1903b72ba43d76d9da44529d90fd612aec5a3fad2b0c008513e7094510",
+      "content_hash": "31f5d1e11426ed4a338cc16b5b360ff362285180e90d88c6217054e17603d060",
       "end_marker": "# END rn-forge kiln",
+      "key_paths": null,
       "kind": "block",
       "path": ".importlinter"
     },
@@ -88,13 +100,15 @@
       "begin_marker": null,
       "content_hash": null,
       "end_marker": null,
+      "key_paths": null,
       "kind": "seeded",
       "path": ".mdformat.toml"
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "db7480c3d4d901570b042d03501a67afd9a83c2da5d0e88068f658a0493c569a",
+      "content_hash": "1235a2f11d30a313a6243844929fab22b392c91fd1dea18805d52b288413ac18",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": ".rn-forge/kiln/standard.md"
     },
@@ -102,6 +116,7 @@
       "begin_marker": null,
       "content_hash": null,
       "end_marker": null,
+      "key_paths": null,
       "kind": "seeded",
       "path": ".taplo.toml"
     },
@@ -109,20 +124,23 @@
       "begin_marker": null,
       "content_hash": null,
       "end_marker": null,
+      "key_paths": null,
       "kind": "seeded",
       "path": ".yamlfmt.yaml"
     },
     "AGENTS.md#rn-forge kiln": {
       "begin_marker": "<!-- BEGIN rn-forge kiln -->",
-      "content_hash": "5ab33104e586163585527596c98df084f72972444cf69eb51e38f79eb2b56e67",
+      "content_hash": "42f3ad1d7df0b828b1797b0f7981c192f4c0ca13f3d247676fec03fd537ee444",
       "end_marker": "<!-- END rn-forge kiln -->",
+      "key_paths": null,
       "kind": "block",
       "path": "AGENTS.md"
     },
     "Taskfile.yml": {
       "begin_marker": null,
-      "content_hash": "bed45edd457cee483744152567e13caa57a159713c73794e650669f28bc36185",
+      "content_hash": "6e44f0c4d6a1009e45e0bd3a610af3b765d529d190090946a58fe5c2d89b10e0",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": "Taskfile.yml"
     },
@@ -130,13 +148,15 @@
       "begin_marker": null,
       "content_hash": null,
       "end_marker": null,
+      "key_paths": null,
       "kind": "seeded",
       "path": "docs/_areas.yml"
     },
     "docs/_structure.md": {
       "begin_marker": null,
-      "content_hash": "199d46842524b5419a56b3bfb1c67da51f31e9a2777ba56e207d18682994a5ea",
+      "content_hash": "182bbb61e29ca582530e077f27ca506b80bc217aaabff9bef8e891de4a4aaa0b",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": "docs/_structure.md"
     },
@@ -144,20 +164,39 @@
       "begin_marker": null,
       "content_hash": "7d6b4a254e45e6ca9a01a3d98dcc7150335865f2014e5b12c85b2d810f2265db",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": "docs/adr/_structure.md"
     },
-    "docs/adr/index.md": {
-      "begin_marker": null,
-      "content_hash": null,
-      "end_marker": null,
-      "kind": "seeded",
+    "docs/adr/index.md#rn-forge kiln": {
+      "begin_marker": "<!-- BEGIN rn-forge kiln -->",
+      "content_hash": "78a9b37dffbe8186365afbccdb66fe39b403bf4d700e857df084fdbc05c08464",
+      "end_marker": "<!-- END rn-forge kiln -->",
+      "key_paths": null,
+      "kind": "block",
       "path": "docs/adr/index.md"
+    },
+    "docs/adr/kiln/ARCH-0003.md": {
+      "begin_marker": null,
+      "content_hash": "33e940b4ba18150e841618490c999de0ddfcda101796b2ae6e6d8f884558c1ba",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "docs/adr/kiln/ARCH-0003.md"
+    },
+    "docs/adr/kiln/index.md": {
+      "begin_marker": null,
+      "content_hash": "40ff3249bba0f6800637dbdb1d71b0aac01a95eff55b7a7df8ada69488645131",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "docs/adr/kiln/index.md"
     },
     "docs/architecture/_structure.md": {
       "begin_marker": null,
       "content_hash": "ced1ac8ddd9542c1543aa9c295a6553c2e8d25adce6331d3f0f6c96f9e049bc2",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": "docs/architecture/_structure.md"
     },
@@ -165,6 +204,7 @@
       "begin_marker": null,
       "content_hash": null,
       "end_marker": null,
+      "key_paths": null,
       "kind": "seeded",
       "path": "docs/architecture/index.md"
     },
@@ -172,6 +212,7 @@
       "begin_marker": null,
       "content_hash": "e80984b0c02265869e524c05727aecc93909ff34150deae8af1387c5e834defe",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": "docs/guides/_structure.md"
     },
@@ -179,6 +220,7 @@
       "begin_marker": null,
       "content_hash": null,
       "end_marker": null,
+      "key_paths": null,
       "kind": "seeded",
       "path": "docs/guides/development.md"
     },
@@ -186,6 +228,7 @@
       "begin_marker": null,
       "content_hash": null,
       "end_marker": null,
+      "key_paths": null,
       "kind": "seeded",
       "path": "docs/guides/index.md"
     },
@@ -193,13 +236,15 @@
       "begin_marker": null,
       "content_hash": null,
       "end_marker": null,
+      "key_paths": null,
       "kind": "seeded",
       "path": "docs/index.md"
     },
     "docs/releases/_structure.md": {
       "begin_marker": null,
-      "content_hash": "2daa5bdcf0379a0b34f63e56925961a09d8626cf426f83b52c07bc6356b91722",
+      "content_hash": "883d3cebabadfb99c31b325c027bdfaf71a07c51e3e8a7a3a7081dd719ee320a",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": "docs/releases/_structure.md"
     },
@@ -207,6 +252,7 @@
       "begin_marker": null,
       "content_hash": null,
       "end_marker": null,
+      "key_paths": null,
       "kind": "seeded",
       "path": "docs/releases/index.md"
     },
@@ -214,6 +260,7 @@
       "begin_marker": null,
       "content_hash": "32fd7c357c2d82be6fe939d6c7a5bae4a706de2a28d577b7d4898f0ded1aca73",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": "docs/runbooks/_structure.md"
     },
@@ -221,6 +268,7 @@
       "begin_marker": null,
       "content_hash": null,
       "end_marker": null,
+      "key_paths": null,
       "kind": "seeded",
       "path": "docs/runbooks/adding-a-package.md"
     },
@@ -228,6 +276,7 @@
       "begin_marker": null,
       "content_hash": null,
       "end_marker": null,
+      "key_paths": null,
       "kind": "seeded",
       "path": "docs/runbooks/index.md"
     },
@@ -235,6 +284,7 @@
       "begin_marker": null,
       "content_hash": null,
       "end_marker": null,
+      "key_paths": null,
       "kind": "seeded",
       "path": "docs/runbooks/recovering-from-drift.md"
     },
@@ -242,6 +292,7 @@
       "begin_marker": null,
       "content_hash": "563d7f53ba0028f002bcdd7f46bbaaea959827ac8fcc074f852f978bf3f42036",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": "docs/specs/_structure.md"
     },
@@ -249,6 +300,7 @@
       "begin_marker": null,
       "content_hash": null,
       "end_marker": null,
+      "key_paths": null,
       "kind": "seeded",
       "path": "docs/specs/epics/index.md"
     },
@@ -256,6 +308,7 @@
       "begin_marker": null,
       "content_hash": null,
       "end_marker": null,
+      "key_paths": null,
       "kind": "seeded",
       "path": "docs/specs/ideas/index.md"
     },
@@ -263,6 +316,7 @@
       "begin_marker": null,
       "content_hash": null,
       "end_marker": null,
+      "key_paths": null,
       "kind": "seeded",
       "path": "docs/specs/index.md"
     },
@@ -270,6 +324,7 @@
       "begin_marker": null,
       "content_hash": "6431709887507d13e29869d1f50b7090d7b1e199349491221d22cc5df4da6d13",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": "mkdocs.yml"
     },
@@ -277,6 +332,7 @@
       "begin_marker": null,
       "content_hash": null,
       "end_marker": null,
+      "key_paths": null,
       "kind": "seeded",
       "path": "pykit.code-workspace"
     },
@@ -284,13 +340,15 @@
       "begin_marker": null,
       "content_hash": "d86527d1e34225b809c1a26921318edea6f6dc3e8a9d22ef6d4fa6d7f3ecf3d8",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": "sonar-project.properties"
     },
     "tasks/ci.yml": {
       "begin_marker": null,
-      "content_hash": "490fa3b64a6938a542f9cb44f0063be546e69dd5e380521e573c1dba2eb02675",
+      "content_hash": "025a2121e633d211f4520e451543d9b53df836777299ca54d42da2831f48b6b1",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": "tasks/ci.yml"
     },
@@ -298,6 +356,7 @@
       "begin_marker": null,
       "content_hash": "1eb3b5e164938111f8a07c27fc4fad1ccf0a0f3243a110f1ea3cbdc14e65e0b7",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": "tasks/docs.yml"
     },
@@ -305,6 +364,7 @@
       "begin_marker": null,
       "content_hash": "0bcba660fb40a81139b1c912b8d44d9e618cba1da2e0cfc9dca30a64df10cebd",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": "tasks/kiln.yml"
     },
@@ -312,6 +372,7 @@
       "begin_marker": null,
       "content_hash": "e27bb8fb5a00253672504a7305c26095cb4fabf6cc62e3ba7b77dbb9dbab7675",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": "tasks/python.yml"
     },
@@ -319,6 +380,7 @@
       "begin_marker": null,
       "content_hash": "e88793e3da1c0c3abbc0089b3fd311a0c10c171063273c1d3441c270dbab5343",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": "tasks/quality.yml"
     },
@@ -326,6 +388,7 @@
       "begin_marker": null,
       "content_hash": "b970a2debe6be326b3b64e3944cecb162e64d6845304ce96d8865715be78c6ce",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": "tasks/sonar.yml"
     },
@@ -333,12 +396,13 @@
       "begin_marker": null,
       "content_hash": "101ab257318d8767b658625917c2d135e39a3a2adaa109093141a3e4f106fed6",
       "end_marker": null,
+      "key_paths": null,
       "kind": "managed",
       "path": "tasks/workspace.yml"
     }
   },
   "metadata": {
-    "config_hash": "d277c8dce44be6e93fabaad78728c00d5c7a9254cb1635801c415a40b0d4163b",
+    "config_hash": "02596c79cffcf25c293ff42edabdf33172724eb969480c7f68d96dbec800055f",
     "config_provenance": {
       "archetype.python-lib.import_contracts": {
         "layer": "source",
@@ -456,8 +520,8 @@
         "value": ".docs-site"
       },
       "kiln.ref": {
-        "layer": "flags",
-        "value": "feature/v1"
+        "layer": "repo",
+        "value": "9f1a603605fd2477079d4661ecd2fe6503d748d3"
       },
       "repository.archetype": {
         "layer": "flags",

@@ -35,7 +35,7 @@ lifecycle = false
 [kiln]
 # A kiln release tag, `v<version>`; a branch only before kiln's first
 # release. `kiln apply` pins the dev dependency and the CI install to it.
-ref = "1b2dedf38df79dc7134acdae85c59849912b9956"
+ref = "9f1a603605fd2477079d4661ecd2fe6503d748d3"
 
 # The `python-lib` archetype's settings.
 track = "feature/v1"

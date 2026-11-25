@@ -6,7 +6,12 @@ ships when is on [the board](../index.md).
 
 <!-- BEGIN derived epics -->
 
-Jump to: [E1–E10](#e1e10) · [E11–E20](#e11e20) · [E21–E30](#e21e30) · [E31–E40](#e31e40)
+Jump to:
+
+- [E1–E10](#e1e10)
+- [E11–E20](#e11e20)
+- [E21–E30](#e21e30)
+- [E31–E40](#e31e40)
 
 ## E1–E10
 
@@ -59,6 +64,6 @@ Jump to: [E1–E10](#e1e10) · [E11–E20](#e11e20) · [E21–E30](#e21e30) · [
 | [E31 — Tool version flag and install route](E31-tool-version-and-install-route/index.md) | Closed | 1 Closed | release-12 |
 | [E32 — Database application foundations](E32-database-app-foundations/index.md) | Closed | 3 Closed | release-12 |
 | [E34 — Explicit client errors](E34-explicit-client-errors/index.md) | New | 1 New | release-13 |
-| [E35 — kiln upgrade and Sonar debt](E35-release-13-maintenance/index.md) | New | 2 New | release-13 |
+| [E35 — kiln upgrade and Sonar debt](E35-release-13-maintenance/index.md) | Active | 1 New · 1 Closed | release-13 |
 
 <!-- END derived epics -->

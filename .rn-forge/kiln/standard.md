@@ -74,8 +74,9 @@ developer has no reason to call it:
 
 Every other task is `internal: true`. The root `Taskfile.yml` holds wrappers
 only: each of its commands is a `task:` call into a `tasks/*.yml` namespace.
-`kiln doctor`'s `task-layout` check enforces both halves of that, and fails if
-any gate stops being reachable from `validate`.
+kiln's render tests hold both halves of that, and that every gate stays
+reachable from `validate`; `kiln doctor`'s `generated` check fails a hand edit
+of either file.
 
 ## 2. One owner per file, or per block
 
@@ -99,19 +100,19 @@ Every path kiln writes or reads has exactly one of these kinds:
 - **Seeded** and **scaffolded** differ only in who writes them. A seeded file is
   an apply artifact, so a later `kiln apply` recreates it if it is absent and
   never touches it if present. A scaffolded file (`pyproject.toml`,
-  `README.md`, `CLAUDE.md`, the bodies of `AGENTS.md` and `mkdocs.yml`, the
-  first `src/` and `tests/`) is written by `kiln new` before its first apply,
-  and never again.
+  `README.md`, the body of `mkdocs.yml`, the first `src/` and `tests/`) is
+  written by `kiln new` before its first apply, and never again.
 - `.tmp/` is the repo's scratch root: disposable, gitignored, removed by
   `task clean`. Tests and tools write their output under it, and nothing kiln
   or the repo keeps lives there.
 - Paths kiln neither writes nor reads (`.claude/**`, `.codex/**`, installed
   skills) are not kiln's and have no kind.
 - The instruction files are **split by audience.** `README.md` is for people and
-  carries no agent directive. `AGENTS.md` is the agent instructions: its body
-  is repo-owned and kiln's block is in it, and a tool that adds its own block
-  does not own the file. `CLAUDE.md` is `@AGENTS.md` plus what only Claude
-  should read, and carries no block.
+  carries no agent directive. `AGENTS.md` and `CLAUDE.md` are owner files, and
+  kiln writes neither body. kiln adds one block to `AGENTS.md`, and the first
+  `kiln apply` creates the file holding that block alone. agentkit adds its
+  own blocks. No tool that adds a block owns the file, and kiln's checks read
+  only kiln's block.
 
 Managed here: `Taskfile.yml`, `tasks/*.yml`, `.editorconfig`,
 `.github/workflows/*.yml`, `.github/actions/setup`, `sonar-project.properties`
@@ -167,7 +168,7 @@ breaking release:
 
 ```toml
 dependencies = [
-  "rn-forge-commons>=0.10.0,<0.11",
+  "rn-forge-commons>=0.10.1,<0.11",
 ]
 ```
 
@@ -271,6 +272,14 @@ source in a `[source]` table; a local file is read and not recorded.
 `kiln config upgrade` with a newer one; each changes nothing without `--apply`,
 and keeps a key edited here as a repo override.
 
+## 9. kiln's architecture baseline
+
+`docs/adr/kiln/` holds the design decisions kiln's canon makes for this repo's
+product code, one managed record per file, listed in its `index.md`. They are
+part of this standard: a change to product code follows them, and a departure
+from one is an ADR of this repo's own that names the record it supersedes.
+`.importlinter` enforces the records an import contract can express.
+
 ## CI checks
 
 Switch a configured check in `[ci.checks]`; see the CI architecture page for the
@@ -299,8 +308,33 @@ model.
 | `secret-scan` | `task ci:secret-scan` | C: `[ci.checks] secret-scan`, default `true` |
 | `internal-ranges` | `task ci:internal-ranges` | D: two or more workspace members |
 | `umbrella-release` | `task ci:release:umbrella` | C: `[ci.checks] umbrella-release`, default `false` |
+| `release-evidence` | `task ci:release:evidence` | C: `[ci.checks] release-evidence`, default `false` |
 | `scorecard` | none | C: `[ci.checks] scorecard`, default `false`; public repositories only |
+
+### Security controls
+
+What a release's evidence record reports for each security control. A control
+this repository does not run is recorded `not run`.
+
+| Control | Effect | Result from | Evidence |
+| -- | -- | -- | -- |
+| Dependency audit (`pip-audit`) | fails the build | the conclusion of the job that runs `task lint` | that job's URL and the step name |
+| Licence inventory (`licenses`) | fails the build | the conclusion of the job that runs `task lint` | that job's URL and the step name, with the deny list in force |
+| Source scan (ruff check and format) | fails the build | the conclusion of the job that runs `task lint` | that job's URL and the step name |
+| Secret scan (`secret-scan`) | fails the build | the `secret-scan` job's conclusion | the job's URL |
+| Push protection | blocks the push | not read by CI: recorded `not checked` and filled when the page is rendered | the API call and its date |
+| SBOM | reports only | a `*.cdx.json` asset on each package's GitHub release | the release URL and the asset names |
+| Attestation | reports only | `gh attestation verify` on each released artifact, or the PyPI integrity API for each wheel when `[ci] release = "pypi"` | the HTTP status per file |
+| `SECURITY.md` | reports only | the file exists at the repository root at the pushed commit | its path |
+| Scorecard (`scorecard`) | reports only | the newest `scorecard.yml` run on the default branch | its run URL, score, version and the commit it scored |
 
 A repository-owned workflow is allowed only for a scheduled or non-gating run;
 it keeps its own action pins current through Dependabot, which ignores the
 actions kiln pins.
+
+**Dependabot and releases.** Dependabot pull requests are not merged into a
+branch that publishes. A release absorbs the open Dependabot updates on its
+release branch before the cut, and the repository's release runbook says how.
+Security updates are the exception: they ignore `target-branch` and open against
+the default branch, so they ship as an urgent patch release, not held for the
+next cut.
