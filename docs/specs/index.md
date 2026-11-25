@@ -11,6 +11,7 @@ Backlog sections below are derived from the epic, feature and release pages by
 
 | Release | Status | Features |
 | -- | -- | -- |
+| [Release 13 — Explicit client errors](../releases/release-13/index.md) | in progress | 3 New |
 | [Release 12 — Dependency updates in the release cut](../releases/release-12/index.md) | shipped (2026-11-24) | 6 Closed |
 | [Release 11 — Dependency updates, Sonar debt and key-path artifacts](../releases/release-11/index.md) | shipped (2026-11-21) | 4 Closed |
 | [Release 10 — Typed application state and faster XLSX transfer](../releases/release-10/index.md) | shipped (2026-11-19) | 2 Closed |
@@ -27,12 +28,6 @@ Backlog sections below are derived from the epic, feature and release pages by
 ## Backlog
 
 Features with no Iteration, by State and epic.
-
-### New
-
-| Epic | Features |
-| -- | -- |
-| [E34 — Explicit client errors](epics/E34-explicit-client-errors/index.md) | [F34.1](epics/E34-explicit-client-errors/F34.1-explicit-client-errors.md) |
 
 ### Deferred
 

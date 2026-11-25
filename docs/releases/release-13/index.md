@@ -1,0 +1,68 @@
+# Release 13 — Explicit client errors
+
+|  |  |
+| -- | -- |
+| **Status** | in progress |
+| **Start Date** | 2026-11-25 |
+
+`rn-forge-web` stops turning built-in exceptions into client errors
+([E34](../../specs/epics/E34-explicit-client-errors/index.md)). Three kit
+exceptions, `BadRequest`, `NotFound` and `ValidationFailed`, answer 400, 404 and
+422, and a `ValueError` or `LookupError` falls back to 500. The packages that
+use `rn-forge-web` take the new floor. The release also moves the kiln pin and
+clears the open Sonar issues
+([E35](../../specs/epics/E35-release-13-maintenance/index.md)).
+
+[Back to releases](../index.md) ·
+[Release runbook](../../runbooks/releasing-packages.md)
+
+## Entry criteria
+
+- Release 12 is shipped.
+
+## Scope
+
+<!-- BEGIN derived scope -->
+
+| Feature | Epic | State |
+| -- | -- | -- |
+| [F34.1 — Explicit client errors](../../specs/epics/E34-explicit-client-errors/F34.1-explicit-client-errors.md) | E34 | New |
+| [F35.1 — kiln pin to 9f1a6036](../../specs/epics/E35-release-13-maintenance/F35.1-kiln-pin.md) | E35 | New |
+| [F35.2 — Sonar debt](../../specs/epics/E35-release-13-maintenance/F35.2-sonar-debt.md) | E35 | New |
+
+<!-- END derived scope -->
+
+## Decisions
+
+None so far.
+
+## Breaking changes
+
+- `rn-forge-web`: `default_registry()` no longer maps `ValueError` to
+  `validation-error` (422) or `LookupError` to `not-found` (404); both answer
+  `internal-error` (500). An application that raised them to answer 422 or 404
+  raises `ValidationFailed` or `NotFound` instead.
+
+## Progress
+
+E34 and E35 are elaborated. S35.1.1, the kiln pin, goes first, so every story
+after it validates on the new kiln. Dependabot pull request
+[#45](https://github.com/rn-forge/pykit/pull/45), deferred from Release 12, is
+taken at the cut.
+
+## Commits
+
+Commits whose subject names a scope ID, newest first:
+
+```bash
+git log --format='%h %ad %s' --date=short -E --grep='[FS]3[45]\.'
+```
+
+## Exit criteria
+
+- Every feature on this page's Scope is `Closed`.
+- `task docs:generate` leaves the working tree unchanged.
+- The main CI, including the Sonar gate, passes on the release's version bumps.
+- Each changed package is tagged on the remote and installs from PyPI.
+- No Dependabot pull request is open against `main`, or each open one is listed
+  on this page as deferred with its reason.
