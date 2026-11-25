@@ -9,7 +9,7 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F34.1 — Explicit client errors](F34.1-explicit-client-errors.md) | Active | release-13 | 2 New · 1 Closed |
+| [F34.1 — Explicit client errors](F34.1-explicit-client-errors.md) | Active | release-13 | 1 New · 2 Closed |
 
 <!-- END derived features -->
 

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Any, Final, Literal, cast
 from urllib.parse import quote
 
-from rn_forge.web.exceptions import InvalidBatchGet, RowsInvalid
+from rn_forge.web.exceptions import InvalidBatchGet, RowsInvalid, ValidationFailed
 from rn_forge.web.merge_patch import JsonValue
 from rn_forge.web.problem import (
     REQUIRED_FIELD_DETAIL,
@@ -208,7 +208,7 @@ def row_errors_problem(
     ]
     return render_problem(
         registry or default_registry(),
-        ValueError(_VALIDATION_ERROR),
+        ValidationFailed(_VALIDATION_ERROR),
         instance=instance,
         problem=VALIDATION_ERROR,
         detail="One or more rows are invalid.",
@@ -222,7 +222,7 @@ def export_cap_problem(
     """Render "the export exceeds *cap* rows" as a 422 problem naming the cap."""
     return render_problem(
         registry or default_registry(),
-        ValueError(_VALIDATION_ERROR),
+        ValidationFailed(_VALIDATION_ERROR),
         instance=instance,
         problem=VALIDATION_ERROR,
         detail=f"The export exceeds the limit of {cap} rows; narrow the filter.",
@@ -246,7 +246,7 @@ def row_cap_problem(
     """
     return render_problem(
         registry or default_registry(),
-        ValueError(_VALIDATION_ERROR),
+        ValidationFailed(_VALIDATION_ERROR),
         instance=instance,
         problem=VALIDATION_ERROR,
         detail=_cap_detail(kind, cap),
@@ -374,7 +374,7 @@ def parse_batch_update(
         )
         return render_problem(
             registry or default_registry(),
-            ValueError(_VALIDATION_ERROR),
+            ValidationFailed(_VALIDATION_ERROR),
             instance=instance,
             problem=VALIDATION_ERROR,
             detail=_VALIDATION_ERROR,

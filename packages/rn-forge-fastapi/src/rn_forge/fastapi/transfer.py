@@ -51,6 +51,7 @@ from rn_forge.web import (
     NotFound,
     ProblemResponse,
     ReadMask,
+    ValidationFailed,
     VersionETagCodec,
     check_item_precondition,
     default_registry,
@@ -744,7 +745,7 @@ def batch_update_router[T: BaseModel](
             return problem_response(
                 render_problem(
                     default_registry(),
-                    ValueError("Validation Error"),
+                    ValidationFailed("Validation Error"),
                     instance=request.url.path,
                     problem=VALIDATION_ERROR,
                     detail="One or more rows are invalid.",

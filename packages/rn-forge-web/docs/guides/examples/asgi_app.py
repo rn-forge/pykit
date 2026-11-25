@@ -66,6 +66,7 @@ from rn_forge.web import (
     SessionRequired,
     TooManyRequests,
     UnsupportedMediaType,
+    ValidationFailed,
     WireModel,
     batch_get_ids,
     check_cursor_order,
@@ -466,7 +467,7 @@ def _field_problem(request: Request, name: str, detail: str) -> Response:
     return _from_problem(
         render_problem(
             REGISTRY,
-            ValueError("Validation Error"),
+            ValidationFailed("Validation Error"),
             instance=request.path,
             problem=VALIDATION_ERROR,
             extensions={"errors": [field_error((name,), detail)]},
@@ -841,7 +842,7 @@ def _batch_update_books(request: Request, cap: int | None) -> Response:
         return _from_problem(
             render_problem(
                 REGISTRY,
-                ValueError("Validation Error"),
+                ValidationFailed("Validation Error"),
                 instance=request.path,
                 problem=VALIDATION_ERROR,
                 detail="One or more rows are invalid.",

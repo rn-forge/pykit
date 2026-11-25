@@ -17,6 +17,9 @@ Notable changes to `rn-forge-web`, newest first, in the
   `LookupError`. They resolve to `internal-error` (500), like any other
   unregistered exception. Raise `ValidationFailed` or `NotFound` to answer 422
   or 404.
+- The problems `row_errors_problem`, `export_cap_problem`, `row_cap_problem` and
+  `parse_batch_update` render are built on `ValidationFailed` instead of
+  `ValueError`. The bodies are unchanged.
 
 ## [0.3.3] - 2026-11-20
 

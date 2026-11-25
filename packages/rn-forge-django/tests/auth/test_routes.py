@@ -356,6 +356,19 @@ class TestOidcLogin:
         assert mount().client.get("/auth/login/nope").status_code == 404
         assert mount().client.get("/auth/callback/nope").status_code == 404
 
+    def test_an_unknown_provider_body_is_the_plain_not_found_problem(
+        self, mount: Callable[..., _World]
+    ) -> None:
+        response = mount().client.get("/auth/login/nope")
+        body = response.json()
+
+        assert response.status_code == 404
+        assert response["Content-Type"].startswith("application/problem+json")
+        assert body["status"] == 404
+        assert body["title"] == "Not Found"
+        assert body["detail"] == "Not Found"
+        assert "errors" not in body
+
     def test_a_denied_authorization_is_access_denied(
         self, mount: Callable[..., _World]
     ) -> None:
