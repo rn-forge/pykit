@@ -28,7 +28,7 @@ clears the open Sonar issues
 | -- | -- | -- |
 | [F34.1 — Explicit client errors](../../specs/epics/E34-explicit-client-errors/F34.1-explicit-client-errors.md) | E34 | New |
 | [F35.1 — kiln pin to 9f1a6036](../../specs/epics/E35-release-13-maintenance/F35.1-kiln-pin.md) | E35 | Closed |
-| [F35.2 — Sonar debt](../../specs/epics/E35-release-13-maintenance/F35.2-sonar-debt.md) | E35 | New |
+| [F35.2 — Sonar debt](../../specs/epics/E35-release-13-maintenance/F35.2-sonar-debt.md) | E35 | Closed |
 
 <!-- END derived scope -->
 

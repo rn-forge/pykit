@@ -10,8 +10,6 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-pytest_plugins = ["pytester"]
-
 POSTGRES_DSN = "RN_FORGE_TEST_POSTGRES_DSN"
 
 _CONFTEST = 'pytest_plugins = ["rn_forge.sqlalchemy.testing"]\n'

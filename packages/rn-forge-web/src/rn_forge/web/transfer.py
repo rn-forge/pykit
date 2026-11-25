@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Final, Literal, cast
 from urllib.parse import quote
@@ -319,6 +319,27 @@ def _parse_batch_item(
     )
 
 
+def _parse_batch_items(entries: Sequence[object]) -> list[BatchUpdateItem]:
+    """The items of a batch, in request order."""
+    items: list[BatchUpdateItem] = []
+    errors: list[RowError] = []
+    for index, entry in enumerate(entries):
+        item = _parse_batch_item(index, entry, errors)
+        if item is not None:
+            items.append(item)
+    if errors:
+        raise RowsInvalid(errors, root="requests")
+
+    seen: set[str] = set()
+    for item in items:
+        if item.id in seen:
+            errors.append(RowError(item.index, "id", DUPLICATE_ID_DETAIL))
+        seen.add(item.id)
+    if errors:
+        raise RowsInvalid(errors, root="requests")
+    return items
+
+
 def parse_batch_update(
     body: object,
     *,
@@ -362,24 +383,7 @@ def parse_batch_update(
     entries = cast("list[object]", raw)
     if cap is not None and len(entries) > cap:
         return row_cap_problem("batch", cap, instance=instance, registry=registry)
-
-    items: list[BatchUpdateItem] = []
-    errors: list[RowError] = []
-    for index, entry in enumerate(entries):
-        item = _parse_batch_item(index, entry, errors)
-        if item is not None:
-            items.append(item)
-    if errors:
-        raise RowsInvalid(errors, root="requests")
-
-    seen: set[str] = set()
-    for item in items:
-        if item.id in seen:
-            errors.append(RowError(item.index, "id", DUPLICATE_ID_DETAIL))
-        seen.add(item.id)
-    if errors:
-        raise RowsInvalid(errors, root="requests")
-    return items
+    return _parse_batch_items(entries)
 
 
 @dataclass(frozen=True)

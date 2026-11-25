@@ -359,6 +359,25 @@ def disk_key_values(
     return found
 
 
+def _load_document(target: Path, fmt: ConfigFormat) -> Any:
+    """The parsed document at *target*, or an empty one when it is absent."""
+    if target.is_file():
+        return DocumentUtils.read_document(target)
+    return tomlkit.document() if fmt is ConfigFormat.TOML else {}
+
+
+def _recorded_key_paths(entry: StateEntry | None) -> Sequence[str]:
+    """The key paths a previous keys entry recorded, else none."""
+    if entry is not None and entry.kind is ArtifactKind.KEYS:
+        return entry.key_paths or ()
+    return ()
+
+
+def _owned_keys(artifact: Artifact | None) -> Mapping[str, Any]:
+    """The keys *artifact* owns, else none."""
+    return artifact.keys or {} if artifact is not None else {}
+
+
 def render_keys(root: Path, change: Change, previous: Mapping[str, StateEntry]) -> str:
     """The text of a keys file with *change* applied, leaving other keys alone.
 
@@ -371,18 +390,9 @@ def render_keys(root: Path, change: Change, previous: Mapping[str, StateEntry]) 
     path = change.path
     target = root / path
     fmt = ConfigFormat.of(Path(path))
-    if target.is_file():
-        document: Any = DocumentUtils.read_document(target)
-    else:
-        document = tomlkit.document() if fmt is ConfigFormat.TOML else {}
-    entry = previous.get(change.key)
-    recorded = (
-        entry.key_paths or ()
-        if entry is not None and entry.kind is ArtifactKind.KEYS
-        else ()
-    )
-    artifact = change.artifact
-    owned: Mapping[str, Any] = artifact.keys or {} if artifact is not None else {}
+    document = _load_document(target, fmt)
+    recorded = _recorded_key_paths(previous.get(change.key))
+    owned = _owned_keys(change.artifact)
     removing = change.effective_action is Action.REMOVE
     for key_path in recorded:
         if removing or key_path not in owned:

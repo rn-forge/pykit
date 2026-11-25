@@ -503,8 +503,9 @@ class TestKeys:
         run(tmp_path, [keys()])
         path = tmp_path / "settings.json"
         path.write_text('{"editor": {"theme": "light"}}')
+        artifacts = [keys()]
         with pytest.raises(AppException):
-            run(tmp_path, [keys()])
+            run(tmp_path, artifacts)
         assert json.loads(path.read_text())["editor"]["theme"] == "light"
         result, _ = run(tmp_path, [keys()], force=["settings.json"])
         assert actions(result) == {"settings.json": Action.DRIFT}
@@ -570,17 +571,20 @@ class TestKeys:
             keys("settings.yaml")
 
     def test_s27_1_1_10_keys_and_block_on_one_path_is_rejected(self, tmp_path):
+        artifacts = [keys(), block(path="settings.json")]
         with pytest.raises(AppException, match="settings.json"):
-            run(tmp_path, [keys(), block(path="settings.json")])
+            run(tmp_path, artifacts)
 
     def test_s27_1_1_10_keys_and_managed_on_one_path_is_rejected(self, tmp_path):
+        artifacts = [keys(), managed(path="settings.json")]
         with pytest.raises(AppException, match="Duplicate"):
-            run(tmp_path, [keys(), managed(path="settings.json")])
+            run(tmp_path, artifacts)
 
     def test_s27_1_1_11_managed_entry_at_a_keys_path_conflicts(self, tmp_path):
         run(tmp_path, [managed(path="settings.json", content='{"other": 1}\n')])
+        artifacts = [keys()]
         with pytest.raises(AppException):
-            run(tmp_path, [keys()])
+            run(tmp_path, artifacts)
         result, _ = run(tmp_path, [keys()], force=["settings.json"])
         assert actions(result) == {"settings.json": Action.CONFLICT}
         assert DocumentUtils.read(tmp_path / "settings.json") == {
@@ -591,8 +595,9 @@ class TestKeys:
     def test_s27_1_1_12_path_through_a_non_table_rolls_back(self, tmp_path):
         path = tmp_path / "settings.json"
         path.write_text('{"editor": 5}')
+        artifacts = [keys()]
         with pytest.raises(AppException, match="editor.theme"):
-            run(tmp_path, [keys()])
+            run(tmp_path, artifacts)
         assert path.read_text() == '{"editor": 5}'
         assert store(tmp_path).load() == {}
 
