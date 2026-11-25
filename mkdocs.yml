@@ -272,6 +272,9 @@ nav:
               - F32.1 — A PostgreSQL schema per test: specs/epics/E32-database-app-foundations/F32.1-postgres-test-schema.md
               - F32.2 — Alembic `env.py` helper and migrations into a schema: specs/epics/E32-database-app-foundations/F32.2-alembic-env-helper.md
               - F32.3 — Typed settings from environment variables: specs/epics/E32-database-app-foundations/F32.3-typed-env-settings.md
+          - E34 — Explicit client errors:
+              - specs/epics/E34-explicit-client-errors/index.md
+              - F34.1 — Explicit client errors: specs/epics/E34-explicit-client-errors/F34.1-explicit-client-errors.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md

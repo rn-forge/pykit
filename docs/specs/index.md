@@ -28,6 +28,12 @@ Backlog sections below are derived from the epic, feature and release pages by
 
 Features with no Iteration, by State and epic.
 
+### New
+
+| Epic | Features |
+| -- | -- |
+| [E34 — Explicit client errors](epics/E34-explicit-client-errors/index.md) | [F34.1](epics/E34-explicit-client-errors/F34.1-explicit-client-errors.md) |
+
 ### Deferred
 
 | Epic | Features | Entry criteria |
