@@ -2,14 +2,15 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-11-25 |
+| **Closed Date** | 2026-11-25 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F34.1 — Explicit client errors](F34.1-explicit-client-errors.md) | Active | release-13 | 1 New · 2 Closed |
+| [F34.1 — Explicit client errors](F34.1-explicit-client-errors.md) | Closed | release-13 | 3 Closed |
 
 <!-- END derived features -->
 

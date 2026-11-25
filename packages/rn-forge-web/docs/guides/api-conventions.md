@@ -64,15 +64,15 @@ application code runs — is an RFC 9457 problem.
 
 | Slug | Status | Raised by |
 | -- | -- | -- |
-| `bad-request` | 400 | a malformed precondition, cursor or idempotency key |
+| `bad-request` | 400 | `BadRequest`: the request cannot be read as sent, such as a malformed query parameter, header or identifier that no request model validates. The kit also raises it for a malformed precondition, cursor or idempotency key. |
 | `unauthorized` | 401 | no credentials, or credentials that failed verification |
 | `forbidden` | 403 | valid credentials lacking the required scope or role |
 | `csrf-failed` | 403 | `CsrfFailed`: the CSRF token or origin check rejected an unsafe request on a session route |
-| `not-found` | 404 | a missing resource |
+| `not-found` | 404 | `NotFound`: the addressed resource does not exist, or its existence is hidden. |
 | `conflict` | 409 | a conflict with the resource's state; a duplicate idempotency key still in flight |
 | `precondition-failed` | 412 | an `If-Match` that evaluated to false |
 | `content-too-large` | 413 | a request body over the configured limit |
-| `validation-error` | 422 | a request body that failed validation; an idempotency key reused with a different body |
+| `validation-error` | 422 | `ValidationFailed`: the request is well formed but breaks a rule, such as a cross-field check, a domain constraint or a value that is valid alone and invalid in context. A request body that failed model validation answers the same row, as does an idempotency key reused with a different body. |
 | `precondition-required` | 428 | a required `If-Match` that was absent |
 | `internal-error` | 500 | anything unregistered |
 | `bad-gateway` | 502 | an upstream returned a problem |
@@ -85,6 +85,25 @@ take a `retry_after` in seconds, sent as the `Retry-After` header (RFC 9110
 `problem.service-unavailable-carries-retry-after`. Enforcing a rate limit is not
 pykit's job: it is a gateway's, or a maintained library's (`slowapi`, `limits`);
 pykit only renders the response once the application decides to send one.
+
+`BadRequest` and `ValidationFailed` take an optional `errors=` built with
+`field_error`, so a domain check can point at the field it refused, as request
+validation does:
+
+```python
+raise ValidationFailed("Trim range is empty", errors=[field_error(("end",), "must follow start")])
+```
+
+renders an `errors` entry with pointer `/end`. 400 means the request could not
+be understood; 422 means it was understood and refused. Built-in exceptions are
+never client errors: a `ValueError`, `KeyError`, `IndexError` or `LookupError`
+answers `internal-error` (500).
+
+A pydantic `ValidationError` raised inside a handler, such as from
+`Model.model_validate(...)`, is a `ValueError` subclass and so answers
+`internal-error` (500). Catch it and raise `ValidationFailed`, with `errors=`
+built from the failure, to answer 422. Validation of the request model by the
+framework is unaffected.
 
 ### Validation errors
 
@@ -129,25 +148,6 @@ matches on `type`. A relative base such as `/problems/` is enough.
 
 Only classes already imported are seen. Register after every module that
 declares part of the hierarchy has been imported.
-
-### Keeping programming errors at 500
-
-`default_registry()` maps `LookupError` to `not-found` (404) and `ValueError` to
-`validation-error` (422), so a `KeyError` or `IndexError` raised by a bug
-becomes a 404. Register the two classes against `INTERNAL_ERROR` to keep them at
-500:
-
-```python
-registry = (
-    default_registry(type_base="/problems/")
-    .register(KeyError, INTERNAL_ERROR)
-    .register(IndexError, INTERNAL_ERROR)
-)
-```
-
-The MRO walk finds `KeyError` and `IndexError` before `LookupError`, so a plain
-`LookupError` still resolves to 404. The recipe leaves the `ValueError` default
-alone: a `ValueError` still resolves to 422.
 
 ### Proving the exception table is total
 

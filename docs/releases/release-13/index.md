@@ -26,7 +26,7 @@ clears the open Sonar issues
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F34.1 — Explicit client errors](../../specs/epics/E34-explicit-client-errors/F34.1-explicit-client-errors.md) | E34 | Active |
+| [F34.1 — Explicit client errors](../../specs/epics/E34-explicit-client-errors/F34.1-explicit-client-errors.md) | E34 | Closed |
 | [F35.1 — kiln pin to 9f1a6036](../../specs/epics/E35-release-13-maintenance/F35.1-kiln-pin.md) | E35 | Closed |
 | [F35.2 — Sonar debt](../../specs/epics/E35-release-13-maintenance/F35.2-sonar-debt.md) | E35 | Closed |
 
@@ -45,8 +45,12 @@ None so far.
 
 ## Progress
 
-F35.1 is closed: kiln is pinned at `9f1a6036`, with the Pages deploy retry, the
-epic-list fix and E21's security evidence. S34.1.1 and S35.2.1 are next.
+All scope is closed. E35 moved the kiln pin to `9f1a6036` and fixed the 12 open
+Sonar issues. E34 added `BadRequest`, `NotFound` and `ValidationFailed` to
+`rn-forge-web`, dropped the built-in rows from `default_registry()`, and
+switched the kit's own raises on the web, FastAPI and Django stacks. The cut is
+next: `rn-forge-web` takes a minor version, because the change breaks it, and
+`rn-forge-fastapi` and `rn-forge-django` raise their `rn-forge-web` floor to it.
 Dependabot pull request [#45](https://github.com/rn-forge/pykit/pull/45),
 deferred from Release 12, is taken at the cut.
 
