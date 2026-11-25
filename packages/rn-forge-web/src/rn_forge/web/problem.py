@@ -18,6 +18,7 @@ from pydantic import ConfigDict, model_validator
 from rn_forge.web.auth import AUTH_FAILED_DETAIL, CSRF_FAILED_DETAIL, challenge_header
 from rn_forge.web.exceptions import (
     AuthenticationFailed,
+    BadRequest,
     ContentTooLarge,
     CsrfFailed,
     DomainConflict,
@@ -31,6 +32,7 @@ from rn_forge.web.exceptions import (
     InvalidReadMask,
     ItemsDenied,
     MalformedPrecondition,
+    NotFound,
     PermissionDenied,
     PreconditionRequired,
     RemoteProblem,
@@ -38,6 +40,7 @@ from rn_forge.web.exceptions import (
     ServiceUnavailable,
     TooManyRequests,
     UnsupportedMediaType,
+    ValidationFailed,
     VersionConflict,
 )
 from rn_forge.web.models import WireModel
@@ -302,7 +305,7 @@ class ProblemRegistry:
 
         A framework raises HTTP errors no application registered — a routing
         404, a 405. The row is the **first registered row with that status**, so
-        a framework 404 and a ``LookupError`` produce the same body. With no such
+        a framework 404 and a ``NotFound`` produce the same body. With no such
         row it is derived from the IANA reason phrase (405 →
         ``method-not-allowed`` / ``Method Not Allowed``); a status with no
         reason phrase resolves to the fallback.
@@ -543,8 +546,9 @@ def default_registry(*, type_base: str = "") -> ProblemRegistry:
         .register(InvalidMergePatch, VALIDATION_ERROR)
         .register(RowsInvalid, VALIDATION_ERROR)
         .register(ServiceUnavailable, SERVICE_UNAVAILABLE)
-        .register(LookupError, NOT_FOUND)
-        .register(ValueError, VALIDATION_ERROR)
+        .register(BadRequest, BAD_REQUEST)
+        .register(NotFound, NOT_FOUND)
+        .register(ValidationFailed, VALIDATION_ERROR)
     )
 
 

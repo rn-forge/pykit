@@ -13,6 +13,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "AuthenticationFailed",
+    "BadRequest",
     "ContentTooLarge",
     "CsrfFailed",
     "DomainConflict",
@@ -26,6 +27,7 @@ __all__ = [
     "InvalidReadMask",
     "ItemsDenied",
     "MalformedPrecondition",
+    "NotFound",
     "PermissionDenied",
     "PreconditionRequired",
     "RemoteProblem",
@@ -36,6 +38,7 @@ __all__ = [
     "SessionRequired",
     "TooManyRequests",
     "UnsupportedMediaType",
+    "ValidationFailed",
     "VersionConflict",
     "WebError",
 ]
@@ -116,6 +119,18 @@ class PreconditionRequired(_PointedError):
 
 class MalformedPrecondition(_PointedError):
     """The precondition header was present but could not be parsed (400)."""
+
+
+class BadRequest(_PointedError):
+    """The request cannot be read as sent (400)."""
+
+
+class NotFound(WebError):
+    """The addressed resource does not exist, or its existence is hidden (404)."""
+
+
+class ValidationFailed(_PointedError):
+    """The request is well formed but breaks a rule (422)."""
 
 
 class InvalidCursor(WebError):

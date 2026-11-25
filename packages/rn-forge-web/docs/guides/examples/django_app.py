@@ -22,6 +22,7 @@ from rest_framework.views import APIView
 from rn_forge.auth import Principal, Requirement, ScopeAuthorizer
 from rn_forge.web import (
     IDEMPOTENCY_KEY_HEADER,
+    NOT_FOUND,
     PROBLEM_MEDIA_TYPE,
     AuthenticationFailed,
     CheckResult,
@@ -46,7 +47,7 @@ from rn_forge.web import (
 )
 
 REGISTRY = default_registry()
-REGISTRY.register(NotFound, REGISTRY.problem_for(LookupError()))
+REGISTRY.register(NotFound, NOT_FOUND)
 
 CODEC = EntityVersionETagCodec()
 AUTHORIZER = ScopeAuthorizer()

@@ -5,6 +5,19 @@ Notable changes to `rn-forge-web`, newest first, in the
 
 ## [Unreleased]
 
+### Added
+
+- `BadRequest`, `NotFound` and `ValidationFailed`, the exceptions an application
+  raises to answer 400, 404 and 422. The first and last take `errors=` built
+  with `field_error`.
+
+### Changed
+
+- **Breaking:** `default_registry()` no longer maps `ValueError` or
+  `LookupError`. They resolve to `internal-error` (500), like any other
+  unregistered exception. Raise `ValidationFailed` or `NotFound` to answer 422
+  or 404.
+
 ## [0.3.3] - 2026-11-20
 
 ### Changed

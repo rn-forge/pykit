@@ -365,6 +365,7 @@ SQLAlchemy `select`, so rows, counts and pages cover only permitted rows;
 
 ```python
 from rn_forge.fastapi.auth import PolicyGuard
+from rn_forge.web import NotFound
 from sqlalchemy import select
 
 guard = PolicyGuard(OrderPolicy(), hides_existence=True)
@@ -380,7 +381,7 @@ async def get_order(
         guard.scope(principal, "retrieve", select(Order).where(Order.id == order_id))
     )
     if order is None:
-        raise LookupError("Not found")
+        raise NotFound("Not found")
     return guard.check(principal, "retrieve", order)
 ```
 

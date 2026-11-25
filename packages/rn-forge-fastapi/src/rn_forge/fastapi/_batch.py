@@ -21,6 +21,7 @@ from rn_forge.web import (
     NULL_FIELD_DETAIL,
     REQUIRED_FIELD_DETAIL,
     RowsInvalid,
+    ValidationFailed,
 )
 from rn_forge.web.transfer import NON_EMPTY_LIST_DETAIL, RowError, row_cap_problem
 
@@ -76,8 +77,11 @@ async def checked_list(
         raise rejection(key, "value_error", NON_EMPTY_LIST_DETAIL)
     entries = cast("list[object]", value)
     if max_rows is not None and len(entries) > max_rows:
-        raise ValueError(
-            row_cap_problem("batch", max_rows, instance=request.url.path).problem.detail
+        raise ValidationFailed(
+            "{}",
+            row_cap_problem(
+                "batch", max_rows, instance=request.url.path
+            ).problem.detail,
         )
     return entries
 
