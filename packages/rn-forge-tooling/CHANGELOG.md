@@ -5,6 +5,13 @@ Notable changes to `rn-forge-tooling`, newest first, in the
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-02
+
+### Changed
+
+- The `env.sh` file name is one constant in `rn_forge.tooling.install.home`,
+  with no behaviour change.
+
 ## [0.4.0] - 2026-11-20
 
 ### Added

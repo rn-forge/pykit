@@ -5,6 +5,14 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ## [Unreleased]
 
+## [0.10.3] - 2026-12-02
+
+### Changed
+
+- Requires `purgatory>=3.0.2`.
+
+- `render_keys` is split into private helpers, with no behaviour change.
+
 ## [0.10.2] - 2026-11-22
 
 ### Added

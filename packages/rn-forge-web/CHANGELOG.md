@@ -5,6 +5,8 @@ Notable changes to `rn-forge-web`, newest first, in the
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-02
+
 ### Added
 
 - `BadRequest`, `NotFound` and `ValidationFailed`, the exceptions an application
@@ -20,6 +22,7 @@ Notable changes to `rn-forge-web`, newest first, in the
 - The problems `row_errors_problem`, `export_cap_problem`, `row_cap_problem` and
   `parse_batch_update` render are built on `ValidationFailed` instead of
   `ValueError`. The bodies are unchanged.
+- The `security` extra requires `secure>=2.0.2`.
 
 ## [0.3.3] - 2026-11-20
 

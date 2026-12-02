@@ -48,11 +48,28 @@ None so far.
 All scope is closed. E35 moved the kiln pin to `9f1a6036` and fixed the 12 open
 Sonar issues. E34 added `BadRequest`, `NotFound` and `ValidationFailed` to
 `rn-forge-web`, dropped the built-in rows from `default_registry()`, and
-switched the kit's own raises on the web, FastAPI and Django stacks. The cut is
-next: `rn-forge-web` takes a minor version, because the change breaks it, and
-`rn-forge-fastapi` and `rn-forge-django` raise their `rn-forge-web` floor to it.
-Dependabot pull request [#45](https://github.com/rn-forge/pykit/pull/45),
-deferred from Release 12, is taken at the cut.
+switched the kit's own raises on the web, FastAPI and Django stacks.
+
+The cut chose these versions, each dated 2026-12-02:
+
+| Package | Version | Reason |
+| -- | -- | -- |
+| `rn-forge-web` | `0.4.0` | Breaking change; `secure>=2.0.2`. |
+| `rn-forge-fastapi` | `0.5.4` | `rn-forge-web>=0.4.0`; `python-multipart>=0.0.34`. |
+| `rn-forge-django` | `0.7.2` | `rn-forge-web>=0.4.0`; `django-import-export>=4.4.6`. |
+| `rn-forge-auth` | `0.2.3` | `rn-forge-web>=0.4.0`; `joserfc>=1.8.0`. |
+| `rn-forge-sqlalchemy` | `0.2.6` | `rn-forge-web>=0.4.0`. |
+| `rn-forge-commons` | `0.10.3` | `purgatory>=3.0.2`; Sonar refactor. |
+| `rn-forge-tooling` | `0.4.1` | Sonar refactor. |
+
+`rn-forge-cli`, `rn-forge-data` and `rn-forge-devops` did not change.
+
+Dependabot pull request [#48](https://github.com/rn-forge/pykit/pull/48), the
+Python group, is taken at the cut: its floors are in the package manifests and
+`uv.lock` carries the versions. Pull request #45 was closed. Pull request
+[#47](https://github.com/rn-forge/pykit/pull/47), which bumps
+`github/codeql-action/upload-sarif` in `.github/workflows/scorecard.yml`, is
+deferred. kiln generates that file, so the pin moves with kiln, not by hand.
 
 ## Commits
 
@@ -60,6 +77,18 @@ Commits whose subject names a scope ID, newest first:
 
 ```bash
 git log --format='%h %ad %s' --date=short -E --grep='[FS]3[45]\.'
+```
+
+```text
+6ea6bd2c 2026-11-25 S34.1.3, F34.1, E34 close
+8b4e2865 2026-11-25 Briefs: S34.1.3
+7c5357b3 2026-11-25 S34.1.2
+d4ac0ca7 2026-11-25 Briefs: S34.1.2
+9f8b61fc 2026-11-25 S34.1.1
+a9c0c8f4 2026-11-25 S35.2.1, F35.2, E35 close
+fee3bad1 2026-11-25 Briefs: S34.1.1, S35.2.1; F34.1 kit call sites split by story
+d5b18202 2026-11-25 S35.1.1, F35.1 close: kiln pin 9f1a6036 and apply
+e9f1dd97 2026-11-25 Release 13 elaboration: E34 into scope; E35 (F35.1, F35.2)
 ```
 
 ## Exit criteria

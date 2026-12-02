@@ -5,6 +5,12 @@ Notable changes to `rn-forge-sqlalchemy`, newest first, in the
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-02
+
+### Changed
+
+- Requires `rn-forge-web>=0.4.0`.
+
 ## [0.2.5] - 2026-11-22
 
 ### Added

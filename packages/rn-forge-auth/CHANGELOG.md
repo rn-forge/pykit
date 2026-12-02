@@ -5,6 +5,14 @@ Notable changes to `rn-forge-auth`, newest first, in the
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-02
+
+### Changed
+
+- Requires `rn-forge-web>=0.4.0`.
+
+- Requires `joserfc>=1.8.0`.
+
 ## [0.2.2] - 2026-11-22
 
 ### Changed

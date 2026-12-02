@@ -577,16 +577,16 @@ wheels = [
 
 [[package]]
 name = "django-import-export"
-version = "4.4.1"
+version = "4.4.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "diff-match-patch" },
     { name = "django" },
     { name = "tablib" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/92/32/5b83cc46a70ac94c1d17144097bf8aee7d9bb401d0863652c8d5ce1d2e50/django_import_export-4.4.1.tar.gz", hash = "sha256:165dc7fdcd56a6356342eef3f88f3f3682b64b6f67e9a259a137e8b57aeff10c", size = 2238690, upload-time = "2026-05-05T12:42:44.295Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ae/be/925c17cf9aab449c9f6eb798c9710e398a78a763d862c44367fd65f51a6f/django_import_export-4.4.6.tar.gz", hash = "sha256:b56c22bab6ff192a4cb788492ff15deb0163a603fb19ad2bd7ec9b182b26520e", size = 2261770, upload-time = "2026-11-19T18:12:50.109Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/91/d1/110aeb2acffea56d4222861b5678c2643f0bda00081e40d687077348bb7c/django_import_export-4.4.1-py3-none-any.whl", hash = "sha256:8be2782e505ae303ccb02070a1b4c528995922126fca9ee449eb28666835dd4b", size = 157691, upload-time = "2026-05-05T12:42:42.554Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/45/9ed19ba3d5be2ae93c518db7a9682df3944f66836cf85c24c81f2589001f/django_import_export-4.4.6-py3-none-any.whl", hash = "sha256:cd847cb7db0cb76dcd5d129263b9a8630062c2f7d849183a7303ee1e1e0f9ab4", size = 162200, upload-time = "2026-11-19T18:12:48.212Z" },
 ]
 
 [[package]]
@@ -914,14 +914,14 @@ wheels = [
 
 [[package]]
 name = "joserfc"
-version = "1.7.7"
+version = "1.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bd/15/48ff246732232d35ee234228def22b52455fcc55577f06146602399a29b0/joserfc-1.7.7.tar.gz", hash = "sha256:471d0fd12a5a0d1c0942de280f39efe6f597878315033270b504d4d006d25510", size = 237446, upload-time = "2026-10-19T00:30:29.974Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/74/31/5c3f27e82c92a7bbe1f028033ff19e0251540395c9be244c01a50de42bdb/joserfc-1.8.0.tar.gz", hash = "sha256:cbf03cb2c6db8cc5289f1ef8718842e53dba244b4c0de5fefa0c0eaee4bde8db", size = 241023, upload-time = "2026-11-03T10:45:57.948Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/df/9f/934db284aa22f37af59708e382903860d4b81329c137b1b0ed2745daeb65/joserfc-1.7.7-py3-none-any.whl", hash = "sha256:06979cfbab78bc802f14c0358f32969826cc26720e13cb38926ffdc86bc0cb2c", size = 71758, upload-time = "2026-10-19T00:30:28.498Z" },
+    { url = "https://files.pythonhosted.org/packages/5e/7e/7ffaae13415e8f51c8e8d5d1845f2de7a27ebf2717e97a38d7e7446d6030/joserfc-1.8.0-py3-none-any.whl", hash = "sha256:176b836ac7ed9a46a88629e24076314b475f33a75d0bad7f26146e572eed7c79", size = 73147, upload-time = "2026-11-03T10:45:56.531Z" },
 ]
 
 [[package]]
@@ -1769,11 +1769,11 @@ wheels = [
 
 [[package]]
 name = "purgatory"
-version = "3.0.1"
+version = "3.0.2"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/21/e4/9d33c714ea9161448ce8b05d66fe139fb20d55df4c1a3855c1901bc012ac/purgatory-3.0.1.tar.gz", hash = "sha256:c4ce9b93f7a54244bea6aa281af36767ff91bbd9665591cb46fb9cf89bf18d47", size = 13256, upload-time = "2024-11-02T17:21:23.549Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b6/0a/674b98378f2f1760ded1aa466e67d7396bd6c8352ae70b1960c4693a6c2b/purgatory-3.0.2.tar.gz", hash = "sha256:8be0c0457884b6a61b95195fc0ef77b9062d1e072fbf15f48ea38b13ea595d2f", size = 13440, upload-time = "2026-11-11T13:38:41.188Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5d/67/45778e3bf3af6a401ec94a19efe649a81fe451cd0964dfa8d8d89233f9fa/purgatory-3.0.1-py3-none-any.whl", hash = "sha256:1ee8ac2d949b09ebacc8a58b947115d49518593492cad84c14f0feedd1b22a21", size = 21485, upload-time = "2024-11-02T17:21:22.099Z" },
+    { url = "https://files.pythonhosted.org/packages/82/f6/1ad4ffae1ce51aa64283e03123bd8341bc8829c735f14949b330743f48eb/purgatory-3.0.2-py3-none-any.whl", hash = "sha256:7fcebcd73413d040d9cff3b4fb23f1fc2b9fd4325082dba291c075544a55ca56", size = 21517, upload-time = "2026-11-11T13:38:40.191Z" },
 ]
 
 [[package]]
@@ -2153,11 +2153,11 @@ wheels = [
 
 [[package]]
 name = "python-multipart"
-version = "0.0.32"
+version = "0.0.34"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/5b/42/55c32bb9b12693c092ad250a0e82edb5b31ddeda6eb772de5f308b3804ad/python_multipart-0.0.32.tar.gz", hash = "sha256:be54b7f3fa167bb83e4fcd936b887b708f4e57fe75911c02aebf53efaf8d938e", size = 46881, upload-time = "2026-06-04T16:18:58.647Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7e/c0/c753d487a83d873f6946cee6cbc26cea3fe59a476ad0de99a14938a2fbd8/python_multipart-0.0.34.tar.gz", hash = "sha256:b998ae90ca6e1e363261ce2e0e230281b8af53867b757970abd69ee9edcd843a", size = 52456, upload-time = "2026-11-16T10:40:38.261Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e1/04/e8135ebd1ad02c56ec633277529b2602ff99ff634be76cdba5744cf554fd/python_multipart-0.0.32-py3-none-any.whl", hash = "sha256:ff6d3f776f16878c894e52e107296ffc890e913c611b1a4ec6c44e2821fe2e23", size = 30042, upload-time = "2026-06-04T16:18:57.319Z" },
+    { url = "https://files.pythonhosted.org/packages/f5/0e/090c52b122d8ec5fa37942c1410fea9cf04ce98bca0c84dde7f0aa11594d/python_multipart-0.0.34-py3-none-any.whl", hash = "sha256:ebacd224bd686eee2f9aa1066a657affe07435a185834e05e5235e2e59173e91", size = 32585, upload-time = "2026-11-16T10:40:37.119Z" },
 ]
 
 [[package]]
@@ -2262,7 +2262,7 @@ wheels = [
 
 [[package]]
 name = "rn-forge-auth"
-version = "0.2.2"
+version = "0.2.3"
 source = { editable = "packages/rn-forge-auth" }
 dependencies = [
     { name = "rn-forge-commons" },
@@ -2301,7 +2301,7 @@ docs = [
 [package.metadata]
 requires-dist = [
     { name = "authlib", marker = "extra == 'oidc'", specifier = ">=1.9.5" },
-    { name = "joserfc", marker = "extra == 'oidc'", specifier = ">=1.7.7" },
+    { name = "joserfc", marker = "extra == 'oidc'", specifier = ">=1.8.0" },
     { name = "pyjwt", extras = ["crypto"], marker = "extra == 'oidc'", specifier = ">=2.15.1" },
     { name = "redis", marker = "extra == 'redis'", specifier = ">=8.1.0" },
     { name = "requests", marker = "extra == 'oidc'", specifier = ">=2.34.2" },
@@ -2390,7 +2390,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-commons"
-version = "0.10.2"
+version = "0.10.3"
 source = { editable = "packages/rn-forge-commons" }
 dependencies = [
     { name = "dacite" },
@@ -2477,8 +2477,8 @@ requires-dist = [
     { name = "markdown-it-py", marker = "extra == 'markdown'", specifier = ">=3.0" },
     { name = "opentelemetry-instrumentation-logging", marker = "extra == 'all'", specifier = ">=0.64b0" },
     { name = "opentelemetry-instrumentation-logging", marker = "extra == 'otel'", specifier = ">=0.64b0" },
-    { name = "purgatory", marker = "extra == 'all'", specifier = ">=3.0.1" },
-    { name = "purgatory", marker = "extra == 'resilience'", specifier = ">=3.0.1" },
+    { name = "purgatory", marker = "extra == 'all'", specifier = ">=3.0.2" },
+    { name = "purgatory", marker = "extra == 'resilience'", specifier = ">=3.0.2" },
     { name = "pydantic", marker = "extra == 'all'", specifier = ">=2.12" },
     { name = "pydantic", marker = "extra == 'pydantic'", specifier = ">=2.12" },
     { name = "pydantic-settings", marker = "extra == 'all'", specifier = ">=2.16.3" },
@@ -2619,7 +2619,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-django"
-version = "0.7.1"
+version = "0.7.2"
 source = { editable = "packages/rn-forge-django" }
 dependencies = [
     { name = "django" },
@@ -2703,8 +2703,8 @@ requires-dist = [
     { name = "django", specifier = ">=6.1.3" },
     { name = "django-cors-headers", marker = "extra == 'all'", specifier = ">=4.9.0" },
     { name = "django-cors-headers", marker = "extra == 'cors'", specifier = ">=4.9.0" },
-    { name = "django-import-export", marker = "extra == 'all'", specifier = ">=4.4.1" },
-    { name = "django-import-export", marker = "extra == 'transfer'", specifier = ">=4.4.1" },
+    { name = "django-import-export", marker = "extra == 'all'", specifier = ">=4.4.6" },
+    { name = "django-import-export", marker = "extra == 'transfer'", specifier = ">=4.4.6" },
     { name = "djangorestframework", marker = "extra == 'all'", specifier = ">=3.17.1" },
     { name = "djangorestframework", marker = "extra == 'drf'", specifier = ">=3.17.1" },
     { name = "djangorestframework", marker = "extra == 'oidc'", specifier = ">=3.17.1" },
@@ -2751,7 +2751,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-fastapi"
-version = "0.5.3"
+version = "0.5.4"
 source = { editable = "packages/rn-forge-fastapi" }
 dependencies = [
     { name = "fastapi" },
@@ -2808,7 +2808,7 @@ requires-dist = [
     { name = "httpx", marker = "extra == 'testing'", specifier = ">=0.28.1" },
     { name = "opentelemetry-instrumentation-fastapi", specifier = ">=0.65b0" },
     { name = "pytest", marker = "extra == 'testing'", specifier = ">=9.1.1" },
-    { name = "python-multipart", marker = "extra == 'transfer'", specifier = ">=0.0.20" },
+    { name = "python-multipart", marker = "extra == 'transfer'", specifier = ">=0.0.34" },
     { name = "rn-forge-auth", editable = "packages/rn-forge-auth" },
     { name = "rn-forge-auth", extras = ["oidc"], marker = "extra == 'oidc'", editable = "packages/rn-forge-auth" },
     { name = "rn-forge-auth", extras = ["redis"], marker = "extra == 'redis'", editable = "packages/rn-forge-auth" },
@@ -2841,7 +2841,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-sqlalchemy"
-version = "0.2.5"
+version = "0.2.6"
 source = { editable = "packages/rn-forge-sqlalchemy" }
 dependencies = [
     { name = "rn-forge-web" },
@@ -2921,7 +2921,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-tooling"
-version = "0.4.0"
+version = "0.4.1"
 source = { editable = "packages/rn-forge-tooling" }
 dependencies = [
     { name = "rn-forge-cli" },
@@ -2979,7 +2979,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-web"
-version = "0.3.3"
+version = "0.4.0"
 source = { editable = "packages/rn-forge-web" }
 dependencies = [
     { name = "opentelemetry-api" },
@@ -3024,7 +3024,7 @@ requires-dist = [
     { name = "opentelemetry-api", specifier = ">=1.44" },
     { name = "pytest", marker = "extra == 'testing'", specifier = ">=9.1.1" },
     { name = "rn-forge-commons", extras = ["pydantic"], editable = "packages/rn-forge-commons" },
-    { name = "secure", marker = "extra == 'security'", specifier = ">=2.0.1" },
+    { name = "secure", marker = "extra == 'security'", specifier = ">=2.0.2" },
 ]
 provides-extras = ["testing", "security"]
 
@@ -3176,11 +3176,11 @@ wheels = [
 
 [[package]]
 name = "secure"
-version = "2.0.1"
+version = "2.0.2"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/ca/88/84b861346a6a23d75900b493de7458cf89605262e6e19876dc0b576b11ff/secure-2.0.1.tar.gz", hash = "sha256:bb492b9ca2ae66d04f4718675a18de1d1a29217aaded3d6cb5bd8b4ba2e2a645", size = 39787, upload-time = "2026-04-22T09:49:07.225Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c2/fc/a3f344f77fbaddeb33cf0362c31124d9ebacf6d473025ef86b6fb88dae10/secure-2.0.2.tar.gz", hash = "sha256:d6f242bfd9e56a7b279aed0554b80f1b1558559e20ec707cc71dc50de9835a50", size = 41367, upload-time = "2026-11-19T14:54:36.164Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/50/16/b5040aa7644a99f9bd0b08d393b49edaa8d48062ae4757ee107737b60030/secure-2.0.1-py3-none-any.whl", hash = "sha256:12794037e2c4d0b54697045b50285a37faf26ba026cb34a68cd55e96d472898b", size = 53983, upload-time = "2026-04-22T09:49:05.8Z" },
+    { url = "https://files.pythonhosted.org/packages/24/7c/fe587d84cbd0aaf14f90d8612a22a31097aa385964ac240486dd6f1d13b2/secure-2.0.2-py3-none-any.whl", hash = "sha256:f31fd8a104f13826bdc5b2f80525b0cbf81487b19dfa551f73dbc2a4cb17fa59", size = 54681, upload-time = "2026-11-19T14:54:34.704Z" },
 ]
 
 [[package]]
