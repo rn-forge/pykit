@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import sys
 import tempfile
 import tomllib
 from collections.abc import Callable
@@ -141,7 +142,8 @@ def install(
     Raises:
         AppException: Both *version* and *ref* were given, *ref* was given
             for a source that is not a :class:`GitHubReleases`, the product's
-            ``preflight`` refused, or a step failed; all undo steps were
+            ``preflight`` refused, *force* was given for the version the
+            running interpreter belongs to, or a step failed; all undo steps were
             attempted, with any recovery failures and retained displaced
             version's path reported.
         BaseException: An interruption, re-raised after recovery with any
@@ -174,6 +176,8 @@ def install(
                 previous,
                 hint=env_hint(home.root),
             )
+        if previous == target and _running_from(home.version_dir(target)):
+            raise _reinstall_refusal(product, source, target, ref)
         env = _install(product, home, source, target, previous, ref, sha)
     _LOGGER.verbose("install: {} {} active (was {})", product.name, target, previous)
     return InstallResult(
@@ -469,6 +473,41 @@ def _tag(source: ReleaseSource, target: str) -> str:
     if isinstance(source, GitHubReleases):
         return source.tag_prefix + target
     return target
+
+
+def _running_from(version_dir: Path) -> bool:
+    """Whether the running interpreter's environment lies inside *version_dir*."""
+    return Path(sys.prefix).resolve().is_relative_to(version_dir.resolve())
+
+
+def _reinstall_refusal(
+    product: ToolProduct, source: ReleaseSource, target: str, ref: str | None
+) -> AppException:
+    """The refusal to reinstall the running version, naming the bootstrap."""
+    head = "{} {} is the running version and cannot reinstall itself"
+    if not isinstance(source, GitHubReleases):
+        return AppException(
+            head + "; run the install from another environment", product.name, target
+        )
+    at, option = (
+        (ref, f"--ref {ref}")
+        if ref is not None
+        else (
+            _tag(source, target),
+            f"--version {target}",
+        )
+    )
+    return AppException(
+        head
+        + '; reinstall it from outside: uvx --from "git+{}/{}@{}" {} self install {} --force',
+        product.name,
+        target,
+        source.web_url,
+        source.repo,
+        at,
+        product.name,
+        option,
+    )
 
 
 def _source_version(prepared: _Prepared, default: str) -> str:

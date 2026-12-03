@@ -25,7 +25,7 @@ otherwise ([E37](../../specs/epics/E37-lifecycle-under-self/index.md)).
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F36.1 — Refuse reinstalling the running version](../../specs/epics/E36-self-reinstall-guard/F36.1-refuse-reinstalling-the-running-version.md) | E36 | New |
+| [F36.1 — Refuse reinstalling the running version](../../specs/epics/E36-self-reinstall-guard/F36.1-refuse-reinstalling-the-running-version.md) | E36 | Active |
 | [F37.1 — `self` is the default lifecycle namespace](../../specs/epics/E37-lifecycle-under-self/F37.1-self-is-the-default-namespace.md) | E37 | New |
 
 <!-- END derived scope -->

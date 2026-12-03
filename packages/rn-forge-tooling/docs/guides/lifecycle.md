@@ -85,6 +85,9 @@ source "$RNF_HOME/env.sh"
 builds the tool home. `--ref` is described in
 [Installing a branch, tag or commit](#installing-a-branch-tag-or-commit).
 
+`--force` reinstalls the active version but cannot reinstall the version the
+tool is running from; the bootstrap command above does that from outside.
+
 After that, `<tool> self upgrade`, `self status` and `self doctor` manage the
 install.
 

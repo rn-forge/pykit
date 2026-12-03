@@ -202,7 +202,11 @@ def _add_install(app: typer.Typer, product: ToolProduct) -> None:
             typer.Option("--archive", help="Install from a local archive instead."),
         ] = None,
         force: Annotated[
-            bool, typer.Option("--force", help="Reinstall the active version.")
+            bool,
+            typer.Option(
+                "--force",
+                help="Reinstall the active version; not the one this command runs from.",
+            ),
         ] = False,
         ref: Annotated[
             str | None,

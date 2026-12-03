@@ -109,6 +109,25 @@ def test_install_ends_with_the_hint_when_bin_is_off_path(tmp_path, capsys, monke
     )
 
 
+def test_install_force_on_the_running_version_fails_cleanly(
+    tmp_path, capsys, monkeypatch
+):
+    _install_output(tmp_path, capsys)
+    monkeypatch.setattr(
+        sys, "prefix", str(tmp_path / "home/golden-tool/versions/1.0.0/venv")
+    )
+    built = archive(tmp_path, "1.0.0")
+    code = app().run(
+        ["install", "--archive", str(built), "--version", "1.0.0", "--force"]
+    )
+    assert code == ExitCode.FAILURE
+    err = capsys.readouterr().err
+    assert "running version" in err
+    # An earlier test can leave a log handler on a closed capture stream; its
+    # "Logging error" report carries a traceback unrelated to the command.
+    assert "Traceback" not in err.partition("--- Logging error ---")[0]
+
+
 def test_install_prints_no_hint_when_bin_is_on_path(tmp_path, capsys, monkeypatch):
     monkeypatch.setenv("PATH", f"/usr/bin:{tmp_path}/home/bin")
     assert "env.sh" not in _install_output(tmp_path, capsys)

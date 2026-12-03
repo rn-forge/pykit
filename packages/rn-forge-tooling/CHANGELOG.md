@@ -5,6 +5,12 @@ Notable changes to `rn-forge-tooling`, newest first, in the
 
 ## [Unreleased]
 
+### Fixed
+
+- `install --force` refuses to rebuild the version it is running from, which
+  crashed with a `ModuleNotFoundError`, and names the bootstrap command
+  instead.
+
 ## [0.4.1] - 2026-12-02
 
 ### Changed

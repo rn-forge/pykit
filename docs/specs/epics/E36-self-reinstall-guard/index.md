@@ -2,13 +2,14 @@
 
 |  |  |
 | -- | -- |
-| **State** | New |
+| **State** | Active |
+| **Start Date** | 2026-12-03 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F36.1 — Refuse reinstalling the running version](F36.1-refuse-reinstalling-the-running-version.md) | New | release-14 | 2 New |
+| [F36.1 — Refuse reinstalling the running version](F36.1-refuse-reinstalling-the-running-version.md) | Active | release-14 | 1 New · 1 Closed |
 
 <!-- END derived features -->
 
