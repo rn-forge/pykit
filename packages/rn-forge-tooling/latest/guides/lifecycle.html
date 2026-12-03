@@ -472,6 +472,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#installing-on-a-new-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installing on a new machine
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#installing-a-branch-tag-or-commit" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -756,6 +767,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#installing-on-a-new-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installing on a new machine
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#installing-a-branch-tag-or-commit" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -925,6 +947,26 @@ changes what they resolve to without touching them.</p>
 </table>
 <p>Return an <code>info</code> finding from a passing check rather than nothing, so <code>doctor</code>
 shows that the check ran.</p>
+<h2 id="installing-on-a-new-machine">Installing on a new machine<a class="headerlink" href="#installing-on-a-new-machine" title="Permanent link">&para;</a></h2>
+<p>You need <code>uv</code> on <code>PATH</code>. For a tool whose lifecycle verbs live under <code>self</code>
+(<code>namespace = "self"</code>, see
+<a href="#exposing-the-verbs-on-a-command-line">Exposing the verbs on a command line</a>),
+bootstrap it with:</p>
+<div class="codehilite"><pre><span></span><code>uvx<span class="w"> </span>--from<span class="w"> </span><span class="s2">&quot;git+https://github.com/&lt;org&gt;/&lt;tool&gt;@&lt;ref&gt;&quot;</span><span class="w"> </span>&lt;tool&gt;<span class="w"> </span>self<span class="w"> </span>install<span class="w"> </span>--ref<span class="w"> </span>&lt;ref&gt;
+<span class="nb">source</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$RNF_HOME</span><span class="s2">/env.sh&quot;</span>
+</code></pre></div>
+
+<p><code>uvx</code> runs the tool once from its repository, and the tool's own <code>install</code>
+builds the tool home. <code>--ref</code> is described in
+<a href="#installing-a-branch-tag-or-commit">Installing a branch, tag or commit</a>.</p>
+<p>After that, <code>&lt;tool&gt; self upgrade</code>, <code>self status</code> and <code>self doctor</code> manage the
+install.</p>
+<p><code>uv tool install</code> and <code>uv add</code> are not supported routes. <code>uv tool install</code>
+installs a wheel and writes console-script shims but runs none of the package's
+code, because a wheel has no post-install hook. So there is no tool home, no
+<code>state.json</code>, no <code>current</code> link for version switching, no completions and
+nothing for <code>doctor</code> to check. <code>uv add</code> makes the tool a dependency of another
+project, which is the route for libraries.</p>
 <h2 id="installing-a-branch-tag-or-commit">Installing a branch, tag or commit<a class="headerlink" href="#installing-a-branch-tag-or-commit" title="Permanent link">&para;</a></h2>
 <p><code>install --ref &lt;ref&gt;</code> installs the commit a branch, tag or commit SHA of the
 product's GitHub repository names, with no release needed. It is exclusive with
