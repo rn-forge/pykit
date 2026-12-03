@@ -2685,7 +2685,7 @@ class's row without anyone remembering to register it.</p>
         <p>Return the row for a bare HTTP status that carries no exception type.</p>
 <p>A framework raises HTTP errors no application registered — a routing
 404, a 405. The row is the <strong>first registered row with that status</strong>, so
-a framework 404 and a <code>LookupError</code> produce the same body. With no such
+a framework 404 and a <code>NotFound</code> produce the same body. With no such
 row it is derived from the IANA reason phrase (405 →
 <code>method-not-allowed</code> / <code>Method Not Allowed</code>); a status with no
 reason phrase resolves to the fallback.</p>

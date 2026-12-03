@@ -517,17 +517,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#keeping-programming-errors-at-500" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keeping programming errors at 500
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#proving-the-exception-table-is-total" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1632,17 +1621,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#keeping-programming-errors-at-500" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keeping programming errors at 500
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#proving-the-exception-table-is-total" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2000,7 +1978,7 @@ application code runs — is an RFC 9457 problem.</p>
 <tr>
 <td><code>bad-request</code></td>
 <td>400</td>
-<td>a malformed precondition, cursor or idempotency key</td>
+<td><code>BadRequest</code>: the request cannot be read as sent, such as a malformed query parameter, header or identifier that no request model validates. The kit also raises it for a malformed precondition, cursor or idempotency key.</td>
 </tr>
 <tr>
 <td><code>unauthorized</code></td>
@@ -2020,7 +1998,7 @@ application code runs — is an RFC 9457 problem.</p>
 <tr>
 <td><code>not-found</code></td>
 <td>404</td>
-<td>a missing resource</td>
+<td><code>NotFound</code>: the addressed resource does not exist, or its existence is hidden.</td>
 </tr>
 <tr>
 <td><code>conflict</code></td>
@@ -2040,7 +2018,7 @@ application code runs — is an RFC 9457 problem.</p>
 <tr>
 <td><code>validation-error</code></td>
 <td>422</td>
-<td>a request body that failed validation; an idempotency key reused with a different body</td>
+<td><code>ValidationFailed</code>: the request is well formed but breaks a rule, such as a cross-field check, a domain constraint or a value that is valid alone and invalid in context. A request body that failed model validation answers the same row, as does an idempotency key reused with a different body.</td>
 </tr>
 <tr>
 <td><code>precondition-required</code></td>
@@ -2075,6 +2053,21 @@ take a <code>retry_after</code> in seconds, sent as the <code>Retry-After</code>
 <code>problem.service-unavailable-carries-retry-after</code>. Enforcing a rate limit is not
 pykit's job: it is a gateway's, or a maintained library's (<code>slowapi</code>, <code>limits</code>);
 pykit only renders the response once the application decides to send one.</p>
+<p><code>BadRequest</code> and <code>ValidationFailed</code> take an optional <code>errors=</code> built with
+<code>field_error</code>, so a domain check can point at the field it refused, as request
+validation does:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">raise</span> <span class="n">ValidationFailed</span><span class="p">(</span><span class="s2">&quot;Trim range is empty&quot;</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="p">[</span><span class="n">field_error</span><span class="p">((</span><span class="s2">&quot;end&quot;</span><span class="p">,),</span> <span class="s2">&quot;must follow start&quot;</span><span class="p">)])</span>
+</code></pre></div>
+
+<p>renders an <code>errors</code> entry with pointer <code>/end</code>. 400 means the request could not
+be understood; 422 means it was understood and refused. Built-in exceptions are
+never client errors: a <code>ValueError</code>, <code>KeyError</code>, <code>IndexError</code> or <code>LookupError</code>
+answers <code>internal-error</code> (500).</p>
+<p>A pydantic <code>ValidationError</code> raised inside a handler, such as from
+<code>Model.model_validate(...)</code>, is a <code>ValueError</code> subclass and so answers
+<code>internal-error</code> (500). Catch it and raise <code>ValidationFailed</code>, with <code>errors=</code>
+built from the failure, to answer 422. Validation of the request model by the
+framework is unaffected.</p>
 <h3 id="validation-errors">Validation errors<a class="headerlink" href="#validation-errors" title="Permanent link">&para;</a></h3>
 <p>A <code>validation-error</code> body carries an <code>errors</code> extension: a list of
 <code>{"pointer": ..., "detail": ...}</code> — RFC 9457 §3's own validation example,
@@ -2109,21 +2102,6 @@ reaches the wire; with one, <code>type</code> is <code>type_base</code> plus the
 matches on <code>type</code>. A relative base such as <code>/problems/</code> is enough.</p>
 <p>Only classes already imported are seen. Register after every module that
 declares part of the hierarchy has been imported.</p>
-<h3 id="keeping-programming-errors-at-500">Keeping programming errors at 500<a class="headerlink" href="#keeping-programming-errors-at-500" title="Permanent link">&para;</a></h3>
-<p><code>default_registry()</code> maps <code>LookupError</code> to <code>not-found</code> (404) and <code>ValueError</code> to
-<code>validation-error</code> (422), so a <code>KeyError</code> or <code>IndexError</code> raised by a bug
-becomes a 404. Register the two classes against <code>INTERNAL_ERROR</code> to keep them at
-500:</p>
-<div class="codehilite"><pre><span></span><code><span class="n">registry</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">default_registry</span><span class="p">(</span><span class="n">type_base</span><span class="o">=</span><span class="s2">&quot;/problems/&quot;</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="ne">KeyError</span><span class="p">,</span> <span class="n">INTERNAL_ERROR</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="ne">IndexError</span><span class="p">,</span> <span class="n">INTERNAL_ERROR</span><span class="p">)</span>
-<span class="p">)</span>
-</code></pre></div>
-
-<p>The MRO walk finds <code>KeyError</code> and <code>IndexError</code> before <code>LookupError</code>, so a plain
-<code>LookupError</code> still resolves to 404. The recipe leaves the <code>ValueError</code> default
-alone: a <code>ValueError</code> still resolves to 422.</p>
 <h3 id="proving-the-exception-table-is-total">Proving the exception table is total<a class="headerlink" href="#proving-the-exception-table-is-total" title="Permanent link">&para;</a></h3>
 <p>An unregistered domain exception silently resolves to <code>internal-error</code>/500,
 which is easy to miss. <code>unmapped_exceptions(registry, *bases)</code> walks every

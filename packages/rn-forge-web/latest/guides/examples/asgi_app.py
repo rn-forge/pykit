@@ -51,6 +51,7 @@ from rn_forge.web import (
     InMemoryIdempotencyStore,
     ItemsDenied,
     Message,
+    NotFound,
     Operation,
     Page,
     ProblemDetail,
@@ -65,6 +66,7 @@ from rn_forge.web import (
     SessionRequired,
     TooManyRequests,
     UnsupportedMediaType,
+    ValidationFailed,
     WireModel,
     batch_get_ids,
     check_cursor_order,
@@ -465,7 +467,7 @@ def _field_problem(request: Request, name: str, detail: str) -> Response:
     return _from_problem(
         render_problem(
             REGISTRY,
-            ValueError("Validation Error"),
+            ValidationFailed("Validation Error"),
             instance=request.path,
             problem=VALIDATION_ERROR,
             extensions={"errors": [field_error((name,), detail)]},
@@ -669,7 +671,7 @@ def batch_delete_orders(request: Request) -> Response:
     ids = request.json()["ids"]
     for order_id in ids:
         if order_id not in ORDERS:
-            raise LookupError(f"Order {order_id} not found")
+            raise NotFound("Order {} not found", order_id)
     for order_id in ids:
         del ORDERS[order_id]
     return Response(204, {})
@@ -714,7 +716,7 @@ def _live_note(request: Request) -> str:
     """The id of a note that is not soft-deleted, else a 404."""
     note_id = _note_id(request)
     if NOTES[note_id]["delete_time"] is not None:
-        raise LookupError(f"Note {note_id} not found")
+        raise NotFound("Note {} not found", note_id)
     return note_id
 
 
@@ -779,7 +781,7 @@ def batch_delete_notes(request: Request) -> Response:
     ids = [str(i) for i in request.json()["ids"]]
     for note_id in ids:
         if note_id not in NOTES or NOTES[note_id]["delete_time"] is not None:
-            raise LookupError(f"Note {note_id} not found")
+            raise NotFound("Note {} not found", note_id)
     for note_id in ids:
         NOTES[note_id].update(
             delete_time=NOTES_CLOCK, version=NOTES[note_id]["version"] + 1
@@ -798,7 +800,7 @@ def _batch_get_books(request: Request, cap: int | None) -> Response:
     ids = batch_get_ids(request.query_all("ids"), cap=cap)
     for book_id in ids:
         if book_id not in BOOKS:
-            raise LookupError(f"Book {book_id} not found")
+            raise NotFound("Book {} not found", book_id)
     mask = parse_read_mask(request.query(READ_MASK_PARAM), fields=BOOK_FIELDS)
     books = [_book(book_id) for book_id in ids]
     return Response(
@@ -813,7 +815,7 @@ def _batch_update_books(request: Request, cap: int | None) -> Response:
         return _from_problem(items)
     for item in items:
         if item.id not in BOOKS:
-            raise LookupError(f"Book {item.id} not found")
+            raise NotFound("Book {} not found", item.id)
     for item in items:
         check_item_precondition(
             item,
@@ -840,7 +842,7 @@ def _batch_update_books(request: Request, cap: int | None) -> Response:
         return _from_problem(
             render_problem(
                 REGISTRY,
-                ValueError("Validation Error"),
+                ValidationFailed("Validation Error"),
                 instance=request.path,
                 problem=VALIDATION_ERROR,
                 detail="One or more rows are invalid.",
@@ -995,7 +997,7 @@ async def application(scope: Scope, receive: Receive, send: Send) -> None:
 
     try:
         if handler is None:
-            raise LookupError("Not Found")
+            raise NotFound("Not Found")
         result = handler(request)
         response = await result if hasattr(result, "__await__") else result
     except Exception as exc:  # noqa: BLE001 - every failure becomes a problem body
