@@ -8,7 +8,7 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F36.1 — Refuse reinstalling the running version](F36.1-refuse-reinstalling-the-running-version.md) | New | release-14 | 1 New |
+| [F36.1 — Refuse reinstalling the running version](F36.1-refuse-reinstalling-the-running-version.md) | New | release-14 | 2 New |
 
 <!-- END derived features -->
 
