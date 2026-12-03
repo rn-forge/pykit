@@ -65,12 +65,12 @@ def archive(tmp_path: Path, version: str) -> Path:
 
 
 def test_doctor_on_a_dev_checkout_exits_zero_and_shows_the_product_check(capsys):
-    assert app().run(["doctor"]) == ExitCode.OK
+    assert app().run(["self", "doctor"]) == ExitCode.OK
     assert "golden.config" in capsys.readouterr().out
 
 
 def test_status_json_has_a_version(capsys):
-    assert app().run(["--json", "status"]) == ExitCode.OK
+    assert app().run(["--json", "self", "status"]) == ExitCode.OK
     payload = json.loads(capsys.readouterr().out)
     assert payload["version"] == "1.0.0"
     assert payload["installed"] is None
@@ -78,16 +78,19 @@ def test_status_json_has_a_version(capsys):
 
 def test_install_from_an_archive_then_doctor_and_uninstall(tmp_path, capsys):
     built = archive(tmp_path, "1.0.0")
-    assert app().run(["install", "--archive", str(built), "--version", "1.0.0"]) == 0
+    assert (
+        app().run(["self", "install", "--archive", str(built), "--version", "1.0.0"])
+        == 0
+    )
     assert (tmp_path / "home/bin/golden-tool").is_symlink()
-    assert app().run(["doctor"]) == ExitCode.OK
-    assert app().run(["uninstall", "--yes"]) == ExitCode.OK
+    assert app().run(["self", "doctor"]) == ExitCode.OK
+    assert app().run(["self", "uninstall", "--yes"]) == ExitCode.OK
     assert not (tmp_path / "home/golden-tool").exists()
 
 
 def _install_output(tmp_path, capsys):
     built = archive(tmp_path, "1.0.0")
-    code = app().run(["install", "--archive", str(built), "--version", "1.0.0"])
+    code = app().run(["self", "install", "--archive", str(built), "--version", "1.0.0"])
     assert code == ExitCode.OK
     return capsys.readouterr().out
 
@@ -118,7 +121,7 @@ def test_install_force_on_the_running_version_fails_cleanly(
     )
     built = archive(tmp_path, "1.0.0")
     code = app().run(
-        ["install", "--archive", str(built), "--version", "1.0.0", "--force"]
+        ["self", "install", "--archive", str(built), "--version", "1.0.0", "--force"]
     )
     assert code == ExitCode.FAILURE
     err = capsys.readouterr().err
@@ -134,17 +137,23 @@ def test_install_prints_no_hint_when_bin_is_on_path(tmp_path, capsys, monkeypatc
 
 
 def test_archive_without_version_is_a_usage_error(tmp_path):
-    assert app().run(["install", "--archive", str(tmp_path / "x")]) == ExitCode.USAGE
+    assert (
+        app().run(["self", "install", "--archive", str(tmp_path / "x")])
+        == ExitCode.USAGE
+    )
 
 
 @pytest.mark.parametrize("other", [["--version", "1.0.0"], ["--archive", "x"]])
 def test_ref_with_version_or_archive_is_a_usage_error(other):
-    assert app().run(["install", "--ref", "main", *other]) == ExitCode.USAGE
+    assert app().run(["self", "install", "--ref", "main", *other]) == ExitCode.USAGE
 
 
 def _install_ref_state(tmp_path):
     built = archive(tmp_path, "1.0.0")
-    assert app().run(["install", "--archive", str(built), "--version", "1.0.0"]) == 0
+    assert (
+        app().run(["self", "install", "--archive", str(built), "--version", "1.0.0"])
+        == 0
+    )
     state = tmp_path / "home/golden-tool/state.json"
     state.write_text(
         json.dumps(
@@ -161,14 +170,14 @@ def _install_ref_state(tmp_path):
 def test_status_text_names_the_ref_and_commit(tmp_path, capsys):
     _install_ref_state(tmp_path)
     capsys.readouterr()
-    assert app().run(["status"]) == ExitCode.OK
+    assert app().run(["self", "status"]) == ExitCode.OK
     assert "installed: 1.1.0.dev0 (main @ 0123456789ab)" in capsys.readouterr().out
 
 
 def test_status_json_carries_ref_and_commit(tmp_path, capsys):
     _install_ref_state(tmp_path)
     capsys.readouterr()
-    assert app().run(["--json", "status"]) == ExitCode.OK
+    assert app().run(["--json", "self", "status"]) == ExitCode.OK
     payload = json.loads(capsys.readouterr().out)
     assert payload["ref"] == "main"
     assert payload["commit"] == "0123456789abcdef0123456789abcdef01234567"
@@ -176,7 +185,7 @@ def test_status_json_carries_ref_and_commit(tmp_path, capsys):
 
 
 def test_only_the_declared_verbs_are_mounted(capsys):
-    assert app(["status"]).run(["doctor"]) == ExitCode.USAGE
+    assert app(["status"]).run(["self", "doctor"]) == ExitCode.USAGE
 
 
 def test_an_unknown_verb_is_rejected():
@@ -216,10 +225,18 @@ def test_a_document_with_no_lifecycle_table_builds_a_plain_app():
     assert plain.run(["doctor"]) == ExitCode.USAGE
 
 
-def test_verbs_are_mounted_under_a_namespace(capsys):
-    mounted = app(verbs=["status", "doctor"], namespace="self")
+def test_verbs_are_mounted_under_self_by_default(capsys):
+    mounted = app(verbs=["status", "doctor"])
     assert mounted.run(["self", "doctor"]) == ExitCode.OK
     assert "golden.config" in capsys.readouterr().out
+    assert mounted.run(["doctor"]) == ExitCode.USAGE
+
+
+def test_verbs_are_mounted_under_a_declared_namespace(capsys):
+    mounted = app(verbs=["status", "doctor"], namespace="admin")
+    assert mounted.run(["admin", "doctor"]) == ExitCode.OK
+    assert "golden.config" in capsys.readouterr().out
+    assert mounted.run(["self", "doctor"]) == ExitCode.USAGE
     assert mounted.run(["doctor"]) == ExitCode.USAGE
 
 
@@ -256,17 +273,30 @@ def test_a_namespace_colliding_with_a_command_is_rejected():
         )
 
 
-def test_a_verb_colliding_with_a_command_is_rejected():
-    with pytest.raises(AppException, match="Duplicate"):
-        build_tool_app(
-            {
-                "cli": {
-                    "name": "golden-tool",
-                    "commands": [{"name": "status", "target": f"{HERE}:greet"}],
-                },
-                "lifecycle": {"product": f"{HERE}:PRODUCT"},
-            }
-        )
+@pytest.mark.parametrize("verb", ["status", "upgrade", "doctor"])
+def test_a_root_command_may_share_a_verb_name(verb, capsys):
+    mounted = build_tool_app(
+        {
+            "cli": {
+                "name": "golden-tool",
+                "commands": [{"name": verb, "target": f"{HERE}:greet"}],
+            },
+            "lifecycle": {"product": f"{HERE}:PRODUCT"},
+        }
+    )
+    assert mounted.run([verb]) == ExitCode.OK
+    assert "hello" in capsys.readouterr().out
+    mounted.run(["self", verb])
+    assert "hello" not in capsys.readouterr().out
+
+
+def test_the_namespace_defaults_to_self():
+    assert LifecycleSurface(product="x:y").namespace == "self"
+
+
+def test_a_null_namespace_is_rejected():
+    with pytest.raises(AppException):
+        LifecycleSurface.load({"product": "x:y", "namespace": None})
 
 
 @pytest.mark.parametrize("namespace", ["", "  ", "a b"])

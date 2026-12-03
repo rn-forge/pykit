@@ -26,7 +26,7 @@ otherwise ([E37](../../specs/epics/E37-lifecycle-under-self/index.md)).
 | Feature | Epic | State |
 | -- | -- | -- |
 | [F36.1 — Refuse reinstalling the running version](../../specs/epics/E36-self-reinstall-guard/F36.1-refuse-reinstalling-the-running-version.md) | E36 | Closed |
-| [F37.1 — `self` is the default lifecycle namespace](../../specs/epics/E37-lifecycle-under-self/F37.1-self-is-the-default-namespace.md) | E37 | New |
+| [F37.1 — `self` is the default lifecycle namespace](../../specs/epics/E37-lifecycle-under-self/F37.1-self-is-the-default-namespace.md) | E37 | Closed |
 
 <!-- END derived scope -->
 
@@ -42,11 +42,11 @@ None so far.
 
 ## Progress
 
-E36 is closed: `install --force` refuses the running version and names the
-bootstrap command, and `self uninstall` no longer crashes with
-`ModuleNotFoundError` after deleting its own environment (reproduced, then
-fixed). F37.1 is next; it takes `rn-forge-tooling` to 0.5.0, the version the cut
-sets.
+All scope is closed. E36 made `install --force` refuse the running version and
+name the bootstrap command, and stopped `self uninstall` crashing with
+`ModuleNotFoundError` after deleting its own environment. E37 made `self` the
+default lifecycle namespace and dropped root mounting. The cut is next:
+`rn-forge-tooling` takes 0.5.0 for the breaking change.
 
 ## Commits
 

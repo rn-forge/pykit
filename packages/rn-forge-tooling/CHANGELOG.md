@@ -5,6 +5,12 @@ Notable changes to `rn-forge-tooling`, newest first, in the
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the lifecycle verbs mount under `self` by default and can no
+  longer mount at the root. A tool whose `[lifecycle]` table omits `namespace`
+  moves from `<tool> <verb>` to `<tool> self <verb>`.
+
 ### Fixed
 
 - `install --force` refuses to rebuild the version it is running from, which
