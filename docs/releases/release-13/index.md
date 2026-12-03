@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **Status** | in progress |
+| **Status** | shipped |
 | **Start Date** | 2026-11-25 |
+| **Finish Date** | 2026-12-03 |
 
 `rn-forge-web` stops turning built-in exceptions into client errors
 ([E34](../../specs/epics/E34-explicit-client-errors/index.md)). Three kit
@@ -14,7 +15,8 @@ clears the open Sonar issues
 ([E35](../../specs/epics/E35-release-13-maintenance/index.md)).
 
 [Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md)
+[Release runbook](../../runbooks/releasing-packages.md) ·
+[Security evidence](security.md)
 
 ## Entry criteria
 
@@ -45,10 +47,11 @@ None so far.
 
 ## Progress
 
-All scope is closed. E35 moved the kiln pin to `9f1a6036` and fixed the 12 open
-Sonar issues. E34 added `BadRequest`, `NotFound` and `ValidationFailed` to
-`rn-forge-web`, dropped the built-in rows from `default_registry()`, and
-switched the kit's own raises on the web, FastAPI and Django stacks.
+All scope is closed and the release is shipped. E35 moved the kiln pin to
+`9f1a6036` and fixed the 12 open Sonar issues. E34 added `BadRequest`,
+`NotFound` and `ValidationFailed` to `rn-forge-web`, dropped the built-in rows
+from `default_registry()`, and switched the kit's own raises on the web, FastAPI
+and Django stacks.
 
 The cut chose these versions, each dated 2026-12-02:
 
@@ -99,3 +102,36 @@ e9f1dd97 2026-11-25 Release 13 elaboration: E34 into scope; E35 (F35.1, F35.2)
 - Each changed package is tagged on the remote and installs from PyPI.
 - No Dependabot pull request is open against `main`, or each open one is listed
   on this page as deferred with its reason.
+
+## Shipped
+
+Shipped 2026-12-03. Every feature in scope is closed. The pull request
+[#49](https://github.com/rn-forge/pykit/pull/49) merged into `main` as
+`0eb0b471`, and
+[run 47045606941](https://github.com/rn-forge/pykit/actions/runs/47045606941) at
+`0eb0b471` passed every job on its first attempt, including `release`,
+`verify-release`, `umbrella`, `sonar` and `docs`. The
+[security evidence](security.md) records each baseline control's result.
+
+PyPI serves these versions (200), each with a tag at `0eb0b471` and a published
+GitHub release carrying its wheel, sdist and SBOM:
+
+| Package | Version | Tag | Commit | Verification |
+| -- | -- | -- | -- | -- |
+| `rn-forge-web` | `0.4.0` | `rn-forge-web-v0.4.0` | `0eb0b471` | Installs from PyPI and imports `rn_forge.web` on Python 3.14 |
+| `rn-forge-fastapi` | `0.5.4` | `rn-forge-fastapi-v0.5.4` | `0eb0b471` | Installs from PyPI and imports `rn_forge.fastapi` on Python 3.14 |
+| `rn-forge-django` | `0.7.2` | `rn-forge-django-v0.7.2` | `0eb0b471` | Installs from PyPI and imports `rn_forge.django` on Python 3.14 |
+| `rn-forge-auth` | `0.2.3` | `rn-forge-auth-v0.2.3` | `0eb0b471` | Installs from PyPI and imports `rn_forge.auth` on Python 3.14 |
+| `rn-forge-sqlalchemy` | `0.2.6` | `rn-forge-sqlalchemy-v0.2.6` | `0eb0b471` | Installs from PyPI and imports `rn_forge.sqlalchemy` on Python 3.14 |
+| `rn-forge-commons` | `0.10.3` | `rn-forge-commons-v0.10.3` | `0eb0b471` | Installs from PyPI and imports `rn_forge.commons` on Python 3.14 |
+| `rn-forge-tooling` | `0.4.1` | `rn-forge-tooling-v0.4.1` | `0eb0b471` | Installs from PyPI and imports `rn_forge.tooling` on Python 3.14 |
+
+`rn-forge-cli`, `rn-forge-data` and `rn-forge-devops` did not change and keep
+their earlier versions. The `verify-release` job confirmed the remote tags and
+clean installs. Each released package's docs at
+`https://rn-forge.github.io/pykit/packages/rn-forge-<package>/latest/` are
+deployed from `0eb0b471`, and the root Pages deploy succeeded without the
+artifact-listing retry. Dependabot pull request
+[#47](https://github.com/rn-forge/pykit/pull/47) stays deferred as described
+under Progress. The `release-13` umbrella tag is created by the first `main` run
+after this page says `shipped`.
