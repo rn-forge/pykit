@@ -39,6 +39,7 @@ from rn_forge.web import (
     ProblemResponse,
     RowError,
     TabularFormat,
+    ValidationFailed,
     VersionConflict,
     VersionETagCodec,
     batch_get_ids,
@@ -576,7 +577,7 @@ class BatchUpdateMixin(_BatchResourceMixin):
             return _problem_response(
                 render_problem(
                     default_registry(),
-                    ValueError("Validation Error"),
+                    ValidationFailed("Validation Error"),
                     instance=request.path,
                     problem=VALIDATION_ERROR,
                     detail="One or more rows are invalid.",

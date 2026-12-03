@@ -29,7 +29,7 @@ from rn_forge.fastapi import (
     requires_permission,
     sessions_for,
 )
-from rn_forge.web import AUTH_FAILED_DETAIL, AuthenticationFailed
+from rn_forge.web import AUTH_FAILED_DETAIL, AuthenticationFailed, NotFound
 from sqlalchemy import StaticPool, create_engine, func, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
@@ -217,7 +217,7 @@ class World:
             with Session(engine) as db:
                 found = db.get(Order, order_id)
                 if found is None:
-                    raise LookupError("Not found")
+                    raise NotFound("Not found")
                 return {"id": guard.check(principal, "read", found).id}
 
         self.client = TestClient(app, base_url=ORIGIN)

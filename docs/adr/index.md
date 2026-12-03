@@ -24,3 +24,13 @@ the [spec board](../specs/index.md) tracks work.
 | [ADR-0016: AppLogger formats braces on its own records and never replaces the process record factory](ADR-0016.md) | Logging record factories | accepted |
 | [ADR-0017: The rn-forge home is a written contract that every installer implements, and the home owns the shell hookup](ADR-0017.md) | Tool install home | accepted |
 | [ADR-0018: Typed settings wrap pydantic-settings behind a commons extra](ADR-0018.md) | Typed settings | accepted |
+
+<!-- BEGIN rn-forge kiln -->
+
+## kiln's architecture baseline
+
+kiln's canon decides part of this repository's product design, in
+[kiln's architecture baseline](kiln/index.md). A decision here that departs from
+one of those records names it, and says which part it supersedes.
+
+<!-- END rn-forge kiln -->

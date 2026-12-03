@@ -264,8 +264,9 @@ class TestRollback:
             raise RuntimeError("activation exploded")
 
         monkeypatch.setattr(ToolHome, "activate", boom)
+        spec = product(source)
         with pytest.raises(AppException, match="activation exploded"):
-            install(product(source), home=home)
+            install(spec, home=home)
 
     def test_a_failed_install_removes_the_env_sh_it_created(
         self, home, source, monkeypatch

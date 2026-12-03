@@ -48,8 +48,10 @@ from rn_forge.web import (
     VALIDATION_ERROR,
     BatchUpdateItem,
     ETagCodec,
+    NotFound,
     ProblemResponse,
     ReadMask,
+    ValidationFailed,
     VersionETagCodec,
     check_item_precondition,
     default_registry,
@@ -570,7 +572,7 @@ def batch_delete_router(
         found = set(await target.find(ids))
         for item in ids:
             if item not in found:
-                raise LookupError(f"{resource_label} {item} not found")
+                raise NotFound("{} {} not found", resource_label, item)
         await target.delete_many(ids)
         return Response(status_code=204)
 
@@ -639,7 +641,7 @@ def batch_get_router(
         found = await target.get_many(wanted)
         for item in wanted:
             if item not in found:
-                raise LookupError(f"{resource_label} {item} not found")
+                raise NotFound("{} {} not found", resource_label, item)
         resources = [_dump(response_model, found[i]) for i in wanted]
         if mask is None:
             return {resource_name: resources}
@@ -743,7 +745,7 @@ def batch_update_router[T: BaseModel](
             return problem_response(
                 render_problem(
                     default_registry(),
-                    ValueError("Validation Error"),
+                    ValidationFailed("Validation Error"),
                     instance=request.url.path,
                     problem=VALIDATION_ERROR,
                     detail="One or more rows are invalid.",
@@ -774,7 +776,7 @@ def _check_batch_update(
 ) -> None:
     for item in items:
         if item.id not in found:
-            raise LookupError(f"{resource_label} {item.id} not found")
+            raise NotFound("{} {} not found", resource_label, item.id)
     for item in items:
         version = found[item.id].version
         if version is not None:

@@ -49,6 +49,7 @@ fi
 """The ``env.sh`` text, with ``<home>`` standing for the home's absolute path."""
 
 _SCHEMA_LINE = re.compile(r"^# rn-forge home environment, schema (\d+)\.")
+_ENV_FILE = "env.sh"
 
 _SEGMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
 """A product name or version: one path segment that cannot climb out of its parent."""
@@ -84,7 +85,7 @@ def env_schema(root: Path) -> int | None:
         The number, or ``None`` when the file is missing or empty, or its first
         line is not the schema line, so the file is not ours.
     """
-    path = Path(root) / "env.sh"
+    path = Path(root) / _ENV_FILE
     if not path.is_file():
         return None
     lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -102,7 +103,7 @@ def write_env(root: Path) -> EnvWrite:
         Which case applied. A file with the same or a higher schema, or with no
         schema line, is left unchanged.
     """
-    path = Path(root) / "env.sh"
+    path = Path(root) / _ENV_FILE
     if path.is_file():
         recorded = env_schema(root)
         if recorded is None:
@@ -173,7 +174,7 @@ class ToolHome:
     @property
     def env_path(self) -> Path:
         """``<home>/env.sh``, owned by the home rather than the product."""
-        return self.root / "env.sh"
+        return self.root / _ENV_FILE
 
     @property
     def completions_dir(self) -> Path:

@@ -43,6 +43,7 @@ from rn_forge.web.deprecation import (
 )
 from rn_forge.web.exceptions import (
     AuthenticationFailed,
+    BadRequest,
     ContentTooLarge,
     CsrfFailed,
     DomainConflict,
@@ -56,6 +57,7 @@ from rn_forge.web.exceptions import (
     InvalidReadMask,
     ItemsDenied,
     MalformedPrecondition,
+    NotFound,
     PermissionDenied,
     PreconditionRequired,
     RemoteProblem,
@@ -66,6 +68,7 @@ from rn_forge.web.exceptions import (
     SessionRequired,
     TooManyRequests,
     UnsupportedMediaType,
+    ValidationFailed,
     VersionConflict,
     WebError,
 )
@@ -249,6 +252,7 @@ __all__ = [
     "ASGIApp",
     "AsyncIdempotencyStore",
     "AuthenticationFailed",
+    "BadRequest",
     "BatchUpdateItem",
     "BearerErrorCode",
     "BodySizeLimitMiddleware",
@@ -285,6 +289,7 @@ __all__ = [
     "JsonValue",
     "MalformedPrecondition",
     "Message",
+    "NotFound",
     "Operation",
     "OrderField",
     "Page",
@@ -311,6 +316,7 @@ __all__ = [
     "TabularFormat",
     "TooManyRequests",
     "UnsupportedMediaType",
+    "ValidationFailed",
     "VersionConflict",
     "VersionETagCodec",
     "WebError",

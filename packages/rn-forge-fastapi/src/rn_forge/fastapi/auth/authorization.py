@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from rn_forge.auth import Principal, ResourcePolicy, audit
-from rn_forge.web import PermissionDenied
+from rn_forge.web import NotFound, PermissionDenied
 
 __all__ = ["PolicyGuard"]
 
@@ -45,7 +45,7 @@ class PolicyGuard[ResourceT, QueryT]:
         """Return *resource* if *principal* may *action* it.
 
         Raises:
-            LookupError: The policy denies it and ``hides_existence`` is true (404).
+            NotFound: The policy denies it and ``hides_existence`` is true (404).
             PermissionDenied: The policy denies it (403).
         """
         if self._policy.allows(principal, action, resource):
@@ -58,5 +58,5 @@ class PolicyGuard[ResourceT, QueryT]:
             hidden=self._hides_existence,
         )
         if self._hides_existence:
-            raise LookupError("Not found")
+            raise NotFound("Not found")
         raise PermissionDenied("The policy denies the action")

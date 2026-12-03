@@ -262,9 +262,10 @@ async def test_run_migrations_into_schema_twice_changes_nothing(
 async def test_run_migrations_schema_rejects_sqlite(tmp_path: Path) -> None:
     scripts = _scripts(tmp_path, "pgsqlite")
     db = tmp_path / "app.db"
+    url = _url(db)
 
     with pytest.raises(ValueError, match="sqlite"):
-        await asyncio.to_thread(run_migrations, scripts, _url(db), schema="x")
+        await asyncio.to_thread(run_migrations, scripts, url, schema="x")
 
     assert_that(db.exists()).is_false()
 
@@ -272,8 +273,7 @@ async def test_run_migrations_schema_rejects_sqlite(tmp_path: Path) -> None:
 @pytest.mark.asyncio
 async def test_run_migrations_rejects_empty_schema(tmp_path: Path) -> None:
     scripts = _scripts(tmp_path, "pgempty")
+    url = _url(tmp_path / "app.db")
 
     with pytest.raises(ValueError, match="empty"):
-        await asyncio.to_thread(
-            run_migrations, scripts, _url(tmp_path / "app.db"), schema=""
-        )
+        await asyncio.to_thread(run_migrations, scripts, url, schema="")

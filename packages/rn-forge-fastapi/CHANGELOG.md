@@ -5,6 +5,22 @@ Notable changes to `rn-forge-fastapi`, newest first, in the
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-02
+
+### Changed
+
+- A missing resource, a hidden object and an oversized batch raise `NotFound`
+  and `ValidationFailed` instead of `LookupError` and `ValueError`. The
+  responses are unchanged.
+
+- The batch-update merge failure and an unknown auth route are rendered from
+  `ValidationFailed` and `NotFound` instead of `ValueError` and `LookupError`.
+  The responses are unchanged.
+
+- Requires `rn-forge-web>=0.4.0`.
+
+- Requires `python-multipart>=0.0.34`.
+
 ## [0.5.3] - 2026-11-22
 
 ### Changed

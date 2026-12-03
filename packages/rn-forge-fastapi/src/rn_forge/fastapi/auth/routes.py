@@ -60,6 +60,7 @@ from rn_forge.fastapi.auth.sessions import (
 )
 from rn_forge.web import (
     PROBLEM_MEDIA_TYPE,
+    NotFound,
     ProblemType,
     SessionRequired,
     TooManyRequests,
@@ -564,7 +565,7 @@ class _Views:
     def _not_found(self, request: Request) -> Response:
         row = self._registry.problem_for_status(HTTPStatus.NOT_FOUND)
         return self._problem(
-            request, LookupError("no such auth route"), problem=row, detail=row.title
+            request, NotFound("no such auth route"), problem=row, detail=row.title
         )
 
     def _problem(

@@ -16,6 +16,7 @@ from rn_forge.fastapi.openapi import operation_id
 from rn_forge.web import (
     SHOW_DELETED_PARAM,
     ETagCodec,
+    NotFound,
     ResourceNotDeleted,
     VersionETagCodec,
     check_precondition,
@@ -155,7 +156,7 @@ def soft_delete_router(
     ) -> dict[str, Any]:
         state = await target.find(id)
         if state is None or state.delete_time is not None:
-            raise LookupError(f"{resource_label} {id} not found")
+            raise NotFound("{} {} not found", resource_label, id)
         precondition(state, id, if_match)
         return await respond(target, id, await target.soft_delete(id), response)
 
@@ -167,7 +168,7 @@ def soft_delete_router(
     ) -> dict[str, Any]:
         state = await target.find(id)
         if state is None:
-            raise LookupError(f"{resource_label} {id} not found")
+            raise NotFound("{} {} not found", resource_label, id)
         if state.delete_time is None:
             raise ResourceNotDeleted(resource_label, id)
         precondition(state, id, if_match)

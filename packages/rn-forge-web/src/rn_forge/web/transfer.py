@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Final, Literal, cast
 from urllib.parse import quote
 
-from rn_forge.web.exceptions import InvalidBatchGet, RowsInvalid
+from rn_forge.web.exceptions import InvalidBatchGet, RowsInvalid, ValidationFailed
 from rn_forge.web.merge_patch import JsonValue
 from rn_forge.web.problem import (
     REQUIRED_FIELD_DETAIL,
@@ -208,7 +208,7 @@ def row_errors_problem(
     ]
     return render_problem(
         registry or default_registry(),
-        ValueError(_VALIDATION_ERROR),
+        ValidationFailed(_VALIDATION_ERROR),
         instance=instance,
         problem=VALIDATION_ERROR,
         detail="One or more rows are invalid.",
@@ -222,7 +222,7 @@ def export_cap_problem(
     """Render "the export exceeds *cap* rows" as a 422 problem naming the cap."""
     return render_problem(
         registry or default_registry(),
-        ValueError(_VALIDATION_ERROR),
+        ValidationFailed(_VALIDATION_ERROR),
         instance=instance,
         problem=VALIDATION_ERROR,
         detail=f"The export exceeds the limit of {cap} rows; narrow the filter.",
@@ -246,7 +246,7 @@ def row_cap_problem(
     """
     return render_problem(
         registry or default_registry(),
-        ValueError(_VALIDATION_ERROR),
+        ValidationFailed(_VALIDATION_ERROR),
         instance=instance,
         problem=VALIDATION_ERROR,
         detail=_cap_detail(kind, cap),
@@ -319,6 +319,27 @@ def _parse_batch_item(
     )
 
 
+def _parse_batch_items(entries: Sequence[object]) -> list[BatchUpdateItem]:
+    """The items of a batch, in request order."""
+    items: list[BatchUpdateItem] = []
+    errors: list[RowError] = []
+    for index, entry in enumerate(entries):
+        item = _parse_batch_item(index, entry, errors)
+        if item is not None:
+            items.append(item)
+    if errors:
+        raise RowsInvalid(errors, root="requests")
+
+    seen: set[str] = set()
+    for item in items:
+        if item.id in seen:
+            errors.append(RowError(item.index, "id", DUPLICATE_ID_DETAIL))
+        seen.add(item.id)
+    if errors:
+        raise RowsInvalid(errors, root="requests")
+    return items
+
+
 def parse_batch_update(
     body: object,
     *,
@@ -353,7 +374,7 @@ def parse_batch_update(
         )
         return render_problem(
             registry or default_registry(),
-            ValueError(_VALIDATION_ERROR),
+            ValidationFailed(_VALIDATION_ERROR),
             instance=instance,
             problem=VALIDATION_ERROR,
             detail=_VALIDATION_ERROR,
@@ -362,24 +383,7 @@ def parse_batch_update(
     entries = cast("list[object]", raw)
     if cap is not None and len(entries) > cap:
         return row_cap_problem("batch", cap, instance=instance, registry=registry)
-
-    items: list[BatchUpdateItem] = []
-    errors: list[RowError] = []
-    for index, entry in enumerate(entries):
-        item = _parse_batch_item(index, entry, errors)
-        if item is not None:
-            items.append(item)
-    if errors:
-        raise RowsInvalid(errors, root="requests")
-
-    seen: set[str] = set()
-    for item in items:
-        if item.id in seen:
-            errors.append(RowError(item.index, "id", DUPLICATE_ID_DETAIL))
-        seen.add(item.id)
-    if errors:
-        raise RowsInvalid(errors, root="requests")
-    return items
+    return _parse_batch_items(entries)
 
 
 @dataclass(frozen=True)

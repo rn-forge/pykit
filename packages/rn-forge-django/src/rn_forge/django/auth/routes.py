@@ -57,7 +57,7 @@ from rn_forge.django.auth.rate_limit import FixedWindowLimiter, RateLimit
 from rn_forge.django.auth.sessions import Sessions, check_session_settings
 from rn_forge.django.auth.stores import CacheReplayStore, CacheTransactionStore
 from rn_forge.django.exceptions import problem_details_response
-from rn_forge.web import SessionRequired, TooManyRequests, default_registry
+from rn_forge.web import NotFound, SessionRequired, TooManyRequests, default_registry
 
 if TYPE_CHECKING:
     from rn_forge.auth.oidc import BackchannelLogout
@@ -441,7 +441,7 @@ class _Views:
     def _not_found(self, request: HttpRequest) -> HttpResponse:
         row = self._registry.problem_for_status(HTTPStatus.NOT_FOUND)
         return problem_details_response(
-            LookupError("no such auth route"),
+            NotFound("no such auth route"),
             instance=request.path,
             registry=self._registry,
             problem=row,

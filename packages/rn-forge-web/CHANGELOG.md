@@ -5,6 +5,25 @@ Notable changes to `rn-forge-web`, newest first, in the
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-02
+
+### Added
+
+- `BadRequest`, `NotFound` and `ValidationFailed`, the exceptions an application
+  raises to answer 400, 404 and 422. The first and last take `errors=` built
+  with `field_error`.
+
+### Changed
+
+- **Breaking:** `default_registry()` no longer maps `ValueError` or
+  `LookupError`. They resolve to `internal-error` (500), like any other
+  unregistered exception. Raise `ValidationFailed` or `NotFound` to answer 422
+  or 404.
+- The problems `row_errors_problem`, `export_cap_problem`, `row_cap_problem` and
+  `parse_batch_update` render are built on `ValidationFailed` instead of
+  `ValueError`. The bodies are unchanged.
+- The `security` extra requires `secure>=2.0.2`.
+
 ## [0.3.3] - 2026-11-20
 
 ### Changed

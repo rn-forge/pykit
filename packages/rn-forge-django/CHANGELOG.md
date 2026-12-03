@@ -5,6 +5,18 @@ Notable changes to `rn-forge-django`, newest first, in the
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-02
+
+### Changed
+
+- The batch-update merge failure and an unknown auth route are rendered from
+  `ValidationFailed` and `NotFound` instead of `ValueError` and `LookupError`.
+  The responses are unchanged.
+
+- Requires `rn-forge-web>=0.4.0`.
+
+- Requires `django-import-export>=4.4.6`.
+
 ## [0.7.1] - 2026-11-22
 
 ### Changed

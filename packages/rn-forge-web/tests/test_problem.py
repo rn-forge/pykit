@@ -1,17 +1,22 @@
 """Tests for rn_forge.web.problem."""
 
 import pytest
+import rn_forge.web
 from assertpy import assert_that
 from opentelemetry import trace
 from rn_forge.web.auth import AUTH_FAILED_DETAIL
 from rn_forge.web.exceptions import (
     AuthenticationFailed,
+    BadRequest,
     DomainConflict,
     IdempotencyKeyReuse,
+    NotFound,
     PermissionDenied,
     PreconditionRequired,
     RemoteProblem,
+    ValidationFailed,
     VersionConflict,
+    WebError,
 )
 from rn_forge.web.problem import (
     BLANK_TYPE,
@@ -152,12 +157,83 @@ def test_default_registry_returns_independent_instances():
         (IdempotencyKeyReuse("x"), 422),
         (AuthenticationFailed("x"), 401),
         (PermissionDenied("x"), 403),
-        (KeyError("x"), 404),
-        (ValueError("x"), 422),
+        (BadRequest("x"), 400),
+        (NotFound("x"), 404),
+        (ValidationFailed("x"), 422),
+        (ValueError("x"), 500),
+        (KeyError("x"), 500),
+        (IndexError("x"), 500),
+        (LookupError("x"), 500),
     ],
 )
 def test_default_registry_status_codes(exc, expected):
     assert_that(default_registry().problem_for(exc).status).is_equal_to(expected)
+
+
+def test_the_new_classes_render_their_rows():
+    registry = default_registry(type_base="https://errors.example.com/")
+    cases = [
+        (BadRequest("Bad id"), "bad-request", 400, "Bad id"),
+        (NotFound("Order 7 not found"), "not-found", 404, "Order 7 not found"),
+        (
+            ValidationFailed("Trim range is empty"),
+            "validation-error",
+            422,
+            "Trim range is empty",
+        ),
+    ]
+    for exc, slug, status, detail in cases:
+        body = registry.build(exc, instance="/x").as_body()
+        assert_that(body["type"]).ends_with(slug)
+        assert_that(body["status"]).is_equal_to(status)
+        assert_that(body["detail"]).is_equal_to(detail)
+
+
+def test_bad_request_and_validation_failed_carry_errors():
+    registry = default_registry()
+    for cls in (BadRequest, ValidationFailed):
+        with_errors = cls("x", errors=[field_error(("end",), "must follow start")])
+        body = registry.build(with_errors, instance="/x").as_body()
+        assert_that(body["errors"]).is_equal_to(
+            [{"pointer": "/end", "detail": "must follow start"}]
+        )
+        assert_that(
+            registry.build(cls("x"), instance="/x").as_body()
+        ).does_not_contain_key("errors")
+    assert_that(
+        registry.build(NotFound("x"), instance="/x").as_body()
+    ).does_not_contain_key("errors")
+
+
+@pytest.mark.parametrize("exc", [ValueError, KeyError, IndexError, LookupError])
+def test_built_ins_are_never_client_errors(exc):
+    registry = default_registry(type_base="https://errors.example.com/")
+
+    body = registry.build(exc("x"), instance="/x").as_body()
+
+    assert_that(body["status"]).is_equal_to(500)
+    assert_that(body["type"]).ends_with("internal-error")
+    assert_that(body["detail"]).is_equal_to(GENERIC_SERVER_DETAIL)
+
+
+def test_every_public_web_error_has_a_row():
+    """Every public ``WebError`` subclass resolves to a registered row."""
+    unmapped = [
+        cls
+        for cls in unmapped_exceptions(default_registry(), WebError)
+        if not cls.__name__.startswith("_")
+    ]
+    assert_that(unmapped).is_equal_to([])
+
+
+def test_new_classes_are_exported_from_the_facade():
+    for name, cls in (
+        ("BadRequest", BadRequest),
+        ("NotFound", NotFound),
+        ("ValidationFailed", ValidationFailed),
+    ):
+        assert_that(getattr(rn_forge.web, name)).is_same_as(cls)
+        assert_that(rn_forge.web.__all__).contains(name)
 
 
 def test_remote_problem_maps_to_502():
@@ -282,9 +358,13 @@ def test_rows_is_a_read_only_view_in_registration_order():
 
 
 def test_problem_for_status_prefers_the_first_registered_row():
-    """A framework 404 must render exactly like a registered LookupError."""
+    """A framework 404 must render exactly like a registered ``NotFound``."""
     assert_that(default_registry().problem_for_status(404).slug).is_equal_to(
         "not-found"
+    )
+    assert_that(default_registry().problem_for_status(404)).is_equal_to(NOT_FOUND)
+    assert_that(default_registry().problem_for_status(422)).is_equal_to(
+        VALIDATION_ERROR
     )
     assert_that(default_registry().problem_for_status(409)).is_equal_to(CONFLICT)
 
@@ -553,19 +633,3 @@ def test_register_hierarchy_code_reaches_the_type_with_a_type_base():
 
     assert_that(body["type"]).is_equal_to("/problems/missing-file")
     assert_that(body["status"]).is_equal_to(404)
-
-
-# --- keeping programming errors at 500 ------------------------------------
-
-
-def test_lookup_error_recipe_keeps_key_and_index_errors_at_500():
-    registry = (
-        default_registry()
-        .register(KeyError, INTERNAL_ERROR)
-        .register(IndexError, INTERNAL_ERROR)
-    )
-
-    assert_that(registry.problem_for(KeyError("k"))).is_equal_to(INTERNAL_ERROR)
-    assert_that(registry.problem_for(IndexError("i"))).is_equal_to(INTERNAL_ERROR)
-    assert_that(registry.problem_for(LookupError("l"))).is_equal_to(NOT_FOUND)
-    assert_that(registry.problem_for(ValueError("v"))).is_equal_to(VALIDATION_ERROR)
