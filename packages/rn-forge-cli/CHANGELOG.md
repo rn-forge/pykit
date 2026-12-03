@@ -5,6 +5,8 @@ Notable changes to `rn-forge-cli`, newest first, in the
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-03
+
 ### Added
 
 - `Option` and `Argument` markers that declare a command parameter's flags, help

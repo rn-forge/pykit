@@ -50,9 +50,16 @@ All scope is closed. E36 made `install --force` refuse the running version and
 name the bootstrap command, and stopped `self uninstall` crashing with
 `ModuleNotFoundError` after deleting its own environment. E37 made `self` the
 default lifecycle namespace and dropped root mounting. E38 gave `rn-forge-cli`
-`Option` and `Argument` markers, macsetup's request. The cut is next:
-`rn-forge-tooling` takes 0.5.0 for the breaking change and `rn-forge-cli` a
-patch for the addition.
+`Option` and `Argument` markers, macsetup's request.
+
+The cut chose these versions, each dated 2026-12-03:
+
+| Package | Version | Reason |
+| -- | -- | -- |
+| `rn-forge-tooling` | `0.5.0` | Breaking change: `self` is the default lifecycle namespace. |
+| `rn-forge-cli` | `0.2.3` | Added `Option` and `Argument` markers. |
+
+No other package changed.
 
 ## Commits
 
@@ -60,6 +67,20 @@ Commits whose subject names a scope ID, newest first:
 
 ```bash
 git log --format='%h %ad %s' --date=short -E --grep='[FS]3[678]\.'
+```
+
+```text
+4cdbe6cc 2026-12-03 S38.1.1, F38.1, E38 close
+ccac282c 2026-12-03 Briefs: S38.1.1
+fa3abead 2026-12-03 Release 14 elaboration: E38 (F38.1) into scope
+c239f370 2026-12-03 S37.1.1, F37.1, E37 close
+ab356000 2026-12-03 Briefs: S37.1.1
+7c26a1ae 2026-12-03 S36.1.2, F36.1, E36 close
+54bab643 2026-12-03 Briefs: S36.1.2
+649e9376 2026-12-03 S36.1.1
+d619d11f 2026-12-03 Briefs: S36.1.1
+d3819c96 2026-12-03 F36.1, F37.1: owner decisions; S36.1.2 uninstall survives deleting the running version
+29599376 2026-12-03 Release 14 elaboration: E36 (F36.1), E37 (F37.1) into scope
 ```
 
 ## Exit criteria

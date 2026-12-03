@@ -2330,7 +2330,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-cli"
-version = "0.2.2"
+version = "0.2.3"
 source = { editable = "packages/rn-forge-cli" }
 dependencies = [
     { name = "rich" },
@@ -2921,7 +2921,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-tooling"
-version = "0.4.1"
+version = "0.5.0"
 source = { editable = "packages/rn-forge-tooling" }
 dependencies = [
     { name = "rn-forge-cli" },

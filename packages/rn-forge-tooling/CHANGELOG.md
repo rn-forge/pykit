@@ -5,6 +5,8 @@ Notable changes to `rn-forge-tooling`, newest first, in the
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-03
+
 ### Changed
 
 - **Breaking:** the lifecycle verbs mount under `self` by default and can no
