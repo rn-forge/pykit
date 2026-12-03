@@ -1,0 +1,21 @@
+# E36 — Self-reinstall guard
+
+|  |  |
+| -- | -- |
+| **State** | New |
+
+<!-- BEGIN derived features -->
+
+| Feature | State | Iteration | Stories |
+| -- | -- | -- | -- |
+| [F36.1 — Refuse reinstalling the running version](F36.1-refuse-reinstalling-the-running-version.md) | New | release-14 | 1 New |
+
+<!-- END derived features -->
+
+Reported by the owner on 2026-12-03: `agentkit install --ref main --force`
+failed with `ModuleNotFoundError: No module named 'rich._emoji_codes'`. A tool
+that force-reinstalls the version it is running from moves its own environment
+away mid-run. `install` refuses that case and names the bootstrap route instead
+([F36.1](F36.1-refuse-reinstalling-the-running-version.md)).
+
+[Back to the work index](../../index.md)
