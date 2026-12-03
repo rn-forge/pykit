@@ -5,10 +5,10 @@ from __future__ import annotations
 import importlib.metadata
 import inspect
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from enum import IntEnum
 from pathlib import Path
-from typing import Any, Self
+from typing import Any, Self, TypeVar
 
 import typer
 from rich.errors import StyleSyntaxError
@@ -21,6 +21,7 @@ from rn_forge.cli.options import (
     LogLevelOption,
     QuietOption,
 )
+from rn_forge.cli.params import translate
 from rn_forge.cli.surface import SURFACE_KEY, CliSurface, CommandSurface
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.lang.utils import AppUtils
@@ -35,6 +36,8 @@ from typer._click.core import ParameterSource
 from typer._click.exceptions import ClickException, UsageError
 
 __all__ = ["CliApp", "ExitCode", "run"]
+
+_F = TypeVar("_F", bound=Callable[..., Any])
 
 _LOGGER = AppLogger.get_logger(__name__)
 
@@ -338,6 +341,23 @@ class CliApp(typer.Typer):
                 command.target,
             )
         self.command(name=command.name, help=help_text)(target)
+
+    def command(self, name: str | None = None, **kwargs: Any) -> Callable[[_F], _F]:
+        """Register a command, translating ``Option``/``Argument`` markers.
+
+        Takes the arguments of :meth:`typer.Typer.command` and returns the
+        decorated function unchanged.
+
+        Raises:
+            AppException: A parameter carries more than one declaration.
+        """
+        register = super().command(name, **kwargs)
+
+        def decorator(func: _F) -> _F:
+            register(translate(func))
+            return func
+
+        return decorator
 
     def run(self, args: Sequence[str] | None = None, **kwargs: Any) -> int:
         """Invoke this application and return its exit code. See :func:`run`."""

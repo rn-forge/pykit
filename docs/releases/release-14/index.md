@@ -30,7 +30,7 @@ without importing `typer`
 | -- | -- | -- |
 | [F36.1 — Refuse reinstalling the running version](../../specs/epics/E36-self-reinstall-guard/F36.1-refuse-reinstalling-the-running-version.md) | E36 | Closed |
 | [F37.1 — `self` is the default lifecycle namespace](../../specs/epics/E37-lifecycle-under-self/F37.1-self-is-the-default-namespace.md) | E37 | Closed |
-| [F38.1 — `Option` and `Argument` markers in `rn-forge-cli`](../../specs/epics/E38-typer-free-parameters/F38.1-option-and-argument-markers.md) | E38 | Active |
+| [F38.1 — `Option` and `Argument` markers in `rn-forge-cli`](../../specs/epics/E38-typer-free-parameters/F38.1-option-and-argument-markers.md) | E38 | Closed |
 
 <!-- END derived scope -->
 
@@ -46,11 +46,11 @@ None so far.
 
 ## Progress
 
-E36 made `install --force` refuse the running version and name the bootstrap
-command, and stopped `self uninstall` crashing with `ModuleNotFoundError` after
-deleting its own environment. E37 made `self` the default lifecycle namespace
-and dropped root mounting. E38, macsetup's request for `Option` and `Argument`
-markers in `rn-forge-cli`, is in progress. The cut follows it:
+All scope is closed. E36 made `install --force` refuse the running version and
+name the bootstrap command, and stopped `self uninstall` crashing with
+`ModuleNotFoundError` after deleting its own environment. E37 made `self` the
+default lifecycle namespace and dropped root mounting. E38 gave `rn-forge-cli`
+`Option` and `Argument` markers, macsetup's request. The cut is next:
 `rn-forge-tooling` takes 0.5.0 for the breaking change and `rn-forge-cli` a
 patch for the addition.
 

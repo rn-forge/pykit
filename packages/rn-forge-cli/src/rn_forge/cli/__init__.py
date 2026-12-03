@@ -13,9 +13,11 @@ from rn_forge.cli.options import (
     YesOption,
     parse_overrides,
 )
+from rn_forge.cli.params import Argument, Option
 from rn_forge.cli.surface import CliSurface, CommandSurface
 
 __all__ = [
+    "Argument",
     "CliApp",
     "CliOptions",
     "CliSurface",
@@ -26,6 +28,7 @@ __all__ = [
     "LogFileOption",
     "LogLevel",
     "LogLevelOption",
+    "Option",
     "QuietOption",
     "SetOption",
     "YesOption",

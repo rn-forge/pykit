@@ -45,6 +45,30 @@ it is. Square brackets that are not Rich markup, such as `[kiln]`, show
 literally. This applies to declared commands, not to commands registered with
 `@app.command()`.
 
+## Parameters without typer
+
+A consumer whose import contract forbids `typer` declares a parameter's flags,
+help or positional form with `Option` and `Argument` from `rn_forge.cli`:
+
+```python
+from typing import Annotated
+
+from rn_forge.cli import Argument, Option
+
+
+def push(
+    name: Annotated[str, Argument(help="The entry to push.")],
+    message: Annotated[
+        str | None, Option("-m", "--message", help="The commit message.")
+    ] = None,
+    label: Annotated[str | None, Option(help="A label.")] = None,
+) -> None: ...
+```
+
+`Option(help=...)` with no flags keeps the flag derived from the parameter name
+(`--label`). Only flags and help are mirrored, and two declarations on one
+parameter are rejected at registration.
+
 ## The whole of `cli.py`
 
 ```python

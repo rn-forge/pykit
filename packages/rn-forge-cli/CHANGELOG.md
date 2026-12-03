@@ -5,6 +5,11 @@ Notable changes to `rn-forge-cli`, newest first, in the
 
 ## [Unreleased]
 
+### Added
+
+- `Option` and `Argument` markers that declare a command parameter's flags, help
+  or positional form without importing `typer`.
+
 ## [0.2.2] - 2026-11-22
 
 ### Added

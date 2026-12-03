@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import importlib.metadata
+from typing import Annotated
 
 import pytest
 import typer
-from rn_forge.cli import CliApp, CliSurface, ExitCode, run
+from rn_forge.cli import Argument, CliApp, CliSurface, ExitCode, Option, run
 from rn_forge.commons.exceptions import AppException
 from typer._click.exceptions import UsageError
 
@@ -147,3 +148,18 @@ class TestVersionFlag:
         surface = CliSurface(name="t", distribution="no-such-distribution-xyz")
         with pytest.raises(AppException, match="no-such-distribution-xyz"):
             CliApp.from_surface(surface)
+
+
+class TestParameterMarkers:
+    def test_markers_are_not_typer_objects(self):
+        assert not isinstance(Option(), typer.models.ParameterInfo)
+        assert not isinstance(Argument(), typer.models.ParameterInfo)
+
+    def test_a_marker_and_a_typer_declaration_are_rejected(self):
+        app = CliApp("demo")
+
+        def mixed(thing: Annotated[str, Option(), typer.Option()]) -> None:
+            pass
+
+        with pytest.raises(AppException, match="thing"):
+            app.command()(mixed)
