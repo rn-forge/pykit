@@ -1932,6 +1932,7 @@ SQLAlchemy <code>select</code>, so rows, counts and pages cover only permitted r
 <code>guard.check(principal, action, obj)</code> returns the object or raises <code>403</code>, or
 <code>404</code> when <code>hides_existence</code> is true:</p>
 <div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.fastapi.auth</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolicyGuard</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.web</span><span class="w"> </span><span class="kn">import</span> <span class="n">NotFound</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy</span><span class="w"> </span><span class="kn">import</span> <span class="n">select</span>
 
 <span class="n">guard</span> <span class="o">=</span> <span class="n">PolicyGuard</span><span class="p">(</span><span class="n">OrderPolicy</span><span class="p">(),</span> <span class="n">hides_existence</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -1947,7 +1948,7 @@ SQLAlchemy <code>select</code>, so rows, counts and pages cover only permitted r
         <span class="n">guard</span><span class="o">.</span><span class="n">scope</span><span class="p">(</span><span class="n">principal</span><span class="p">,</span> <span class="s2">&quot;retrieve&quot;</span><span class="p">,</span> <span class="n">select</span><span class="p">(</span><span class="n">Order</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">Order</span><span class="o">.</span><span class="n">id</span> <span class="o">==</span> <span class="n">order_id</span><span class="p">))</span>
     <span class="p">)</span>
     <span class="k">if</span> <span class="n">order</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">LookupError</span><span class="p">(</span><span class="s2">&quot;Not found&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="n">NotFound</span><span class="p">(</span><span class="s2">&quot;Not found&quot;</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">guard</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">principal</span><span class="p">,</span> <span class="s2">&quot;retrieve&quot;</span><span class="p">,</span> <span class="n">order</span><span class="p">)</span>
 </code></pre></div>
 
