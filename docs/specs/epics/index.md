@@ -67,5 +67,6 @@ Jump to:
 | [E35 — kiln upgrade and Sonar debt](E35-release-13-maintenance/index.md) | Closed | 2 Closed | release-13 |
 | [E36 — Self-reinstall guard](E36-self-reinstall-guard/index.md) | Closed | 1 Closed | release-14 |
 | [E37 — Lifecycle under self](E37-lifecycle-under-self/index.md) | Closed | 1 Closed | release-14 |
+| [E38 — Typer-free command parameters](E38-typer-free-parameters/index.md) | Active | 1 Active | release-14 |
 
 <!-- END derived epics -->

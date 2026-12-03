@@ -285,6 +285,9 @@ nav:
           - E37 — Lifecycle under self:
               - specs/epics/E37-lifecycle-under-self/index.md
               - F37.1 — `self` is the default lifecycle namespace: specs/epics/E37-lifecycle-under-self/F37.1-self-is-the-default-namespace.md
+          - E38 — Typer-free command parameters:
+              - specs/epics/E38-typer-free-parameters/index.md
+              - F38.1 — `Option` and `Argument` markers in `rn-forge-cli`: specs/epics/E38-typer-free-parameters/F38.1-option-and-argument-markers.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md
