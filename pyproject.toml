@@ -150,8 +150,8 @@ dev = [
     "rn-forge-data[pandas]",
     "ruff>=0.17.4",
     "taplo>=0.9",
-    "types-authlib>=1.8.0.20261106",
-    "zizmor>=1.31",
+    "types-authlib>=1.9.10.20261123",
+    "zizmor>=1.33.1",
 ]
 docs = [
     "mdformat>=1.0.0",
