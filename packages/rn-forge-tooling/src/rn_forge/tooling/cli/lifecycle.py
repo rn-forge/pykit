@@ -176,6 +176,11 @@ def _emit(record: DataclassMixin, text: str) -> None:
         console.success("{}", text)
 
 
+def _load_emit_path() -> None:
+    """Import what printing a result needs, before the running environment is deleted."""
+    console.rich.render_str("{}")
+
+
 def _emit_install(result: lifecycle.InstallResult, product: ToolProduct) -> None:
     """Emit an install's result, then any ``env.sh`` warning and the source hint."""
     _emit(result, _install_text(result))
@@ -248,6 +253,7 @@ def _add_uninstall(app: typer.Typer, product: ToolProduct) -> None:
             f"Remove {product.name} and every installed version?"
         ):
             raise typer.Abort()
+        _load_emit_path()
         result = lifecycle.uninstall(product)
         _emit(
             result,

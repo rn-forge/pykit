@@ -25,7 +25,7 @@ otherwise ([E37](../../specs/epics/E37-lifecycle-under-self/index.md)).
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F36.1 — Refuse reinstalling the running version](../../specs/epics/E36-self-reinstall-guard/F36.1-refuse-reinstalling-the-running-version.md) | E36 | Active |
+| [F36.1 — Refuse reinstalling the running version](../../specs/epics/E36-self-reinstall-guard/F36.1-refuse-reinstalling-the-running-version.md) | E36 | Closed |
 | [F37.1 — `self` is the default lifecycle namespace](../../specs/epics/E37-lifecycle-under-self/F37.1-self-is-the-default-namespace.md) | E37 | New |
 
 <!-- END derived scope -->
@@ -42,9 +42,11 @@ None so far.
 
 ## Progress
 
-E36 and E37 are specced; each design waits on the owner before its brief is
-written. F36.1 goes first and closes at `rn-forge-tooling` 0.4.2; F37.1 then
-takes it to 0.5.0, the version the release ships.
+E36 is closed: `install --force` refuses the running version and names the
+bootstrap command, and `self uninstall` no longer crashes with
+`ModuleNotFoundError` after deleting its own environment (reproduced, then
+fixed). F37.1 is next; it takes `rn-forge-tooling` to 0.5.0, the version the cut
+sets.
 
 ## Commits
 

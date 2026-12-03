@@ -10,6 +10,8 @@ Notable changes to `rn-forge-tooling`, newest first, in the
 - `install --force` refuses to rebuild the version it is running from, which
   crashed with a `ModuleNotFoundError`, and names the bootstrap command
   instead.
+- `uninstall` imports what it needs to print its result before it deletes the
+  environment it is running from, which crashed with a `ModuleNotFoundError`.
 
 ## [0.4.1] - 2026-12-02
 
