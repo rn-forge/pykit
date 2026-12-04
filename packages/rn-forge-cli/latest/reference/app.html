@@ -606,6 +606,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rn_forge.cli.app.CliApp.command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;command
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rn_forge.cli.app.CliApp.from_config" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -632,6 +643,34 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;run
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rn_forge.cli.app.CliGroup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;CliGroup
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label=" CliGroup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rn_forge.cli.app.CliGroup.command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;command
       
     </span>
   </a>
@@ -903,6 +942,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rn_forge.cli.app.CliApp.command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;command
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rn_forge.cli.app.CliApp.from_config" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -929,6 +979,34 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;run
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rn_forge.cli.app.CliGroup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;CliGroup
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label=" CliGroup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rn_forge.cli.app.CliGroup.command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;command
       
     </span>
   </a>
@@ -1096,7 +1174,7 @@
 
     <div class="doc doc-contents ">
             <p class="doc doc-class-bases">
-              Bases: <code><span title="typer.Typer">Typer</span></code></p>
+              Bases: <code><a class="autorefs autorefs-internal" title="              CliGroup(help=None, **typer_kwargs) (rn_forge.cli.app.CliGroup)" href="#rn_forge.cli.app.CliGroup">CliGroup</a></code></p>
 
 
 
@@ -1303,6 +1381,49 @@ generated console script (<code>sys.exit(app())</code>) gets the mapping in
 <div class="doc doc-object doc-function">
 
 
+<h4 id="rn_forge.cli.app.CliApp.command" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class=" language-python"><span class="n">command</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></code>
+
+<a href="#rn_forge.cli.app.CliApp.command" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Register a command, translating <code>Option</code>/<code>Argument</code> markers.</p>
+<p>Takes the arguments of :meth:<code>typer.Typer.command</code> and returns the
+decorated function unchanged.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="rn_forge.commons.exceptions.AppException">AppException</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A parameter carries more than one declaration.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="rn_forge.cli.app.CliApp.from_config" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class=" language-python"><span class="n">from_config</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">SURFACE_KEY</span><span class="p">,</span> <span class="o">**</span><span class="n">typer_kwargs</span><span class="p">)</span></code>
 
@@ -1472,6 +1593,157 @@ distribution, or a command's target cannot be imported.</p>
     <div class="doc doc-contents ">
 
         <p>Invoke this application and return its exit code. See :func:<code>run</code>.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="rn_forge.cli.app.CliGroup" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>              <code class=" language-python"><span class="n">CliGroup</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">typer_kwargs</span><span class="p">)</span></code>
+
+<a href="#rn_forge.cli.app.CliGroup" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typer.Typer">Typer</span></code></p>
+
+
+
+        <p>Subcommand group that needs no <code>typer</code> import.</p>
+<p>Build one, register commands on it, and declare it as a <code>[cli]</code> target::</p>
+<div class="codehilite"><pre><span></span><code><span class="n">repo_app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CliGroup</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="ss">&quot;Act on a git repository.&quot;</span><span class="p">)</span>
+
+
+<span class="nv">@repo_app</span><span class="p">.</span><span class="n">command</span><span class="p">(</span><span class="ss">&quot;sync&quot;</span><span class="p">)</span>
+<span class="n">def</span><span class="w"> </span><span class="n">repo_sync</span><span class="p">(</span><span class="k">path</span><span class="err">:</span><span class="w"> </span><span class="k">Path</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="k">None</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">None</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="k">None</span><span class="err">:</span><span class="w"> </span><span class="p">...</span>
+</code></pre></div>
+
+<p>It has no callback, so the root application's options and exit-code mapping
+apply to its commands. <code>Option</code> and <code>Argument</code> markers work on them.</p>
+
+        <p>Initialize the group.</p>
+<p><code>no_args_is_help=True</code> and <code>pretty_exceptions_show_locals=False</code>
+are set by default and may be overridden through <em>typer_kwargs</em>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>help</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The group's <code>--help</code> description.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>**typer_kwargs</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Forwarded to the :class:<code>typer.Typer</code> constructor.</p>
+              </div>
+            </td>
+            <td>
+                  <code>{}</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rn_forge.cli.app.CliGroup.command" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class=" language-python"><span class="n">command</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></code>
+
+<a href="#rn_forge.cli.app.CliGroup.command" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Register a command, translating <code>Option</code>/<code>Argument</code> markers.</p>
+<p>Takes the arguments of :meth:<code>typer.Typer.command</code> and returns the
+decorated function unchanged.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="rn_forge.commons.exceptions.AppException">AppException</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A parameter carries more than one declaration.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
     </div>

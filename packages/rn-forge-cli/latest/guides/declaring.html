@@ -472,6 +472,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#parameters-without-typer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parameters without typer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#groups-without-typer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Groups without typer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-whole-of-clipy" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -773,6 +795,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#parameters-without-typer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parameters without typer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#groups-without-typer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Groups without typer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-whole-of-clipy" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -894,8 +938,9 @@ and <code>CliApp</code> supplies the app, the standard options and exit-code han
 </tr>
 </tbody>
 </table>
-<p>A <code>target</code> that is a <code>typer.Typer</code> becomes a subcommand group; a target that is
-a function becomes a single command.</p>
+<p>A <code>target</code> that is a <code>typer.Typer</code> becomes a subcommand group (build one with
+<code>CliGroup</code> when <code>typer</code> is off limits); a target that is a function becomes a
+single command.</p>
 <h2 id="where-help-text-comes-from">Where help text comes from<a class="headerlink" href="#where-help-text-comes-from" title="Permanent link">&para;</a></h2>
 <p>An explicit <code>help</code> is used as written. Without one, a function target's
 docstring is used, cut before its first <code>Args:</code>, <code>Arguments:</code>, <code>Returns:</code>,
@@ -904,6 +949,48 @@ docstring and out of <code>--help</code>. A <code>typer.Typer</code> target's ow
 it is. Square brackets that are not Rich markup, such as <code>[kiln]</code>, show
 literally. This applies to declared commands, not to commands registered with
 <code>@app.command()</code>.</p>
+<h2 id="parameters-without-typer">Parameters without typer<a class="headerlink" href="#parameters-without-typer" title="Permanent link">&para;</a></h2>
+<p>A consumer whose import contract forbids <code>typer</code> declares a parameter's flags,
+help or positional form with <code>Option</code> and <code>Argument</code> from <code>rn_forge.cli</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.cli</span><span class="w"> </span><span class="kn">import</span> <span class="n">Argument</span><span class="p">,</span> <span class="n">Option</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">push</span><span class="p">(</span>
+    <span class="n">name</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Argument</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">&quot;The entry to push.&quot;</span><span class="p">)],</span>
+    <span class="n">message</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+        <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Option</span><span class="p">(</span><span class="s2">&quot;-m&quot;</span><span class="p">,</span> <span class="s2">&quot;--message&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;The commit message.&quot;</span><span class="p">)</span>
+    <span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">label</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Option</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">&quot;A label.&quot;</span><span class="p">)]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span> <span class="o">...</span>
+</code></pre></div>
+
+<p><code>Option(help=...)</code> with no flags keeps the flag derived from the parameter name
+(<code>--label</code>). Only flags and help are mirrored, and two declarations on one
+parameter are rejected at registration.</p>
+<h2 id="groups-without-typer">Groups without typer<a class="headerlink" href="#groups-without-typer" title="Permanent link">&para;</a></h2>
+<p>A consumer whose import contract forbids <code>typer</code> builds a subcommand group with
+<code>CliGroup</code>; a <code>CliApp</code> would not do, because as a group it would add the root
+options a second time.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.cli</span><span class="w"> </span><span class="kn">import</span> <span class="n">CliGroup</span>
+
+<span class="n">repo_app</span> <span class="o">=</span> <span class="n">CliGroup</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">&quot;Act on a git repository.&quot;</span><span class="p">)</span>
+
+
+<span class="nd">@repo_app</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="s2">&quot;sync&quot;</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">repo_sync</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span> <span class="o">...</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="k">[[cli.commands]]</span>
+<span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;repo&quot;</span>
+<span class="n">target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;agentkit.commands:repo_app&quot;</span>
+</code></pre></div>
+
+<p>The root's options and exit codes apply to the group's commands, and <code>Option</code>
+and <code>Argument</code> markers work on them.</p>
 <h2 id="the-whole-of-clipy">The whole of <code>cli.py</code><a class="headerlink" href="#the-whole-of-clipy" title="Permanent link">&para;</a></h2>
 <div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
