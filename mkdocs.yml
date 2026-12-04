@@ -288,6 +288,7 @@ nav:
           - E38 — Typer-free command parameters:
               - specs/epics/E38-typer-free-parameters/index.md
               - F38.1 — `Option` and `Argument` markers in `rn-forge-cli`: specs/epics/E38-typer-free-parameters/F38.1-option-and-argument-markers.md
+              - F38.2 — Command groups in `rn-forge-cli`: specs/epics/E38-typer-free-parameters/F38.2-command-groups.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md

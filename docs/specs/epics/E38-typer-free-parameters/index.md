@@ -2,15 +2,15 @@
 
 |  |  |
 | -- | -- |
-| **State** | Closed |
+| **State** | Active |
 | **Start Date** | 2026-12-03 |
-| **Closed Date** | 2026-12-03 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
 | [F38.1 — `Option` and `Argument` markers in `rn-forge-cli`](F38.1-option-and-argument-markers.md) | Closed | release-14 | 1 Closed |
+| [F38.2 — Command groups in `rn-forge-cli`](F38.2-command-groups.md) | New | release-14 | 1 New |
 
 <!-- END derived features -->
 
@@ -19,5 +19,8 @@ positional form without importing `typer`
 ([F38.1](F38.1-option-and-argument-markers.md)). Consumers whose import
 contracts forbid a CLI toolkit can then offer the short flags and positional
 arguments a hand-written Typer app would.
+
+The same consumers build a subcommand group with `CliGroup`, also without
+importing `typer` ([F38.2](F38.2-command-groups.md)).
 
 [Back to the work index](../../index.md)
