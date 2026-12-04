@@ -4,7 +4,7 @@ Coordinated package releases, newest first. Each package keeps its own version
 and tag; a release maps to an Azure DevOps Iteration Path. The
 [release runbook](../runbooks/releasing-packages.md) describes how to run one.
 
-- [Release 13 — Explicit client errors](release-13/index.md) — in progress
+- [Release 13 — Explicit client errors](release-13/index.md) — shipped
 - [Release 12 — Dependency updates in the release cut](release-12/index.md) —
   shipped
 - [Release 11 — Dependency updates, Sonar debt and key-path artifacts](release-11/index.md)
