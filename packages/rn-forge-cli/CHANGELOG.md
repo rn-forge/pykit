@@ -11,6 +11,8 @@ Notable changes to `rn-forge-cli`, newest first, in the
 
 - `Option` and `Argument` markers that declare a command parameter's flags, help
   or positional form without importing `typer`.
+- `CliGroup`, a subcommand group to declare as a `[cli]` target without
+  importing `typer`.
 
 ## [0.2.2] - 2026-11-22
 

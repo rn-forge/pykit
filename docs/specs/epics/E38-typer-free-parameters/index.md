@@ -2,15 +2,16 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-03 |
+| **Closed Date** | 2026-12-03 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
 | [F38.1 — `Option` and `Argument` markers in `rn-forge-cli`](F38.1-option-and-argument-markers.md) | Closed | release-14 | 1 Closed |
-| [F38.2 — Command groups in `rn-forge-cli`](F38.2-command-groups.md) | New | release-14 | 1 New |
+| [F38.2 — Command groups in `rn-forge-cli`](F38.2-command-groups.md) | Closed | release-14 | 1 Closed |
 
 <!-- END derived features -->
 

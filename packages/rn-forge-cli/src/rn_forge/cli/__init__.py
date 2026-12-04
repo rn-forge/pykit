@@ -1,6 +1,6 @@
 """Public command-line application, option, and surface APIs."""
 
-from rn_forge.cli.app import CliApp, ExitCode, run
+from rn_forge.cli.app import CliApp, CliGroup, ExitCode, run
 from rn_forge.cli.options import (
     CliOptions,
     DryRunOption,
@@ -19,6 +19,7 @@ from rn_forge.cli.surface import CliSurface, CommandSurface
 __all__ = [
     "Argument",
     "CliApp",
+    "CliGroup",
     "CliOptions",
     "CliSurface",
     "CommandSurface",

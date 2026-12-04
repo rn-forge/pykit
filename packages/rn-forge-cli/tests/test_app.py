@@ -7,7 +7,15 @@ from typing import Annotated
 
 import pytest
 import typer
-from rn_forge.cli import Argument, CliApp, CliSurface, ExitCode, Option, run
+from rn_forge.cli import (
+    Argument,
+    CliApp,
+    CliGroup,
+    CliSurface,
+    ExitCode,
+    Option,
+    run,
+)
 from rn_forge.commons.exceptions import AppException
 from typer._click.exceptions import UsageError
 
@@ -163,3 +171,9 @@ class TestParameterMarkers:
 
         with pytest.raises(AppException, match="thing"):
             app.command()(mixed)
+
+
+class TestCliAppIsAGroup:
+    def test_command_is_inherited_from_cli_group(self):
+        assert issubclass(CliApp, CliGroup)
+        assert "command" not in CliApp.__dict__

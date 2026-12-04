@@ -32,7 +32,7 @@ subcommand group the same way.
 | [F36.1 — Refuse reinstalling the running version](../../specs/epics/E36-self-reinstall-guard/F36.1-refuse-reinstalling-the-running-version.md) | E36 | Closed |
 | [F37.1 — `self` is the default lifecycle namespace](../../specs/epics/E37-lifecycle-under-self/F37.1-self-is-the-default-namespace.md) | E37 | Closed |
 | [F38.1 — `Option` and `Argument` markers in `rn-forge-cli`](../../specs/epics/E38-typer-free-parameters/F38.1-option-and-argument-markers.md) | E38 | Closed |
-| [F38.2 — Command groups in `rn-forge-cli`](../../specs/epics/E38-typer-free-parameters/F38.2-command-groups.md) | E38 | New |
+| [F38.2 — Command groups in `rn-forge-cli`](../../specs/epics/E38-typer-free-parameters/F38.2-command-groups.md) | E38 | Closed |
 
 <!-- END derived scope -->
 
@@ -52,14 +52,15 @@ All scope is closed. E36 made `install --force` refuse the running version and
 name the bootstrap command, and stopped `self uninstall` crashing with
 `ModuleNotFoundError` after deleting its own environment. E37 made `self` the
 default lifecycle namespace and dropped root mounting. E38 gave `rn-forge-cli`
-`Option` and `Argument` markers, macsetup's request.
+`Option` and `Argument` markers, macsetup's request, and `CliGroup`, a
+subcommand group built without `typer`, agentkit's request.
 
 The cut chose these versions, each dated 2026-12-03:
 
 | Package | Version | Reason |
 | -- | -- | -- |
 | `rn-forge-tooling` | `0.5.0` | Breaking change: `self` is the default lifecycle namespace. |
-| `rn-forge-cli` | `0.2.3` | Added `Option` and `Argument` markers. |
+| `rn-forge-cli` | `0.2.3` | Added `Option` and `Argument` markers and `CliGroup`. |
 | `rn-forge-commons` | `0.10.4` | `tomlkit>=0.15.3`. |
 | `rn-forge-devops` | `0.5.2` | `packaging>=26.4`. |
 | `rn-forge-django` | `0.7.3` | `celery>=5.7.0`. |
@@ -85,6 +86,8 @@ git log --format='%h %ad %s' --date=short -E --grep='[FS]3[678]\.'
 ```
 
 ```text
+4f8dd12b 2026-12-03 Briefs: S38.2.1
+d413c286 2026-12-03 Release 14 elaboration: E38 (F38.2) into scope
 fa839240 2026-12-03 S38.1.1, F38.1, E38 close
 e4aa8bfc 2026-12-03 Briefs: S38.1.1
 648c945b 2026-12-03 Release 14 elaboration: E38 (F38.1) into scope
