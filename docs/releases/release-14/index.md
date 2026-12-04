@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **Status** | in progress |
+| **Status** | shipped |
 | **Start Date** | 2026-12-03 |
+| **Finish Date** | 2026-12-03 |
 
 Two changes to the lifecycle verbs that `rn-forge-tooling` gives every tool, and
 two additions to `rn-forge-cli`. `install --force` refuses to rebuild the
@@ -17,7 +18,8 @@ arguments without importing `typer`
 subcommand group the same way.
 
 [Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md)
+[Release runbook](../../runbooks/releasing-packages.md) ·
+[Security evidence](security.md)
 
 ## Entry criteria
 
@@ -48,12 +50,13 @@ None so far.
 
 ## Progress
 
-All scope is closed. E36 made `install --force` refuse the running version and
-name the bootstrap command, and stopped `self uninstall` crashing with
-`ModuleNotFoundError` after deleting its own environment. E37 made `self` the
-default lifecycle namespace and dropped root mounting. E38 gave `rn-forge-cli`
-`Option` and `Argument` markers, macsetup's request, and `CliGroup`, a
-subcommand group built without `typer`, agentkit's request.
+All scope is closed and the release is shipped. E36 made `install --force`
+refuse the running version and name the bootstrap command, and stopped
+`self uninstall` crashing with `ModuleNotFoundError` after deleting its own
+environment. E37 made `self` the default lifecycle namespace and dropped root
+mounting. E38 gave `rn-forge-cli` `Option` and `Argument` markers, macsetup's
+request, and `CliGroup`, a subcommand group built without `typer`, agentkit's
+request.
 
 The cut chose these versions, each dated 2026-12-03:
 
@@ -109,3 +112,35 @@ ce552ffa 2026-12-03 Release 14 elaboration: E36 (F36.1), E37 (F37.1) into scope
 - Each changed package is tagged on the remote and installs from PyPI.
 - No Dependabot pull request is open against `main`, or each open one is listed
   on this page as deferred with its reason.
+
+## Shipped
+
+Shipped 2026-12-03. Every feature in scope is closed. The pull request
+[#52](https://github.com/rn-forge/pykit/pull/52) merged into `main` as
+`135ae730`, and
+[run 47265290492](https://github.com/rn-forge/pykit/actions/runs/47265290492) at
+`135ae730` passed every job on its first attempt, including `release`,
+`verify-release`, `umbrella`, `sonar` and `docs`. The
+[security evidence](security.md) records each baseline control's result.
+
+PyPI serves these versions (200), each with a tag at `135ae730` and a published
+GitHub release carrying its wheel, sdist and SBOM:
+
+| Package | Version | Tag | Commit | Verification |
+| -- | -- | -- | -- | -- |
+| `rn-forge-tooling` | `0.5.0` | `rn-forge-tooling-v0.5.0` | `135ae730` | Installs from PyPI and imports `rn_forge.tooling` on Python 3.15 |
+| `rn-forge-cli` | `0.2.3` | `rn-forge-cli-v0.2.3` | `135ae730` | Installs from PyPI and imports `rn_forge.cli` on Python 3.15 |
+| `rn-forge-commons` | `0.10.4` | `rn-forge-commons-v0.10.4` | `135ae730` | Installs from PyPI and imports `rn_forge.commons` on Python 3.15 |
+| `rn-forge-devops` | `0.5.2` | `rn-forge-devops-v0.5.2` | `135ae730` | Installs from PyPI and imports `rn_forge.devops` on Python 3.15 |
+| `rn-forge-django` | `0.7.3` | `rn-forge-django-v0.7.3` | `135ae730` | Installs from PyPI and imports `rn_forge.django` on Python 3.15 |
+| `rn-forge-fastapi` | `0.5.5` | `rn-forge-fastapi-v0.5.5` | `135ae730` | Installs from PyPI and imports `rn_forge.fastapi` on Python 3.15 |
+
+`rn-forge-auth`, `rn-forge-data`, `rn-forge-sqlalchemy` and `rn-forge-web` did
+not change and keep their earlier versions. The `verify-release` job confirmed
+the remote tags and clean installs. Each released package's docs at
+`https://rn-forge.github.io/pykit/packages/rn-forge-<package>/latest/` are
+deployed from `135ae730`, and the root Pages deploy succeeded without the
+artifact-listing retry. Dependabot pull request
+[#47](https://github.com/rn-forge/pykit/pull/47) stays deferred as described
+under Progress. The `release-14` umbrella tag is created by the first `main` run
+after this page says `shipped`.
