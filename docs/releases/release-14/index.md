@@ -58,8 +58,21 @@ The cut chose these versions, each dated 2026-12-03:
 | -- | -- | -- |
 | `rn-forge-tooling` | `0.5.0` | Breaking change: `self` is the default lifecycle namespace. |
 | `rn-forge-cli` | `0.2.3` | Added `Option` and `Argument` markers. |
+| `rn-forge-commons` | `0.10.4` | `tomlkit>=0.15.3`. |
+| `rn-forge-devops` | `0.5.2` | `packaging>=26.4`. |
+| `rn-forge-django` | `0.7.3` | `celery>=5.7.0`. |
+| `rn-forge-fastapi` | `0.5.5` | `sse-starlette>=3.7.1`. |
 
-No other package changed.
+No other package changed. `rn-forge-auth` did not change: its
+`types-authlib>=1.9.10.20261123` floor is in its `dev` dependency group, not a
+runtime or extra requirement.
+
+Dependabot pull request [#51](https://github.com/rn-forge/pykit/pull/51), the
+Python group, is taken at the cut: its floors are in the package manifests and
+`uv.lock` carries the versions. Pull request
+[#47](https://github.com/rn-forge/pykit/pull/47), which bumps
+`github/codeql-action/upload-sarif` in `.github/workflows/scorecard.yml`, is
+deferred. kiln generates that file, so the pin moves with kiln, not by hand.
 
 ## Commits
 
@@ -70,17 +83,17 @@ git log --format='%h %ad %s' --date=short -E --grep='[FS]3[678]\.'
 ```
 
 ```text
-4cdbe6cc 2026-12-03 S38.1.1, F38.1, E38 close
-ccac282c 2026-12-03 Briefs: S38.1.1
-fa3abead 2026-12-03 Release 14 elaboration: E38 (F38.1) into scope
-c239f370 2026-12-03 S37.1.1, F37.1, E37 close
-ab356000 2026-12-03 Briefs: S37.1.1
-7c26a1ae 2026-12-03 S36.1.2, F36.1, E36 close
-54bab643 2026-12-03 Briefs: S36.1.2
-649e9376 2026-12-03 S36.1.1
-d619d11f 2026-12-03 Briefs: S36.1.1
-d3819c96 2026-12-03 F36.1, F37.1: owner decisions; S36.1.2 uninstall survives deleting the running version
-29599376 2026-12-03 Release 14 elaboration: E36 (F36.1), E37 (F37.1) into scope
+fa839240 2026-12-03 S38.1.1, F38.1, E38 close
+e4aa8bfc 2026-12-03 Briefs: S38.1.1
+648c945b 2026-12-03 Release 14 elaboration: E38 (F38.1) into scope
+ca656c06 2026-12-03 S37.1.1, F37.1, E37 close
+03150edf 2026-12-03 Briefs: S37.1.1
+5bb66241 2026-12-03 S36.1.2, F36.1, E36 close
+022c165a 2026-12-03 Briefs: S36.1.2
+fd0f29c8 2026-12-03 S36.1.1
+6df05c0f 2026-12-03 Briefs: S36.1.1
+855a732c 2026-12-03 F36.1, F37.1: owner decisions; S36.1.2 uninstall survives deleting the running version
+ce552ffa 2026-12-03 Release 14 elaboration: E36 (F36.1), E37 (F37.1) into scope
 ```
 
 ## Exit criteria

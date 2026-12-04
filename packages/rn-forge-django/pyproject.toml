@@ -1,6 +1,6 @@
 [project]
 name = "rn-forge-django"
-version = "0.7.2"
+version = "0.7.3"
 description = "Opinionated Django/DRF integration layer built on rn-forge-commons and rn-forge-web"
 readme = "README.md"
 authors = [{ name = "Rohit Narayanan", email = "rohit.nn@gmail.com" }]
@@ -42,7 +42,7 @@ oidc = ["djangorestframework>=3.17.1", "rn-forge-auth[oidc]>=0.2.0,<0.3"]
 # The Redis client for Django's Redis cache backend, which holds login
 # transactions, replay records and revoked session IDs in production.
 redis = ["rn-forge-auth[redis]>=0.2.0,<0.3"]
-celery = ["celery>=5.6.3"]
+celery = ["celery>=5.7.0"]
 # drf-spectacular only. djangorestframework-camel-case was evaluated and not
 # taken: its last release is 1.4.2 (2023-02), with classifiers stopping at
 # Python 3.10 — casing lives in `rn_forge.django.drf.casing` instead.
@@ -58,7 +58,7 @@ cors = ["django-cors-headers>=4.9.0"]
 # pull it in.
 otel = ["opentelemetry-instrumentation-django>=0.65b0"]
 all = [
-    "celery>=5.6.3",
+    "celery>=5.7.0",
     "django-cors-headers>=4.9.0",
     "django-import-export>=4.4.6",
     "djangorestframework>=3.17.1",

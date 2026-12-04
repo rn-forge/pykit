@@ -1,6 +1,6 @@
 [project]
 name = "rn-forge-fastapi"
-version = "0.5.4"
+version = "0.5.5"
 description = "FastAPI adapters over rn-forge-web"
 readme = "README.md"
 authors = [{ name = "Rohit Narayanan", email = "rohit.nn@gmail.com" }]
@@ -46,7 +46,7 @@ redis = ["rn-forge-auth[redis]>=0.2.0,<0.3"]
 # package facade. `python-multipart` is what FastAPI's `UploadFile` needs.
 transfer = ["rn-forge-data>=0.1.1,<0.2", "python-multipart>=0.0.34"]
 # Server-sent events: `rn_forge.fastapi.sse`. Not imported by the package facade.
-sse = ["sse-starlette>=3.4.11"]
+sse = ["sse-starlette>=3.7.1"]
 
 [project.urls]
 Documentation = "https://rn-forge.github.io/pykit/packages/rn-forge-fastapi/latest/"

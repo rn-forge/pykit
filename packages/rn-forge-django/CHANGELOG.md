@@ -5,6 +5,12 @@ Notable changes to `rn-forge-django`, newest first, in the
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-03
+
+### Changed
+
+- Requires `celery>=5.7.0`.
+
 ## [0.7.2] - 2026-12-02
 
 ### Changed
