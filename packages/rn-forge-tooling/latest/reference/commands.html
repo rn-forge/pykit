@@ -1116,7 +1116,7 @@
 
 
 <h3 id="rn_forge.tooling.cli.lifecycle.LifecycleSurface" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>              <code class=" language-python"><span class="n">LifecycleSurface</span><span class="p">(</span><span class="n">product</span><span class="p">,</span> <span class="n">verbs</span><span class="o">=</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">VERBS</span><span class="p">)(),</span> <span class="n">namespace</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>              <code class=" language-python"><span class="n">LifecycleSurface</span><span class="p">(</span><span class="n">product</span><span class="p">,</span> <span class="n">verbs</span><span class="o">=</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">VERBS</span><span class="p">)(),</span> <span class="n">namespace</span><span class="o">=</span><span class="s1">&#39;self&#39;</span><span class="p">)</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
@@ -1186,17 +1186,17 @@
                 <code>namespace</code>
             </td>
             <td>
-                  <code><span title="str">str</span> | None</code>
+                  <code><span title="str">str</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Sub-command group the verbs are mounted under, e.g.
-<code>"self"</code> for <code>&lt;tool&gt; self status</code>. Default: mounted at the
-root of the application.</p>
+                <p>Sub-command group the verbs are mounted under. Default:
+<code>"self"</code>, giving <code>&lt;tool&gt; self status</code>. The verbs cannot be
+mounted at the root.</p>
               </div>
             </td>
             <td>
-                  <code>None</code>
+                  <code>&#39;self&#39;</code>
             </td>
           </tr>
       </tbody>
@@ -2042,7 +2042,7 @@ produces compact output.</p>
 <p>This is the entry point for an installable tool. It builds the generic
 application <code>rn-forge-cli</code> describes from <code>[cli]</code>, then — when the
 document also has a <em>lifecycle_key</em> table — mounts this module's verbs on
-top of it, at the root or under <code>LifecycleSurface.namespace</code>.</p>
+top of it under <code>LifecycleSurface.namespace</code>, <code>self</code> by default.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>

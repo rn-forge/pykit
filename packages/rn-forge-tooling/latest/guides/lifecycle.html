@@ -948,8 +948,8 @@ changes what they resolve to without touching them.</p>
 <p>Return an <code>info</code> finding from a passing check rather than nothing, so <code>doctor</code>
 shows that the check ran.</p>
 <h2 id="installing-on-a-new-machine">Installing on a new machine<a class="headerlink" href="#installing-on-a-new-machine" title="Permanent link">&para;</a></h2>
-<p>You need <code>uv</code> on <code>PATH</code>. For a tool whose lifecycle verbs live under <code>self</code>
-(<code>namespace = "self"</code>, see
+<p>You need <code>uv</code> on <code>PATH</code>. For a tool whose lifecycle verbs live under <code>self</code>, the
+default (see
 <a href="#exposing-the-verbs-on-a-command-line">Exposing the verbs on a command line</a>),
 bootstrap it with:</p>
 <div class="codehilite"><pre><span></span><code>uvx<span class="w"> </span>--from<span class="w"> </span><span class="s2">&quot;git+https://github.com/&lt;org&gt;/&lt;tool&gt;@&lt;ref&gt;&quot;</span><span class="w"> </span>&lt;tool&gt;<span class="w"> </span>self<span class="w"> </span>install<span class="w"> </span>--ref<span class="w"> </span>&lt;ref&gt;
@@ -959,6 +959,8 @@ bootstrap it with:</p>
 <p><code>uvx</code> runs the tool once from its repository, and the tool's own <code>install</code>
 builds the tool home. <code>--ref</code> is described in
 <a href="#installing-a-branch-tag-or-commit">Installing a branch, tag or commit</a>.</p>
+<p><code>--force</code> reinstalls the active version but cannot reinstall the version the
+tool is running from; the bootstrap command above does that from outside.</p>
 <p>After that, <code>&lt;tool&gt; self upgrade</code>, <code>self status</code> and <code>self doctor</code> manage the
 install.</p>
 <p><code>uv tool install</code> and <code>uv add</code> are not supported routes. <code>uv tool install</code>
@@ -1140,7 +1142,7 @@ instead of <code>rn-forge-cli</code>'s own <code>CliApp.from_config</code>:</p>
 <span class="k">[lifecycle]</span>
 <span class="n">product</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;golden_tool.product:PRODUCT&quot;</span>
 <span class="n">verbs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;status&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;doctor&quot;</span><span class="p">]</span><span class="w">    </span><span class="c1"># optional; default: all six</span>
-<span class="n">namespace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;self&quot;</span><span class="w">              </span><span class="c1"># optional; default: mounted at the root</span>
+<span class="n">namespace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;self&quot;</span><span class="w">              </span><span class="c1"># optional; default: &quot;self&quot;</span>
 </code></pre></div>
 
 <div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -1168,21 +1170,17 @@ instead of <code>rn-forge-cli</code>'s own <code>CliApp.from_config</code>:</p>
 </tr>
 <tr>
 <td><code>namespace</code></td>
-<td>optional sub-command group the verbs are mounted under</td>
+<td>optional sub-command group the verbs are mounted under; default <code>self</code></td>
 </tr>
 </tbody>
 </table>
-<p>Without <code>namespace</code>, <code>build_tool_app</code> mounts the verbs at the root:
-<code>golden-tool doctor</code>, not <code>golden-tool lifecycle doctor</code>. With
-<code>namespace = "self"</code>, they mount as a group instead: <code>golden-tool self doctor</code>,
-the same shape as <code>uv self update</code> or <code>rustup self update</code>.</p>
-<p>Whether a verb collides with a <code>[[cli.commands]]</code> name depends on the namespace:
-without one, the verbs and the commands share the root, so a verb may not repeat
-a command's name. With a namespace, only the namespace itself occupies the root
-— a command may share a verb's name (e.g. a root <code>doctor</code> next to
-<code>self doctor</code>), but not the namespace's own name. Either way, an unknown verb, a
-blank or whitespace-containing namespace, or an unimportable product raises
-before the application is built.</p>
+<p><code>build_tool_app</code> always mounts the verbs as a group under the namespace, <code>self</code>
+unless declared: <code>golden-tool self doctor</code>, the same shape as <code>uv self update</code>
+or <code>rustup self update</code>. They cannot mount at the root.</p>
+<p>Only the namespace itself occupies the root, so a <code>[[cli.commands]]</code> entry may
+share a verb's name (e.g. a root <code>doctor</code> next to <code>self doctor</code>) but not the
+namespace's own name. An unknown verb, a blank or whitespace-containing
+namespace, or an unimportable product raises before the application is built.</p>
 <p><code>build_tool_app</code> builds the application from <code>[cli]</code> with <code>CliSurface.load</code> and
 <code>CliApp.from_surface</code>, then adds the verbs with <code>CliApp.add_typer</code>. A repository
 that declares <code>[lifecycle]</code> depends on <code>rn-forge-tooling</code>; one that only needs
