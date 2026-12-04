@@ -71,8 +71,8 @@ shows that the check ran.
 
 ## Installing on a new machine
 
-You need `uv` on `PATH`. For a tool whose lifecycle verbs live under `self`
-(`namespace = "self"`, see
+You need `uv` on `PATH`. For a tool whose lifecycle verbs live under `self`, the
+default (see
 [Exposing the verbs on a command line](#exposing-the-verbs-on-a-command-line)),
 bootstrap it with:
 
@@ -84,6 +84,9 @@ source "$RNF_HOME/env.sh"
 `uvx` runs the tool once from its repository, and the tool's own `install`
 builds the tool home. `--ref` is described in
 [Installing a branch, tag or commit](#installing-a-branch-tag-or-commit).
+
+`--force` reinstalls the active version but cannot reinstall the version the
+tool is running from; the bootstrap command above does that from outside.
 
 After that, `<tool> self upgrade`, `self status` and `self doctor` manage the
 install.
@@ -217,7 +220,7 @@ name = "golden-tool"
 [lifecycle]
 product = "golden_tool.product:PRODUCT"
 verbs = ["status", "doctor"]    # optional; default: all six
-namespace = "self"              # optional; default: mounted at the root
+namespace = "self"              # optional; default: "self"
 ```
 
 ```python
@@ -232,20 +235,16 @@ app = build_tool_app(Path(__file__).parent / "cli.toml")
 | -- | -- |
 | `product` | import path of the `ToolProduct` |
 | `verbs` | any of `install`, `upgrade`, `uninstall`, `cleanup`, `status`, `doctor` |
-| `namespace` | optional sub-command group the verbs are mounted under |
+| `namespace` | optional sub-command group the verbs are mounted under; default `self` |
 
-Without `namespace`, `build_tool_app` mounts the verbs at the root:
-`golden-tool doctor`, not `golden-tool lifecycle doctor`. With
-`namespace = "self"`, they mount as a group instead: `golden-tool self doctor`,
-the same shape as `uv self update` or `rustup self update`.
+`build_tool_app` always mounts the verbs as a group under the namespace, `self`
+unless declared: `golden-tool self doctor`, the same shape as `uv self update`
+or `rustup self update`. They cannot mount at the root.
 
-Whether a verb collides with a `[[cli.commands]]` name depends on the namespace:
-without one, the verbs and the commands share the root, so a verb may not repeat
-a command's name. With a namespace, only the namespace itself occupies the root
-— a command may share a verb's name (e.g. a root `doctor` next to
-`self doctor`), but not the namespace's own name. Either way, an unknown verb, a
-blank or whitespace-containing namespace, or an unimportable product raises
-before the application is built.
+Only the namespace itself occupies the root, so a `[[cli.commands]]` entry may
+share a verb's name (e.g. a root `doctor` next to `self doctor`) but not the
+namespace's own name. An unknown verb, a blank or whitespace-containing
+namespace, or an unimportable product raises before the application is built.
 
 `build_tool_app` builds the application from `[cli]` with `CliSurface.load` and
 `CliApp.from_surface`, then adds the verbs with `CliApp.add_typer`. A repository

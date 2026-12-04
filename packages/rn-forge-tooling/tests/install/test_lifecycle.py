@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import sys
 import tarfile
 import threading
 from dataclasses import dataclass, field
@@ -228,6 +229,50 @@ class TestInstall:
         install(product(source), home=home)
         assert install(product(source), home=home, force=True).outcome == "installed"
         assert home.installed_versions() == ["1.0.0"]
+
+    def test_force_refuses_the_running_version(self, home, source, monkeypatch):
+        install(product(source), home=home)
+
+        def snapshot():
+            return {
+                path.relative_to(home.root): (
+                    os.readlink(path) if path.is_symlink() else path.read_bytes()
+                )
+                for path in sorted(home.root.rglob("*"))
+                if path.is_symlink() or path.is_file()
+            }
+
+        before = snapshot()
+        monkeypatch.setattr(sys, "prefix", str(home.version_dir("1.0.0") / "venv"))
+        with pytest.raises(AppException, match="running version") as caught:
+            install(product(source), home=home, force=True)
+        assert "tool 1.0.0" in caught.value.message
+        assert "another environment" in caught.value.message
+        assert snapshot() == before
+        assert not home.work_dir.exists() or not any(home.work_dir.iterdir())
+
+    def test_the_refusal_names_the_bootstrap_for_a_github_source(self, source):
+        tool = product(source)
+        github = GitHubReleases("o/r", tag_prefix="v")
+        assert lifecycle_module._reinstall_refusal(
+            tool, github, "1.0.0", None
+        ).message.endswith(
+            'uvx --from "git+https://github.com/o/r@v1.0.0" tool self install --version 1.0.0 --force'
+        )
+        assert lifecycle_module._reinstall_refusal(
+            tool, github, "abc", "main"
+        ).message.endswith(
+            'uvx --from "git+https://github.com/o/r@main" tool self install --ref main --force'
+        )
+
+    def test_force_installs_another_version_while_running_from_one(
+        self, home, source, monkeypatch
+    ):
+        install(product(source), home=home)
+        monkeypatch.setattr(sys, "prefix", str(home.version_dir("1.0.0") / "venv"))
+        source.newest = "2.0.0"
+        result = install(product(source), home=home, version="2.0.0", force=True)
+        assert result.outcome == "installed"
 
     def test_upgrade_migrates_and_swaps(self, home, source):
         install(product(source), home=home)

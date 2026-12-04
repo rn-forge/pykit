@@ -32,14 +32,14 @@ class LifecycleSurface(DataclassMixin):
     Args:
         product: Import path of the :class:`ToolProduct` the verbs act on.
         verbs: Which of :data:`VERBS` to expose. Default: all six.
-        namespace: Sub-command group the verbs are mounted under, e.g.
-            ``"self"`` for ``<tool> self status``. Default: mounted at the
-            root of the application.
+        namespace: Sub-command group the verbs are mounted under. Default:
+            ``"self"``, giving ``<tool> self status``. The verbs cannot be
+            mounted at the root.
     """
 
     product: str
     verbs: tuple[str, ...] = field(default_factory=lambda: VERBS)
-    namespace: str | None = None
+    namespace: str = "self"
 
     def __post_init__(self) -> None:
         unknown = [verb for verb in self.verbs if verb not in VERBS]
@@ -52,9 +52,7 @@ class LifecycleSurface(DataclassMixin):
         duplicates = _duplicates(self.verbs)
         if duplicates:
             raise AppException("Duplicate lifecycle verb(s): {}", ", ".join(duplicates))
-        if self.namespace is not None and (
-            not self.namespace.strip() or any(char.isspace() for char in self.namespace)
-        ):
+        if not self.namespace.strip() or any(char.isspace() for char in self.namespace):
             raise AppException("Invalid lifecycle namespace: {!r}", self.namespace)
 
     @classmethod
@@ -105,7 +103,7 @@ def build_tool_app(
     This is the entry point for an installable tool. It builds the generic
     application `rn-forge-cli` describes from ``[cli]``, then — when the
     document also has a *lifecycle_key* table — mounts this module's verbs on
-    top of it, at the root or under `LifecycleSurface.namespace`.
+    top of it under `LifecycleSurface.namespace`, ``self`` by default.
 
     Args:
         source: A path to the configuration document, or an already-parsed
@@ -130,9 +128,7 @@ def build_tool_app(
         return app
 
     declared = LifecycleSurface.load(document, key=lifecycle_key)
-    occupied = (
-        {declared.namespace} if declared.namespace is not None else set(declared.verbs)
-    )
+    occupied = {declared.namespace}
     collisions = occupied & {command.name for command in surface.commands}
     if collisions:
         raise AppException(
@@ -146,14 +142,11 @@ def build_tool_app(
             "Cannot import lifecycle product {!r}: {}", declared.product, error
         ) from error
     commands = lifecycle_commands(product, declared.verbs)
-    if declared.namespace is not None:
-        app.add_typer(
-            commands,
-            name=declared.namespace,
-            help="Install, upgrade and check this tool itself.",
-        )
-    else:
-        app.add_typer(commands)
+    app.add_typer(
+        commands,
+        name=declared.namespace,
+        help="Install, upgrade and check this tool itself.",
+    )
     return app
 
 
@@ -174,6 +167,11 @@ def _emit(record: DataclassMixin, text: str) -> None:
         console.emit(record.as_dict())
     else:
         console.success("{}", text)
+
+
+def _load_emit_path() -> None:
+    """Import what printing a result needs, before the running environment is deleted."""
+    console.rich.render_str("{}")
 
 
 def _emit_install(result: lifecycle.InstallResult, product: ToolProduct) -> None:
@@ -202,7 +200,11 @@ def _add_install(app: typer.Typer, product: ToolProduct) -> None:
             typer.Option("--archive", help="Install from a local archive instead."),
         ] = None,
         force: Annotated[
-            bool, typer.Option("--force", help="Reinstall the active version.")
+            bool,
+            typer.Option(
+                "--force",
+                help="Reinstall the active version; not the one this command runs from.",
+            ),
         ] = False,
         ref: Annotated[
             str | None,
@@ -244,6 +246,7 @@ def _add_uninstall(app: typer.Typer, product: ToolProduct) -> None:
             f"Remove {product.name} and every installed version?"
         ):
             raise typer.Abort()
+        _load_emit_path()
         result = lifecycle.uninstall(product)
         _emit(
             result,

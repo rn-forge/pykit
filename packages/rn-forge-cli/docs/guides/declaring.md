@@ -32,8 +32,9 @@ target = "golden_app.commands.db:app"
 | `commands[].target` | import path, as `module:attribute` or a dotted path |
 | `commands[].help` | help text, used as written; defaults to the target's docstring, cut before its first section |
 
-A `target` that is a `typer.Typer` becomes a subcommand group; a target that is
-a function becomes a single command.
+A `target` that is a `typer.Typer` becomes a subcommand group (build one with
+`CliGroup` when `typer` is off limits); a target that is a function becomes a
+single command.
 
 ## Where help text comes from
 
@@ -44,6 +45,57 @@ docstring and out of `--help`. A `typer.Typer` target's own help text is used as
 it is. Square brackets that are not Rich markup, such as `[kiln]`, show
 literally. This applies to declared commands, not to commands registered with
 `@app.command()`.
+
+## Parameters without typer
+
+A consumer whose import contract forbids `typer` declares a parameter's flags,
+help or positional form with `Option` and `Argument` from `rn_forge.cli`:
+
+```python
+from typing import Annotated
+
+from rn_forge.cli import Argument, Option
+
+
+def push(
+    name: Annotated[str, Argument(help="The entry to push.")],
+    message: Annotated[
+        str | None, Option("-m", "--message", help="The commit message.")
+    ] = None,
+    label: Annotated[str | None, Option(help="A label.")] = None,
+) -> None: ...
+```
+
+`Option(help=...)` with no flags keeps the flag derived from the parameter name
+(`--label`). Only flags and help are mirrored, and two declarations on one
+parameter are rejected at registration.
+
+## Groups without typer
+
+A consumer whose import contract forbids `typer` builds a subcommand group with
+`CliGroup`; a `CliApp` would not do, because as a group it would add the root
+options a second time.
+
+```python
+from pathlib import Path
+
+from rn_forge.cli import CliGroup
+
+repo_app = CliGroup(help="Act on a git repository.")
+
+
+@repo_app.command("sync")
+def repo_sync(path: Path | None = None) -> None: ...
+```
+
+```toml
+[[cli.commands]]
+name = "repo"
+target = "agentkit.commands:repo_app"
+```
+
+The root's options and exit codes apply to the group's commands, and `Option`
+and `Argument` markers work on them.
 
 ## The whole of `cli.py`
 

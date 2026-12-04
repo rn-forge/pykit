@@ -1,0 +1,21 @@
+{
+  "entries": {
+    ".gitignore#rn-forge agentkit": {
+      "begin_marker": "# BEGIN rn-forge agentkit",
+      "content_hash": "5e6446356130e4c0791481db147843a4c84b5587f468df41c4fedc48cfa15d30",
+      "end_marker": "# END rn-forge agentkit",
+      "key_paths": null,
+      "kind": "block",
+      "path": ".gitignore"
+    },
+    "CLAUDE.md#rn-forge agentkit": {
+      "begin_marker": "<!-- BEGIN rn-forge agentkit -->",
+      "content_hash": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49",
+      "end_marker": "<!-- END rn-forge agentkit -->",
+      "key_paths": null,
+      "kind": "block",
+      "path": "CLAUDE.md"
+    }
+  },
+  "schema_version": "1"
+}

@@ -279,6 +279,16 @@ nav:
               - specs/epics/E35-release-13-maintenance/index.md
               - F35.1 — kiln pin to 9f1a6036: specs/epics/E35-release-13-maintenance/F35.1-kiln-pin.md
               - F35.2 — Sonar debt: specs/epics/E35-release-13-maintenance/F35.2-sonar-debt.md
+          - E36 — Self-reinstall guard:
+              - specs/epics/E36-self-reinstall-guard/index.md
+              - F36.1 — Refuse reinstalling the running version: specs/epics/E36-self-reinstall-guard/F36.1-refuse-reinstalling-the-running-version.md
+          - E37 — Lifecycle under self:
+              - specs/epics/E37-lifecycle-under-self/index.md
+              - F37.1 — `self` is the default lifecycle namespace: specs/epics/E37-lifecycle-under-self/F37.1-self-is-the-default-namespace.md
+          - E38 — Typer-free command parameters:
+              - specs/epics/E38-typer-free-parameters/index.md
+              - F38.1 — `Option` and `Argument` markers in `rn-forge-cli`: specs/epics/E38-typer-free-parameters/F38.1-option-and-argument-markers.md
+              - F38.2 — Command groups in `rn-forge-cli`: specs/epics/E38-typer-free-parameters/F38.2-command-groups.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md

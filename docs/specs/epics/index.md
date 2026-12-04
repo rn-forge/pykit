@@ -65,5 +65,8 @@ Jump to:
 | [E32 — Database application foundations](E32-database-app-foundations/index.md) | Closed | 3 Closed | release-12 |
 | [E34 — Explicit client errors](E34-explicit-client-errors/index.md) | Closed | 1 Closed | release-13 |
 | [E35 — kiln upgrade and Sonar debt](E35-release-13-maintenance/index.md) | Closed | 2 Closed | release-13 |
+| [E36 — Self-reinstall guard](E36-self-reinstall-guard/index.md) | Closed | 1 Closed | release-14 |
+| [E37 — Lifecycle under self](E37-lifecycle-under-self/index.md) | Closed | 1 Closed | release-14 |
+| [E38 — Typer-free command parameters](E38-typer-free-parameters/index.md) | Closed | 2 Closed | release-14 |
 
 <!-- END derived epics -->

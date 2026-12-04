@@ -124,7 +124,7 @@ def test_the_lifecycle_leaves_the_documented_layout(golden_tool):
     tool = home / "golden-tool"
 
     (releases / "latest").write_text("1.0.0")
-    run("install")
+    run("self", "install")
     assert (tool / "versions" / "1.0.0" / "bin" / "golden-tool").is_file()
     assert (tool / "current").readlink() == Path("versions/1.0.0")
     assert json.loads((tool / "state.json").read_text())["version"] == "1.0.0"
@@ -135,19 +135,19 @@ def test_the_lifecycle_leaves_the_documented_layout(golden_tool):
         == (tool / "versions" / "1.0.0" / "bin" / "golden-tool").resolve()
     )
 
-    status = json.loads(run("--json", "status").stdout)
+    status = json.loads(run("--json", "self", "status").stdout)
     assert status["installed"] == "1.0.0"
 
     (releases / "latest").write_text("2.0.0")
-    run("upgrade")
+    run("self", "upgrade")
     assert (tool / "current").readlink() == Path("versions/2.0.0")
     assert (tool / "versions" / "1.0.0").is_dir()
     assert (
         link.resolve()
         == (tool / "versions" / "2.0.0" / "bin" / "golden-tool").resolve()
     )
-    assert json.loads(run("--json", "status").stdout)["installed"] == "2.0.0"
+    assert json.loads(run("--json", "self", "status").stdout)["installed"] == "2.0.0"
 
-    run("uninstall", "--yes")
+    run("self", "uninstall", "--yes")
     assert not tool.exists()
     assert not link.is_symlink()

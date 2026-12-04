@@ -5,6 +5,12 @@ Notable changes to `rn-forge-fastapi`, newest first, in the
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-03
+
+### Changed
+
+- Requires `sse-starlette>=3.7.1`.
+
 ## [0.5.4] - 2026-12-02
 
 ### Changed

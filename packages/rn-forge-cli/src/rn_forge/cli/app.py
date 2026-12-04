@@ -5,10 +5,10 @@ from __future__ import annotations
 import importlib.metadata
 import inspect
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from enum import IntEnum
 from pathlib import Path
-from typing import Any, Self
+from typing import Any, Self, TypeVar
 
 import typer
 from rich.errors import StyleSyntaxError
@@ -21,6 +21,7 @@ from rn_forge.cli.options import (
     LogLevelOption,
     QuietOption,
 )
+from rn_forge.cli.params import translate
 from rn_forge.cli.surface import SURFACE_KEY, CliSurface, CommandSurface
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.lang.utils import AppUtils
@@ -34,7 +35,9 @@ from typer._click.core import ParameterSource
 # Typer not re-exporting them; the `typer>=0.26.8` floor is what pins it.
 from typer._click.exceptions import ClickException, UsageError
 
-__all__ = ["CliApp", "ExitCode", "run"]
+__all__ = ["CliApp", "CliGroup", "ExitCode", "run"]
+
+_F = TypeVar("_F", bound=Callable[..., Any])
 
 _LOGGER = AppLogger.get_logger(__name__)
 
@@ -153,7 +156,54 @@ def run(app: typer.Typer, args: Sequence[str] | None = None, **kwargs: Any) -> i
         console.set_mode(prior)
 
 
-class CliApp(typer.Typer):
+class CliGroup(typer.Typer):
+    """Subcommand group that needs no ``typer`` import.
+
+    Build one, register commands on it, and declare it as a ``[cli]`` target::
+
+        repo_app = CliGroup(help="Act on a git repository.")
+
+
+        @repo_app.command("sync")
+        def repo_sync(path: Path | None = None) -> None: ...
+
+    It has no callback, so the root application's options and exit-code mapping
+    apply to its commands. ``Option`` and ``Argument`` markers work on them.
+    """
+
+    def __init__(self, help: str | None = None, **typer_kwargs: Any) -> None:
+        """Initialize the group.
+
+        ``no_args_is_help=True`` and ``pretty_exceptions_show_locals=False``
+        are set by default and may be overridden through *typer_kwargs*.
+
+        Args:
+            help: The group's ``--help`` description.
+            **typer_kwargs: Forwarded to the :class:`typer.Typer` constructor.
+        """
+        typer_kwargs.setdefault("no_args_is_help", True)
+        typer_kwargs.setdefault("pretty_exceptions_show_locals", False)
+        super().__init__(help=help, **typer_kwargs)
+
+    def command(self, name: str | None = None, **kwargs: Any) -> Callable[[_F], _F]:
+        """Register a command, translating ``Option``/``Argument`` markers.
+
+        Takes the arguments of :meth:`typer.Typer.command` and returns the
+        decorated function unchanged.
+
+        Raises:
+            AppException: A parameter carries more than one declaration.
+        """
+        register = super().command(name, **kwargs)
+
+        def decorator(func: _F) -> _F:
+            register(translate(func))
+            return func
+
+        return decorator
+
+
+class CliApp(CliGroup):
     """Typer application with standard logging, output, and exit handling.
 
     Construct one directly, or build it from a repository's declared ``[cli]``

@@ -5,6 +5,12 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ## [Unreleased]
 
+## [0.10.4] - 2026-12-03
+
+### Changed
+
+- Requires `tomlkit>=0.15.3`.
+
 ## [0.10.3] - 2026-12-02
 
 ### Changed
