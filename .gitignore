@@ -37,5 +37,11 @@ coverage.xml
 .docs-site/
 # END rn-forge kiln
 
+# BEGIN rn-forge agentkit
+.rn-forge/agentkit/backups/
+.rn-forge/agentkit/.staging/
+.rn-forge/agentkit/state.lock
+# END rn-forge agentkit
+
 # SonarScanner working directory (task sonar:local)
 .scannerwork/
