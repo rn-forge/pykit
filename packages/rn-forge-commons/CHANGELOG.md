@@ -14,6 +14,9 @@ Notable changes to `rn-forge-commons`, newest first, in the
   process runner seam a consumer injects instead of calling `subprocess`
   itself.
 
+- `rn_forge.commons.testing.FakeRunner`: a scripted `CommandRunner` for tests
+  that returns results by argv prefix and records every call.
+
 ## [0.10.4] - 2026-12-03
 
 ### Changed
