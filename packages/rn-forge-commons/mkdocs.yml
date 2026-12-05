@@ -54,6 +54,7 @@ nav:
       - Generation: guides/generation.md
       - Text: guides/text.md
       - Processes and Tasks: guides/processes-and-tasks.md
+      - Consumer seams: guides/consumer-seams.md
   - Reference:
       - reference/index.md
       - Config: reference/config.md
