@@ -24,7 +24,7 @@ and a guide to both.
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F39.1 — Markup escape on the console](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.1-markup-escape-on-the-console.md) | E39 | New |
+| [F39.1 — Markup escape on the console](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.1-markup-escape-on-the-console.md) | E39 | Closed |
 | [F39.2 — Process runner seam in commons](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.2-process-runner-seam.md) | E39 | New |
 | [F39.3 — Consumer guidance](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.3-consumer-guidance.md) | E39 | New |
 

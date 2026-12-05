@@ -5,6 +5,11 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ## [Unreleased]
 
+### Added
+
+- `AppConsole.escape` neutralises Rich markup in untrusted text so it prints
+  literally through `info` and the other message methods.
+
 ## [0.10.4] - 2026-12-03
 
 ### Changed
