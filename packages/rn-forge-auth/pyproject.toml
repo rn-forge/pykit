@@ -30,7 +30,7 @@ oidc = [
     "requests>=2.34.2",
 ]
 # GETDEL, SET NX and INCR need Redis 6.2 or later.
-redis = ["redis>=8.1.0"]
+redis = ["redis>=8.2.0"]
 
 [project.urls]
 Documentation = "https://rn-forge.github.io/pykit/packages/rn-forge-auth/latest/"
