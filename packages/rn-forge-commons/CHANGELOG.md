@@ -10,6 +10,10 @@ Notable changes to `rn-forge-commons`, newest first, in the
 - `AppConsole.escape` neutralises Rich markup in untrusted text so it prints
   literally through `info` and the other message methods.
 
+- `CommandRunner`, `CommandResult`, `NOT_FOUND` and `SubprocessRunner`: a
+  process runner seam a consumer injects instead of calling `subprocess`
+  itself.
+
 ## [0.10.4] - 2026-12-03
 
 ### Changed

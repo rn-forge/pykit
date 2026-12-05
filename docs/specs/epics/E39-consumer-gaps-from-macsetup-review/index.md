@@ -10,7 +10,7 @@
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
 | [F39.1 — Markup escape on the console](F39.1-markup-escape-on-the-console.md) | Closed | release-15 | 1 Closed |
-| [F39.2 — Process runner seam in commons](F39.2-process-runner-seam.md) | New | release-15 | 2 New |
+| [F39.2 — Process runner seam in commons](F39.2-process-runner-seam.md) | Active | release-15 | 1 New · 1 Closed |
 | [F39.3 — Consumer guidance](F39.3-consumer-guidance.md) | New | release-15 | 1 New |
 
 <!-- END derived features -->

@@ -84,6 +84,7 @@ nav:
           - Markdown: reference/text/markdown.md
           - Templates: reference/text/templates.md
       - Runtime:
+          - Commands: reference/runtime/commands.md
           - Console: reference/runtime/console.md
           - Environment: reference/runtime/environment.md
           - Plugins: reference/runtime/plugins.md

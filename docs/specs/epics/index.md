@@ -68,6 +68,6 @@ Jump to:
 | [E36 — Self-reinstall guard](E36-self-reinstall-guard/index.md) | Closed | 1 Closed | release-14 |
 | [E37 — Lifecycle under self](E37-lifecycle-under-self/index.md) | Closed | 1 Closed | release-14 |
 | [E38 — Typer-free command parameters](E38-typer-free-parameters/index.md) | Closed | 2 Closed | release-14 |
-| [E39 — Consumer gaps from the macsetup review](E39-consumer-gaps-from-macsetup-review/index.md) | Active | 2 New · 1 Closed | release-15 |
+| [E39 — Consumer gaps from the macsetup review](E39-consumer-gaps-from-macsetup-review/index.md) | Active | 1 Active · 1 New · 1 Closed | release-15 |
 
 <!-- END derived epics -->
