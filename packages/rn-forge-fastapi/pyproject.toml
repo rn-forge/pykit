@@ -1,6 +1,6 @@
 [project]
 name = "rn-forge-fastapi"
-version = "0.5.5"
+version = "0.5.6"
 description = "FastAPI adapters over rn-forge-web"
 readme = "README.md"
 authors = [{ name = "Rohit Narayanan", email = "rohit.nn@gmail.com" }]
@@ -23,7 +23,7 @@ dependencies = [
     "rn-forge-commons>=0.8.0,<0.11",
     # `[security]` is a hard requirement, not an extra: `FastApiApp` installs
     # `SecurityHeadersMiddleware` by default (`AppConfig.security_headers`).
-    "rn-forge-web[security]>=0.4.0,<0.5",
+    "rn-forge-web[security]>=0.5.0,<0.6",
     # A hard dependency, not an extra: every module in this package is a FastAPI
     # adapter. The floor is what resolved on 2026-09-12. pydantic arrives with it.
     "fastapi>=0.162.7",
@@ -34,7 +34,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # httpx is what FastAPI's TestClient drives requests through.
-testing = ["assertpy>=2.36.0", "httpx>=0.28.1", "pytest>=9.1.1"]
+testing = ["assertpy>=2.36.0", "httpx>=0.29.0", "pytest>=9.1.1"]
 # JWKS bearer auth: `rn_forge.auth.oidc.OidcAuthenticator` passed to
 # `bearer_auth()`. Nothing in this package imports it; the extra exists so a
 # consumer asks for it by name rather than reaching into auth's extras.
@@ -96,7 +96,7 @@ markers = [
 [dependency-groups]
 dev = [
     "assertpy>=2.36.0",
-    "httpx>=0.28.1",
+    "httpx>=0.29.0",
     "opentelemetry-sdk>=1.44",
     "pyright>=1.1.411",
     "pytest>=9.2.0",

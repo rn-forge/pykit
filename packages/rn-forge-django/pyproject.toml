@@ -1,6 +1,6 @@
 [project]
 name = "rn-forge-django"
-version = "0.7.3"
+version = "0.7.4"
 description = "Opinionated Django/DRF integration layer built on rn-forge-commons and rn-forge-web"
 readme = "README.md"
 authors = [{ name = "Rohit Narayanan", email = "rohit.nn@gmail.com" }]
@@ -22,7 +22,7 @@ dependencies = [
     # Internal requirements are version ranges (ADR-0004).
     "rn-forge-auth>=0.2.0,<0.3",
     "rn-forge-commons>=0.8.0,<0.11",
-    "rn-forge-web>=0.4.0,<0.5",
+    "rn-forge-web>=0.5.0,<0.6",
 ]
 
 [project.optional-dependencies]
@@ -49,7 +49,7 @@ celery = ["celery>=5.7.0"]
 openapi = ["djangorestframework>=3.17.1", "drf-spectacular>=0.30.0"]
 # `rn_forge.django.security` only, for the OWASP header preset
 # (`rn_forge.web.security.API_SECURITY_HEADERS`, the `secure` library).
-security = ["rn-forge-web[security]>=0.4.0,<0.5"]
+security = ["rn-forge-web[security]>=0.5.0,<0.6"]
 # `rn_forge.django.cors` only. The application still owns its origins;
 # `cors_settings` only carries `CORS_EXPOSE_HEADERS`.
 cors = ["django-cors-headers>=4.9.0"]
@@ -66,7 +66,7 @@ all = [
     "opentelemetry-instrumentation-django>=0.65b0",
     "rn-forge-auth[oidc,redis]>=0.2.0,<0.3",
     "rn-forge-data[pandas]>=0.1.1,<0.2",
-    "rn-forge-web[security]>=0.4.0,<0.5",
+    "rn-forge-web[security]>=0.5.0,<0.6",
 ]
 
 [project.urls]

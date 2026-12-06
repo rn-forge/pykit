@@ -5,6 +5,8 @@ Notable changes to `rn-forge-web`, newest first, in the
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-06
+
 ### Added
 
 - `ProblemError`, the base class for an application's own problem hierarchy. A

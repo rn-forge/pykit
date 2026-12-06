@@ -5,6 +5,8 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ## [Unreleased]
 
+## [0.10.5] - 2026-12-06
+
 ### Added
 
 - `JobRunner`, `CancelToken` and `JobCancelled`, an async job runner with a
@@ -29,6 +31,10 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 - `rn_forge.commons.testing.FakeRunner`: a scripted `CommandRunner` for tests
   that returns results by argv prefix and records every call.
+
+### Changed
+
+- Requires `dacite>=1.9.3`.
 
 ## [0.10.4] - 2026-12-03
 

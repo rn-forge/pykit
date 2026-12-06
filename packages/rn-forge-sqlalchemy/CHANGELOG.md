@@ -5,6 +5,8 @@ Notable changes to `rn-forge-sqlalchemy`, newest first, in the
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-06
+
 ### Added
 
 - `rn_forge.sqlalchemy.jobs`, a durable job queue in the application's own
@@ -16,6 +18,8 @@ Notable changes to `rn-forge-sqlalchemy`, newest first, in the
 ### Changed
 
 - Requires `rn-forge-commons>=0.10.5`.
+
+- Requires `rn-forge-web>=0.5.0`.
 
 ## [0.2.6] - 2026-12-02
 
