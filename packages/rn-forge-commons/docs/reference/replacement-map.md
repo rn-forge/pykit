@@ -49,3 +49,23 @@ The package tests check that the schema is valid, that every `name` and `use`
 resolves by importing the longest importable prefix and reading the remaining
 segments as attributes, that every `distribution` is installed, that `since` is
 not after the package version, and that the file is readable as package data.
+
+## Re-exported types
+
+Each module that holds a replacement re-exports the types of the mapped library
+that the replacement returns or needs, under the library's own name, so a
+consumer never imports the library only to annotate or configure.
+
+| Module | Re-exported name | Is |
+| -- | -- | -- |
+| `rn_forge.commons.fs.documents` | `TOMLDocument` | `tomlkit.TOMLDocument` |
+| `rn_forge.commons.fs.documents` | `CommentedMap` | `ruamel.yaml.comments.CommentedMap` |
+| `rn_forge.commons.integration.resilience` | `Response` | `httpx.Response` |
+| `rn_forge.commons.integration.resilience` | `AsyncClient` | `httpx.AsyncClient` |
+| `rn_forge.commons.runtime.console` | `Console` | `rich.console.Console` |
+| `rn_forge.commons.logging.structlog` | `BoundLogger` | `structlog.stdlib.BoundLogger` |
+| `rn_forge.commons.lang.settings` | `SettingsConfigDict` | `pydantic_settings.SettingsConfigDict` |
+| `rn_forge.commons.lang.dataclasses` | `Config` | `dacite.Config` |
+
+`rn_forge.commons.lang.dataclasses.Config` is not
+`rn_forge.commons.config.Config`.

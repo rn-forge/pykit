@@ -29,7 +29,7 @@ from rich.text import Text
 from rich.theme import Theme
 from rn_forge.commons.fs.documents import JsonUtils
 
-__all__ = ["AppConsole", "OutputMode", "console"]
+__all__ = ["AppConsole", "Console", "OutputMode", "console"]
 
 
 class OutputMode(StrEnum):

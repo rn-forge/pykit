@@ -7,6 +7,13 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ### Added
 
+- The library types a replacement returns or needs are importable from the
+  module that holds it: `TOMLDocument` and `CommentedMap` from `fs.documents`,
+  `Response` and `AsyncClient` from `integration.resilience`, `Console` from
+  `runtime.console`, `BoundLogger` from `logging.structlog`,
+  `SettingsConfigDict` from `lang.settings` and dacite's `Config` from
+  `lang.dataclasses`.
+
 - `replaces.toml`, shipped at the package root: the raw imports this package
   replaces, each with the pykit name to use instead, for tooling to read.
 

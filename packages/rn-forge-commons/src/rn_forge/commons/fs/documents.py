@@ -25,17 +25,21 @@ from rn_forge.commons.fs.paths import PathUtils
 from rn_forge.commons.lang.collections import DictUtils
 from rn_forge.commons.logging import AppLogger
 from ruamel.yaml import YAML
+from ruamel.yaml.comments import CommentedMap
 from ruamel.yaml.emitter import Emitter
+from tomlkit import TOMLDocument
 from tomlkit.items import AoT, InlineTable
 from tomlkit.items import Array as TomlArray
 
 _LOGGER = AppLogger.get_logger(__name__)
 
 __all__ = [
+    "CommentedMap",
     "ConfigFormat",
     "DocumentError",
     "DocumentUtils",
     "JsonUtils",
+    "TOMLDocument",
     "YamlUtils",
 ]
 

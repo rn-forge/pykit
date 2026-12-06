@@ -42,7 +42,7 @@ from pydantic_settings.sources.utils import parse_env_vars
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.lang.utils import AppUtils
 
-__all__ = ["EnvSettings", "SettingsError"]
+__all__ = ["EnvSettings", "SettingsConfigDict", "SettingsError"]
 
 _environ: ContextVar[Mapping[str, str] | None] = ContextVar(
     "rn_forge_env_settings_environ", default=None

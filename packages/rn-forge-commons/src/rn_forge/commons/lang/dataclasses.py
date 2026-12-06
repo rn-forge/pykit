@@ -20,6 +20,9 @@ Mark a field with ``metadata={"exclude": True}`` to omit it from
     class User(DataclassMixin):
         name: str
         password: str = field(metadata={"exclude": True})
+
+``Config`` is :class:`dacite.Config`, re-exported for overriding
+``__dacite_config__``; it is not :class:`rn_forge.commons.config.Config`.
 """
 
 from __future__ import annotations
@@ -32,6 +35,7 @@ from enum import Enum
 from typing import Any, ClassVar, Self, cast
 
 import dacite
+from dacite import Config
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.fs.documents import JsonUtils, YamlUtils
 from rn_forge.commons.logging import AppLogger
@@ -360,7 +364,7 @@ class StrictDataclassMixin(DataclassMixin):
     )
 
 
-__all__ = ["DataclassMixin", "LenientDataclassMixin", "StrictDataclassMixin"]
+__all__ = ["Config", "DataclassMixin", "LenientDataclassMixin", "StrictDataclassMixin"]
 
 
 def _unknown_key_paths(cls: type, data: Mapping[str, Any], prefix: str) -> list[str]:
