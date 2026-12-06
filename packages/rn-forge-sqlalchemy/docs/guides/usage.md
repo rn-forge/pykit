@@ -243,6 +243,30 @@ process sets `cancel_requested`. Jobs left running by a previous process are
 failed at `start()`; jobs left pending are held, run or failed per
 `leftover_pending`.
 
+### Job deltas
+
+`job_deltas(sessions)` is an async iterator for an application's event stream.
+The first list holds every active job; each later list, one per `interval`
+seconds, holds only the jobs that are new or whose state, progress or note
+changed (a job that finished between ticks reports its end). It builds no
+frames; the application does, and can add its own on the same tick:
+
+```python
+import json
+
+from rn_forge.fastapi.sse import sse_response
+from rn_forge.sqlalchemy.jobs import job_deltas
+from sse_starlette import ServerSentEvent
+
+async def frames():
+    async for snapshots in job_deltas(sessions):
+        for job in snapshots:
+            yield ServerSentEvent(data=json.dumps({"id": job.id, "progress": job.progress}), event="job")
+        yield ServerSentEvent(data=json.dumps({"queue": len(snapshots)}), event="tick")
+
+response = sse_response(frames())
+```
+
 ## Embedded migrations
 
 Install the extra, which adds `alembic`:

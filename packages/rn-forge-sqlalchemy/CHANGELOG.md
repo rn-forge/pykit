@@ -10,6 +10,8 @@ Notable changes to `rn-forge-sqlalchemy`, newest first, in the
 - `rn_forge.sqlalchemy.jobs`, a durable job queue in the application's own
   database: `Job` and `JobLog` tables, a `JobWorker` that runs jobs through
   the commons `JobRunner`, and a `JobContext` for progress, logs and cancel.
+  `job_deltas` is an iterator of changed jobs for an application's event
+  stream.
 
 ### Changed
 

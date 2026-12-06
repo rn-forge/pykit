@@ -2876,7 +2876,7 @@ dev = [
     { name = "pytest-asyncio" },
     { name = "pytest-cov" },
     { name = "pytest-randomly" },
-    { name = "rn-forge-fastapi", extra = ["transfer"] },
+    { name = "rn-forge-fastapi", extra = ["sse", "transfer"] },
     { name = "ruff" },
 ]
 docs = [
@@ -2911,7 +2911,7 @@ dev = [
     { name = "pytest-asyncio", specifier = ">=1.4.1.post1" },
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "pytest-randomly", specifier = ">=4.1.0" },
-    { name = "rn-forge-fastapi", extras = ["transfer"], editable = "packages/rn-forge-fastapi" },
+    { name = "rn-forge-fastapi", extras = ["sse", "transfer"], editable = "packages/rn-forge-fastapi" },
     { name = "ruff", specifier = ">=0.17.4" },
 ]
 docs = [
