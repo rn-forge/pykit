@@ -9,7 +9,7 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F40.1 — Replacement map](F40.1-replacement-map.md) | Active | release-15 | 1 New · 3 Closed |
+| [F40.1 — Replacement map](F40.1-replacement-map.md) | Active | release-15 | 4 Closed |
 | [F40.2 — Type re-exports](F40.2-type-re-exports.md) | Active | release-15 | 1 Closed |
 | [F40.3 — Opportunity skill](F40.3-opportunity-skill.md) | New | release-15 | 1 New |
 
