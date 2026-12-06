@@ -1,0 +1,123 @@
+schema = 1
+
+[[replace]]
+name = "shutil.rmtree"
+use = "rn_forge.commons.fs.paths.PathUtils.delete"
+since = "0.1.0"
+
+[[replace]]
+name = "shutil.which"
+use = "rn_forge.commons.runtime.commands.SubprocessRunner.which"
+since = "0.10.5"
+
+[[replace]]
+name = "subprocess.run"
+use = "rn_forge.commons.runtime.commands.SubprocessRunner.run"
+since = "0.10.5"
+
+[[replace]]
+name = "subprocess.check_output"
+use = "rn_forge.commons.runtime.commands.SubprocessRunner.run"
+since = "0.10.5"
+
+[[replace]]
+name = "subprocess.call"
+use = "rn_forge.commons.runtime.commands.SubprocessRunner.stream"
+since = "0.10.5"
+
+[[replace]]
+name = "subprocess.check_call"
+use = "rn_forge.commons.runtime.commands.SubprocessRunner.stream"
+since = "0.10.5"
+
+[[replace]]
+name = "json.loads"
+use = "rn_forge.commons.fs.documents.JsonUtils.load"
+since = "0.1.0"
+
+[[replace]]
+name = "json.dumps"
+use = "rn_forge.commons.fs.documents.JsonUtils.serialize"
+since = "0.1.0"
+
+[[replace]]
+name = "tomllib.loads"
+use = "rn_forge.commons.fs.documents.DocumentUtils.loads"
+since = "0.5.0"
+
+[[replace]]
+name = "tomllib.load"
+use = "rn_forge.commons.fs.documents.DocumentUtils.read"
+since = "0.5.0"
+
+[[replace]]
+name = "tomlkit.load"
+use = "rn_forge.commons.fs.documents.DocumentUtils.read_document"
+since = "0.5.0"
+distribution = "tomlkit"
+
+[[replace]]
+name = "tomlkit.dump"
+use = "rn_forge.commons.fs.documents.DocumentUtils.write_document"
+since = "0.5.0"
+distribution = "tomlkit"
+
+[[replace]]
+name = "tomlkit.dumps"
+use = "rn_forge.commons.fs.documents.DocumentUtils.serialize_document"
+since = "0.10.1"
+distribution = "tomlkit"
+
+[[replace]]
+name = "ruamel.yaml.YAML"
+use = "rn_forge.commons.fs.documents.YamlUtils.load"
+since = "0.1.0"
+distribution = "ruamel.yaml"
+
+[[replace]]
+name = "rich.markup.escape"
+use = "rn_forge.commons.runtime.console.AppConsole.escape"
+since = "0.10.5"
+distribution = "rich"
+
+[[replace]]
+name = "rich.console.Console"
+use = "rn_forge.commons.runtime.console.AppConsole"
+since = "0.5.0"
+distribution = "rich"
+
+[[replace]]
+name = "verboselogs.VerboseLogger"
+use = "rn_forge.commons.logging.logger.AppLogger"
+since = "0.1.0"
+distribution = "verboselogs"
+
+[[replace]]
+name = "verboselogs.install"
+use = "rn_forge.commons.logging.logger.AppLogger.initialize"
+since = "0.1.0"
+distribution = "verboselogs"
+
+[[replace]]
+name = "dacite.from_dict"
+use = "rn_forge.commons.lang.dataclasses.DataclassMixin.from_dict"
+since = "0.1.0"
+distribution = "dacite"
+
+[[replace]]
+name = "structlog.get_logger"
+use = "rn_forge.commons.logging.structlog.StructLogger"
+since = "0.5.0"
+distribution = "structlog"
+
+[[replace]]
+name = "httpx.AsyncClient"
+use = "rn_forge.commons.integration.resilience.ResilientAsyncHttpClient"
+since = "0.5.0"
+distribution = "httpx"
+
+[[replace]]
+name = "pydantic_settings.BaseSettings"
+use = "rn_forge.commons.lang.settings.EnvSettings"
+since = "0.10.2"
+distribution = "pydantic-settings"

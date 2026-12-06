@@ -7,6 +7,9 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ### Added
 
+- `replaces.toml`, shipped at the package root: the raw imports this package
+  replaces, each with the pykit name to use instead, for tooling to read.
+
 - `AppConsole.escape` neutralises Rich markup in untrusted text so it prints
   literally through `info` and the other message methods.
 
