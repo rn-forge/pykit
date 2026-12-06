@@ -2,14 +2,15 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-05 |
+| **Closed Date** | 2026-12-05 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F41.1 — Problem error base](F41.1-problem-error-base.md) | Active | release-15 | 3 Closed |
+| [F41.1 — Problem error base](F41.1-problem-error-base.md) | Closed | release-15 | 3 Closed |
 
 <!-- END derived features -->
 

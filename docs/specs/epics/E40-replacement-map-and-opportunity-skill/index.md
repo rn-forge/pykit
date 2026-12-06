@@ -2,16 +2,17 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-05 |
+| **Closed Date** | 2026-12-05 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F40.1 — Replacement map](F40.1-replacement-map.md) | Active | release-15 | 4 Closed |
-| [F40.2 — Type re-exports](F40.2-type-re-exports.md) | Active | release-15 | 1 Closed |
-| [F40.3 — Opportunity skill](F40.3-opportunity-skill.md) | Active | release-15 | 1 Closed |
+| [F40.1 — Replacement map](F40.1-replacement-map.md) | Closed | release-15 | 4 Closed |
+| [F40.2 — Type re-exports](F40.2-type-re-exports.md) | Closed | release-15 | 1 Closed |
+| [F40.3 — Opportunity skill](F40.3-opportunity-skill.md) | Closed | release-15 | 1 Closed |
 
 <!-- END derived features -->
 
