@@ -51,4 +51,5 @@ nav:
       - reference/index.md
       - Commands: reference/commands.md
       - Install: reference/install.md
+      - Replacement map: reference/replacement-map.md
   - Changelog: changelog.md
