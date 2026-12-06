@@ -8,9 +8,9 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F40.1 — Replacement map](F40.1-replacement-map.md) | New | — | 4 New |
-| [F40.2 — Type re-exports](F40.2-type-re-exports.md) | New | — | 1 New |
-| [F40.3 — Opportunity skill](F40.3-opportunity-skill.md) | New | — | 1 New |
+| [F40.1 — Replacement map](F40.1-replacement-map.md) | New | release-15 | 4 New |
+| [F40.2 — Type re-exports](F40.2-type-re-exports.md) | New | release-15 | 1 New |
+| [F40.3 — Opportunity skill](F40.3-opportunity-skill.md) | New | release-15 | 1 New |
 
 <!-- END derived features -->
 
@@ -45,10 +45,9 @@ closed the gaps (a console escape, a process runner) that made a consumer import
 
 ## Release
 
-Releases of commons, cli and tooling to pypi.org follow F40.1 and F40.2, in one
-release of the three packages, because kiln pins the map and the type re-exports
-from PyPI. F40.3 is not part of any package release: the skill is a file in this
-repository. No release page is written here; the owner opens one with the cut,
-as for [Release 15](../../../releases/release-15/index.md).
+E40 ships in [Release 15](../../../releases/release-15/index.md) (owner,
+2026-12-05), with E39: commons, cli and tooling go to pypi.org together, because
+kiln pins the map and the type re-exports from PyPI. F40.3 is not part of any
+package release: the skill is a file in this repository.
 
 [Back to the work index](../../index.md)

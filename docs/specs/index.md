@@ -11,7 +11,7 @@ Backlog sections below are derived from the epic, feature and release pages by
 
 | Release | Status | Features |
 | -- | -- | -- |
-| [Release 15 — Commons seams for consumers](../releases/release-15/index.md) | in progress | 3 Closed |
+| [Release 15 — Commons seams for consumers](../releases/release-15/index.md) | in progress | 4 New · 3 Closed |
 | [Release 14 — Tool lifecycle under self](../releases/release-14/index.md) | shipped (2026-12-03) | 4 Closed |
 | [Release 13 — Explicit client errors](../releases/release-13/index.md) | shipped (2026-12-03) | 3 Closed |
 | [Release 12 — Dependency updates in the release cut](../releases/release-12/index.md) | shipped (2026-11-24) | 6 Closed |
@@ -30,13 +30,6 @@ Backlog sections below are derived from the epic, feature and release pages by
 ## Backlog
 
 Features with no Iteration, by State and epic.
-
-### New
-
-| Epic | Features |
-| -- | -- |
-| [E40 — Replacement map and opportunity skill](epics/E40-replacement-map-and-opportunity-skill/index.md) | [F40.1](epics/E40-replacement-map-and-opportunity-skill/F40.1-replacement-map.md), [F40.2](epics/E40-replacement-map-and-opportunity-skill/F40.2-type-re-exports.md), [F40.3](epics/E40-replacement-map-and-opportunity-skill/F40.3-opportunity-skill.md) |
-| [E41 — Application error base](epics/E41-application-error-base/index.md) | [F41.1](epics/E41-application-error-base/F41.1-problem-error-base.md) |
 
 ### Deferred
 
