@@ -38,6 +38,11 @@ class OrderLocked(Exception):
     pass
 
 
+class ChangedConflict(DomainConflict):
+    def problem_extensions(self):
+        return {"changed_paths": [1]}
+
+
 def build(*, tracing=True, registry=None, log=None, raise_server_exceptions=False):
     app = FastAPI(telemetry={"tracing": False})
     register_problem_handlers(app, registry=registry, realm="api", log=log)
@@ -45,6 +50,10 @@ def build(*, tracing=True, registry=None, log=None, raise_server_exceptions=Fals
     @app.get("/conflict")
     async def conflict():
         raise DomainConflict("Order already dispatched")
+
+    @app.get("/changed")
+    async def changed():
+        raise ChangedConflict("Plan is stale")
 
     @app.get("/gone")
     async def gone():
@@ -90,6 +99,12 @@ def test_a_registered_exception_renders_its_row():
     assert_that(body["detail"]).is_equal_to("Order already dispatched")
     assert_that(body["instance"]).is_equal_to("/conflict")
     assert_that(body["traceId"]).is_equal_to("4bf92f3577b34da6a3ce929d0e0e4736")
+
+
+def test_exception_extension_keys_are_camel_cased():
+    body = assert_problem(build().get("/changed"), 409)
+    assert_that(body["changedPaths"]).is_equal_to([1])
+    assert_that(body).does_not_contain_key("changed_paths")
 
 
 def test_a_registered_exception_is_handled_not_re_raised():

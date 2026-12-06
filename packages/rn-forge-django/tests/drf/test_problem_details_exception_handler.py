@@ -42,6 +42,11 @@ def _handle(exc: Exception, **kwargs):
     return response, json.loads(response.content)
 
 
+class _ChangedConflict(DomainConflict):
+    def problem_extensions(self):
+        return {"changed_paths": [1]}
+
+
 class TestStatusMapping:
     @pytest.mark.parametrize(
         ("exc", "detail"),
@@ -63,6 +68,11 @@ class TestStatusMapping:
         assert response.status_code == 409
         assert body["detail"] == "Order already dispatched"
         assert body["title"] == "Conflict"
+
+    def test_exception_extension_keys_are_camel_cased(self) -> None:
+        _, body = _handle(_ChangedConflict("Plan is stale"))
+        assert body["changedPaths"] == [1]
+        assert "changed_paths" not in body
 
     def test_version_conflict_is_412_not_409(self) -> None:
         response, _ = _handle(VersionConflict("stale"))

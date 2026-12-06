@@ -36,7 +36,7 @@ hierarchy, and camelCases problem extension keys
 | [F40.1 — Replacement map](../../specs/epics/E40-replacement-map-and-opportunity-skill/F40.1-replacement-map.md) | E40 | New |
 | [F40.2 — Type re-exports](../../specs/epics/E40-replacement-map-and-opportunity-skill/F40.2-type-re-exports.md) | E40 | New |
 | [F40.3 — Opportunity skill](../../specs/epics/E40-replacement-map-and-opportunity-skill/F40.3-opportunity-skill.md) | E40 | New |
-| [F41.1 — Problem error base](../../specs/epics/E41-application-error-base/F41.1-problem-error-base.md) | E41 | New |
+| [F41.1 — Problem error base](../../specs/epics/E41-application-error-base/F41.1-problem-error-base.md) | E41 | Active |
 
 <!-- END derived scope -->
 

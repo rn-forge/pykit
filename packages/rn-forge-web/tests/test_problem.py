@@ -279,7 +279,7 @@ def test_build_carries_instance_and_extensions():
         DomainConflict("x"), instance="/orders/9", extensions={"trace_id": "abc"}
     )
     assert_that(problem.instance).is_equal_to("/orders/9")
-    assert_that(problem.as_body()["trace_id"]).is_equal_to("abc")
+    assert_that(problem.as_body()["traceId"]).is_equal_to("abc")
 
 
 # --- exception-carried extensions and table audit -------------------------
@@ -291,7 +291,27 @@ def test_extensions_are_merged_from_the_exception():
             return {"current_version": 7}
 
     problem = default_registry().build(TaggedConflict("clash"), instance="/x")
-    assert_that(problem.as_body()["current_version"]).is_equal_to(7)
+    assert_that(problem.as_body()["currentVersion"]).is_equal_to(7)
+
+
+def test_exception_extension_keys_are_camel_cased():
+    class ChangedConflict(DomainConflict):
+        def problem_extensions(self):
+            return {"changed_paths": [1]}
+
+    body = default_registry().build(ChangedConflict("clash"), instance="/x").as_body()
+    assert_that(body["changedPaths"]).is_equal_to([1])
+    assert_that(body).does_not_contain_key("changed_paths")
+
+
+def test_explicit_extension_keys_are_camel_cased():
+    body = (
+        default_registry()
+        .build(DomainConflict("x"), instance="/x", extensions={"retry_after": 5})
+        .as_body()
+    )
+    assert_that(body["retryAfter"]).is_equal_to(5)
+    assert_that(body).does_not_contain_key("retry_after")
 
 
 def test_an_explicit_extension_overrides_the_exceptions_own():
@@ -302,7 +322,7 @@ def test_an_explicit_extension_overrides_the_exceptions_own():
     problem = default_registry().build(
         TaggedConflict("clash"), instance="/x", extensions={"current_version": 9}
     )
-    assert_that(problem.as_body()["current_version"]).is_equal_to(9)
+    assert_that(problem.as_body()["currentVersion"]).is_equal_to(9)
 
 
 def test_nothing_is_merged_for_a_5xx_row():
