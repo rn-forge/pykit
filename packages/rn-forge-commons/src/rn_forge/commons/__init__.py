@@ -85,6 +85,7 @@ from rn_forge.commons.runtime.commands import (
 )
 from rn_forge.commons.runtime.console import AppConsole, OutputMode, console
 from rn_forge.commons.runtime.environment import Environment
+from rn_forge.commons.runtime.jobs import CancelToken, JobCancelled, JobRunner
 from rn_forge.commons.runtime.plugins import EntryPointLoader, PluginError
 from rn_forge.commons.runtime.subprocess import Process
 from rn_forge.commons.runtime.tasks import (
@@ -106,6 +107,7 @@ __all__ = [
     "AsyncObjectStore",
     "AsyncSecretStore",
     "Base64",
+    "CancelToken",
     "CommandResult",
     "CommandRunner",
     "Config",
@@ -124,6 +126,8 @@ __all__ = [
     "HandlerRegistry",
     "InMemoryMessageBus",
     "InMemoryObjectStore",
+    "JobCancelled",
+    "JobRunner",
     "JsonUtils",
     "JsonValue",
     "LenientDataclassMixin",

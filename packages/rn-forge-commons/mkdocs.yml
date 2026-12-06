@@ -89,6 +89,7 @@ nav:
           - Commands: reference/runtime/commands.md
           - Console: reference/runtime/console.md
           - Environment: reference/runtime/environment.md
+          - Jobs: reference/runtime/jobs.md
           - Plugins: reference/runtime/plugins.md
           - Subprocess: reference/runtime/subprocess.md
           - Tasks: reference/runtime/tasks.md

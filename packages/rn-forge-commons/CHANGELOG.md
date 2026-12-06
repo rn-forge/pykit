@@ -7,6 +7,9 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ### Added
 
+- `JobRunner`, `CancelToken` and `JobCancelled`, an async job runner with a
+  concurrency cap, cooperative cancel and a bounded shutdown.
+
 - The library types a replacement returns or needs are importable from the
   module that holds it: `TOMLDocument` and `CommentedMap` from `fs.documents`,
   `Response` and `AsyncClient` from `integration.resilience`, `Console` from
