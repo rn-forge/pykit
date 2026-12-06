@@ -31,6 +31,13 @@ Backlog sections below are derived from the epic, feature and release pages by
 
 Features with no Iteration, by State and epic.
 
+### New
+
+| Epic | Features |
+| -- | -- |
+| [E40 — Replacement map and opportunity skill](epics/E40-replacement-map-and-opportunity-skill/index.md) | [F40.1](epics/E40-replacement-map-and-opportunity-skill/F40.1-replacement-map.md), [F40.2](epics/E40-replacement-map-and-opportunity-skill/F40.2-type-re-exports.md), [F40.3](epics/E40-replacement-map-and-opportunity-skill/F40.3-opportunity-skill.md) |
+| [E41 — Application error base](epics/E41-application-error-base/index.md) | [F41.1](epics/E41-application-error-base/F41.1-problem-error-base.md) |
+
 ### Deferred
 
 | Epic | Features | Entry criteria |

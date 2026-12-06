@@ -12,6 +12,7 @@ Jump to:
 - [E11–E20](#e11e20)
 - [E21–E30](#e21e30)
 - [E31–E40](#e31e40)
+- [E41–E50](#e41e50)
 
 ## E1–E10
 
@@ -69,5 +70,12 @@ Jump to:
 | [E37 — Lifecycle under self](E37-lifecycle-under-self/index.md) | Closed | 1 Closed | release-14 |
 | [E38 — Typer-free command parameters](E38-typer-free-parameters/index.md) | Closed | 2 Closed | release-14 |
 | [E39 — Consumer gaps from the macsetup review](E39-consumer-gaps-from-macsetup-review/index.md) | Closed | 3 Closed | release-15 |
+| [E40 — Replacement map and opportunity skill](E40-replacement-map-and-opportunity-skill/index.md) | New | 3 New | — |
+
+## E41–E50
+
+| Epic | State | Features | Iterations |
+| -- | -- | -- | -- |
+| [E41 — Application error base](E41-application-error-base/index.md) | New | 1 New | — |
 
 <!-- END derived epics -->
