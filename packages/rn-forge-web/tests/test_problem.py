@@ -4,6 +4,7 @@ import pytest
 import rn_forge.web
 from assertpy import assert_that
 from opentelemetry import trace
+from rn_forge.commons.exceptions import AppException
 from rn_forge.web.auth import AUTH_FAILED_DETAIL
 from rn_forge.web.exceptions import (
     AuthenticationFailed,
@@ -13,6 +14,7 @@ from rn_forge.web.exceptions import (
     NotFound,
     PermissionDenied,
     PreconditionRequired,
+    ProblemError,
     RemoteProblem,
     ValidationFailed,
     VersionConflict,
@@ -218,10 +220,12 @@ def test_built_ins_are_never_client_errors(exc):
 
 def test_every_public_web_error_has_a_row():
     """Every public ``WebError`` subclass resolves to a registered row."""
+    # ProblemError is an application's base, registered by the application with
+    # register_hierarchy, like the private _PointedError is left out.
     unmapped = [
         cls
         for cls in unmapped_exceptions(default_registry(), WebError)
-        if not cls.__name__.startswith("_")
+        if not cls.__name__.startswith("_") and not issubclass(cls, ProblemError)
     ]
     assert_that(unmapped).is_equal_to([])
 
@@ -653,3 +657,74 @@ def test_register_hierarchy_code_reaches_the_type_with_a_type_base():
 
     assert_that(body["type"]).is_equal_to("/problems/missing-file")
     assert_that(body["status"]).is_equal_to(404)
+
+
+# --- ProblemError ---------------------------------------------------------
+
+
+def _problem_body(exc_type, **error_data):
+    registry = ProblemRegistry(type_base="/problems/").register_hierarchy(exc_type)
+    return registry.build(exc_type("boom", **error_data), instance="/x").as_body()
+
+
+def _plain_body_keys():
+    registry = ProblemRegistry(type_base="/problems/")
+    return set(registry.build(DomainConflict("x"), instance="/x").as_body())
+
+
+def test_problem_error_is_exported_and_a_web_error():
+    assert_that(rn_forge.web.ProblemError).is_subclass_of(WebError)
+    assert_that(rn_forge.web.ProblemError).is_subclass_of(AppException)
+    assert_that(rn_forge.web.__all__).contains("ProblemError")
+
+
+def test_problem_error_publishes_only_its_wire_fields():
+    class PlanStale(ProblemError):
+        code = "plan-stale"
+        status_code = 409
+        wire_fields = ("changed_paths",)
+
+    body = _problem_body(PlanStale, changed_paths=["a"], db_path="/x")
+    assert_that(body["type"]).is_equal_to("/problems/plan-stale")
+    assert_that(body["status"]).is_equal_to(409)
+    assert_that(body["changedPaths"]).is_equal_to(["a"])
+    assert_that(body).does_not_contain_key("dbPath").does_not_contain_key("db_path")
+
+
+def test_problem_error_without_wire_fields_publishes_nothing():
+    class PlanQuiet(ProblemError):
+        code = "plan-quiet"
+        status_code = 409
+
+    body = _problem_body(PlanQuiet, changed_paths=["a"], db_path="/x")
+    assert_that(set(body)).is_equal_to(_plain_body_keys())
+
+
+def test_problem_error_5xx_publishes_nothing():
+    class PlanBroken(ProblemError):
+        code = "plan-broken"
+        status_code = 500
+        wire_fields = ("changed_paths",)
+
+    body = _problem_body(PlanBroken, changed_paths=["a"])
+    assert_that(set(body)).is_equal_to(_plain_body_keys())
+    assert_that(body["detail"]).is_equal_to(GENERIC_SERVER_DETAIL)
+
+
+def test_problem_error_defaults_to_internal_error():
+    class PlanDefault(ProblemError):
+        pass
+
+    body = _problem_body(PlanDefault)
+    assert_that(body["type"]).ends_with("internal-error")
+    assert_that(body["status"]).is_equal_to(500)
+
+
+def test_a_missing_wire_field_is_skipped():
+    class PlanMissing(ProblemError):
+        code = "plan-missing"
+        status_code = 409
+        wire_fields = ("changed_paths",)
+
+    body = _problem_body(PlanMissing)
+    assert_that(body).does_not_contain_key("changedPaths")

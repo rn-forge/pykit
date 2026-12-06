@@ -9,7 +9,7 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F41.1 — Problem error base](F41.1-problem-error-base.md) | Active | release-15 | 2 New · 1 Closed |
+| [F41.1 — Problem error base](F41.1-problem-error-base.md) | Active | release-15 | 1 New · 2 Closed |
 
 <!-- END derived features -->
 

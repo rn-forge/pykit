@@ -30,6 +30,7 @@ __all__ = [
     "NotFound",
     "PermissionDenied",
     "PreconditionRequired",
+    "ProblemError",
     "RemoteProblem",
     "ResourceDeleted",
     "ResourceNotDeleted",
@@ -51,6 +52,42 @@ _UNSUPPORTED_MEDIA_TYPE_DETAIL = (
 
 class WebError(AppException):
     """Base class for every exception this package raises."""
+
+
+class ProblemError(WebError):
+    """Base class for an application's own problem hierarchy.
+
+    Subclass it and override the three class attributes; the application
+    registers its root with :meth:`ProblemRegistry.register_hierarchy`, since
+    :func:`default_registry` does not register this class.
+
+    Attributes:
+        code: The problem slug. Defaults to the fallback row's
+            ``internal-error``.
+        status_code: The HTTP status. Defaults to the fallback row's 500, so a
+            missed override never becomes a client error.
+        wire_fields: The ``error_data`` members published as problem
+            extensions. A member is published only when named here, and only
+            for a status below 500; one missing from ``error_data`` is skipped.
+
+    Example:
+        >>> class PlanStale(ProblemError):
+        ...     code = "plan-stale"
+        ...     status_code = 409
+        ...     wire_fields = ("changed_paths",)
+    """
+
+    code: ClassVar[str] = "internal-error"
+    status_code: ClassVar[int] = 500
+    wire_fields: ClassVar[tuple[str, ...]] = ()
+
+    def problem_extensions(self) -> Mapping[str, Any]:
+        """Return the ``error_data`` members named by :attr:`wire_fields`."""
+        return {
+            key: self.error_data[key]
+            for key in self.wire_fields
+            if key in self.error_data
+        }
 
 
 class DomainConflict(WebError):

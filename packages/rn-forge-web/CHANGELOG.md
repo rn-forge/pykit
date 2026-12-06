@@ -5,6 +5,12 @@ Notable changes to `rn-forge-web`, newest first, in the
 
 ## [Unreleased]
 
+### Added
+
+- `ProblemError`, the base class for an application's own problem hierarchy. A
+  subclass overrides `code` and `status_code`, and `wire_fields` names the
+  `error_data` members published as problem extensions; none are by default.
+
 ### Changed
 
 - **Breaking:** problem extension keys are camelCased on the wire, so an
