@@ -33,7 +33,7 @@ durable queue in `rn-forge-sqlalchemy`
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F17.6 — Durable in-process job queue](../../specs/epics/E17-local-first-web-app-extraction/F17.6-durable-job-queue.md) | E17 | Active |
+| [F17.6 — Durable in-process job queue](../../specs/epics/E17-local-first-web-app-extraction/F17.6-durable-job-queue.md) | E17 | Closed |
 | [F39.1 — Markup escape on the console](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.1-markup-escape-on-the-console.md) | E39 | Closed |
 | [F39.2 — Process runner seam in commons](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.2-process-runner-seam.md) | E39 | Closed |
 | [F39.3 — Consumer guidance](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.3-consumer-guidance.md) | E39 | Closed |
@@ -59,11 +59,10 @@ durable queue in `rn-forge-sqlalchemy`
 
 ## Progress
 
-E39, E40 and E41 are closed. F17.6 is next: S17.6.4 (the runner in commons),
-then S17.6.2 (the durable queue) and S17.6.3 (job deltas). Then the cut: commons
-`0.10.5`, cli `0.2.4` and tooling `0.5.1` are already set; `rn-forge-web` takes
-a minor bump for the extension casing, and `rn-forge-sqlalchemy` a minor bump
-for the jobs subpackage.
+E39, E40, E41 and F17.6 are closed. Next is the cut: commons `0.10.5`, cli
+`0.2.4` and tooling `0.5.1` are already set; `rn-forge-web` takes a minor bump
+for the extension casing, and `rn-forge-sqlalchemy` a minor bump for the jobs
+subpackage. Dependabot #53 is taken at the cut; #47 waits on kiln.
 
 ## Commits
 

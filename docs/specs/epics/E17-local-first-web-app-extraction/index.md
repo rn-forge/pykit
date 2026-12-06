@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-10-31 |
+| **Closed Date** | 2026-12-06 |
 
 <!-- BEGIN derived features -->
 
@@ -14,7 +15,7 @@
 | [F17.3 — `TaskPool.map_settled`](F17.3-taskpool-map.md) | Closed | release-8 | 2 Closed |
 | [F17.4 — SQLite engine and embedded migrations](F17.4-sqlite-engine-migrations.md) | Closed | release-8 | 4 Closed |
 | [F17.5 — Safe filesystem mutation](F17.5-safe-fs-and-tool-probe.md) | Closed | release-8 | 3 Closed |
-| [F17.6 — Durable in-process job queue](F17.6-durable-job-queue.md) | Active | release-15 | 4 Closed |
+| [F17.6 — Durable in-process job queue](F17.6-durable-job-queue.md) | Closed | release-15 | 4 Closed |
 
 <!-- END derived features -->
 

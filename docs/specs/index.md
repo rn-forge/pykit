@@ -11,7 +11,7 @@ Backlog sections below are derived from the epic, feature and release pages by
 
 | Release | Status | Features |
 | -- | -- | -- |
-| [Release 15 — Commons seams for consumers](../releases/release-15/index.md) | in progress | 1 Active · 7 Closed |
+| [Release 15 — Commons seams for consumers](../releases/release-15/index.md) | in progress | 8 Closed |
 | [Release 14 — Tool lifecycle under self](../releases/release-14/index.md) | shipped (2026-12-03) | 4 Closed |
 | [Release 13 — Explicit client errors](../releases/release-13/index.md) | shipped (2026-12-03) | 3 Closed |
 | [Release 12 — Dependency updates in the release cut](../releases/release-12/index.md) | shipped (2026-11-24) | 6 Closed |
