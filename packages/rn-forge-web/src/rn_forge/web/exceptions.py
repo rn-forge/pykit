@@ -69,6 +69,7 @@ class ProblemError(WebError):
         wire_fields: The ``error_data`` members published as problem
             extensions. A member is published only when named here, and only
             for a status below 500; one missing from ``error_data`` is skipped.
+            Name them in snake_case: ``build`` camelCases them on the wire.
 
     Example:
         >>> class PlanStale(ProblemError):

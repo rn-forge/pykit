@@ -125,15 +125,53 @@ arbitrary context on `AppException.error_data`: that dict routinely carries
 credentials and internal identifiers and is never published automatically: the
 application chooses what to expose by implementing the protocol.
 
+A `ProblemError` subclass does this by naming the `error_data` members to
+publish in `wire_fields`. Nothing else in `error_data` reaches the wire, and a
+named member missing from `error_data` is skipped. The 5xx rule and the
+precedence of `extensions=` still hold.
+
+```python
+from rn_forge.web import ProblemError
+
+
+class PlanStale(ProblemError):
+    code = "plan-stale"
+    status_code = 409
+    wire_fields = ("changed_paths",)
+
+
+raise PlanStale("The plan is stale", changed_paths=["a"], db_path="/srv/db")
+```
+
+The body has `changedPaths` and no `dbPath`.
+
 ### Registering an exception hierarchy
 
 An application that raises its own exception hierarchy, each class carrying a
-stable machine `code` and an HTTP `status_code`, registers every class with one
-call:
+stable machine `code` and an HTTP `status_code`, extends `ProblemError` for its
+base and registers every class with one call:
 
 ```python
+from rn_forge.web import ProblemError, default_registry
+
+
+class AppError(ProblemError):
+    """The application's root problem."""
+
+
+class OrderLocked(AppError):
+    code = "order-locked"
+    status_code = 409
+
+
 registry = default_registry(type_base="/problems/").register_hierarchy(AppError)
 ```
+
+`ProblemError`'s defaults are `internal-error` and 500, so a subclass that sets
+neither answers as an unregistered exception. `default_registry()` does not
+register it: the application registers its own root, or `ProblemError` itself
+when it has no intermediate class. A hierarchy not built on `ProblemError` still
+works, since `register_hierarchy` reads `code` and `status_code` from any class.
 
 `register_hierarchy(base)` registers `base` and every subclass, base first. Each
 class's `code` is its slug and its `status_code` its status; the title is the
@@ -369,7 +407,8 @@ Three exemptions, and only three:
 
 - **RFC 9457's core members** (`type`, `title`, `status`, `detail`, `instance`)
   are single lowercase words and are unaffected. Problem *extensions* follow
-  the rule.
+  the rule, and `ProblemRegistry.build` enforces it in code by camelCasing
+  every extension key, so an exception returns snake_case keys.
 - **Headers.** HTTP field names are case-insensitive and hyphenated.
 - **RFC 9264 linkset member names** (`anchor`, `service-desc`, `service-doc`,
   `status`, `href`) in the §14 api-catalog body — they are the RFC's own
