@@ -1,6 +1,6 @@
 [project]
 name = "rn-forge-sqlalchemy"
-version = "0.2.6"
+version = "0.2.7"
 description = "Async SQLAlchemy models, upsert and keyset pagination over rn-forge-web"
 readme = "README.md"
 authors = [{ name = "Rohit Narayanan", email = "rohit.nn@gmail.com" }]
@@ -19,8 +19,12 @@ requires-python = ">=3.14"
 # Internal requirements are version ranges (ADR-0004).
 #
 # The drivers come from the `postgres` and `sqlite` extras, so the core install
-# carries none. `rn-forge-commons` arrives through `rn-forge-web`.
-dependencies = ["rn-forge-web>=0.4.0,<0.5", "sqlalchemy[asyncio]>=2.0"]
+# carries none.
+dependencies = [
+    "rn-forge-commons>=0.10.5,<0.11",
+    "rn-forge-web>=0.5.0,<0.6",
+    "sqlalchemy[asyncio]>=2.0",
+]
 
 [project.optional-dependencies]
 migrations = ["alembic>=1.20.1"]
@@ -81,13 +85,13 @@ dev = [
     "alembic>=1.20.1",
     "assertpy>=2.36.0",
     "asyncpg>=0.32.0",
-    "httpx>=0.28.1",
+    "httpx>=0.29.0",
     "pyright>=1.1.411",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.4.1.post1",
     "pytest-cov>=7.1.0",
     "pytest-randomly>=4.1.0",
-    "rn-forge-fastapi[transfer]>=0.4.0,<0.6",
+    "rn-forge-fastapi[sse,transfer]>=0.4.0,<0.6",
     "ruff>=0.17.4",
 ]
 docs = [

@@ -77,8 +77,15 @@ from rn_forge.commons.logging import (
     redact,
 )
 from rn_forge.commons.runtime.actor import ThreadActor
+from rn_forge.commons.runtime.commands import (
+    NOT_FOUND,
+    CommandResult,
+    CommandRunner,
+    SubprocessRunner,
+)
 from rn_forge.commons.runtime.console import AppConsole, OutputMode, console
 from rn_forge.commons.runtime.environment import Environment
+from rn_forge.commons.runtime.jobs import CancelToken, JobCancelled, JobRunner
 from rn_forge.commons.runtime.plugins import EntryPointLoader, PluginError
 from rn_forge.commons.runtime.subprocess import Process
 from rn_forge.commons.runtime.tasks import (
@@ -90,6 +97,7 @@ from rn_forge.commons.runtime.tasks import (
 )
 
 __all__ = [
+    "NOT_FOUND",
     "REDACTED",
     "AppConsole",
     "AppException",
@@ -99,6 +107,9 @@ __all__ = [
     "AsyncObjectStore",
     "AsyncSecretStore",
     "Base64",
+    "CancelToken",
+    "CommandResult",
+    "CommandRunner",
     "Config",
     "ConfigFormat",
     "ContentHash",
@@ -115,6 +126,8 @@ __all__ = [
     "HandlerRegistry",
     "InMemoryMessageBus",
     "InMemoryObjectStore",
+    "JobCancelled",
+    "JobRunner",
     "JsonUtils",
     "JsonValue",
     "LenientDataclassMixin",
@@ -138,6 +151,7 @@ __all__ = [
     "Severity",
     "StateStore",
     "StrictDataclassMixin",
+    "SubprocessRunner",
     "Succeeded",
     "Task",
     "TaskPool",

@@ -5,6 +5,14 @@ Notable changes to `rn-forge-auth`, newest first, in the
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-06
+
+### Changed
+
+- Requires `rn-forge-web>=0.5.0`.
+
+- Requires `redis>=8.2.0` for the `redis` extra.
+
 ## [0.2.3] - 2026-12-02
 
 ### Changed

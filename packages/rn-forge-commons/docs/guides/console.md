@@ -53,6 +53,20 @@ The underlying `rich.console.Console` is always reachable via `console.rich` for
 anything this facade doesn't cover — a `Progress` bar, a `Live` display, or a
 custom renderable.
 
+## Printing untrusted text
+
+The message methods (`success`, `info`, `detail`, `warning`, `error`) interpret
+Rich markup, so text such as `[bold]` in a path or in subprocess output is
+consumed as a tag, and an unmatched `[/bold]` raises. Pass untrusted text
+through `console.escape` as a `{}` argument:
+
+```python
+console.info("Wrote {}", console.escape(path))
+```
+
+Keep it out of the message itself: the message goes through `str.format`, so
+only an argument is safe.
+
 ## Where the mode comes from in a CLI
 
 Nothing in this package sets the mode for you — it is a plain facade, usable

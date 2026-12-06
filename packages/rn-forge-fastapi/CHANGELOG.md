@@ -5,6 +5,14 @@ Notable changes to `rn-forge-fastapi`, newest first, in the
 
 ## [Unreleased]
 
+## [0.5.6] - 2026-12-06
+
+### Changed
+
+- Requires `rn-forge-web>=0.5.0`.
+
+- Requires `httpx>=0.29.0` for the `testing` extra.
+
 ## [0.5.5] - 2026-12-03
 
 ### Changed

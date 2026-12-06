@@ -4,6 +4,7 @@ import pytest
 import rn_forge.web
 from assertpy import assert_that
 from opentelemetry import trace
+from rn_forge.commons.exceptions import AppException
 from rn_forge.web.auth import AUTH_FAILED_DETAIL
 from rn_forge.web.exceptions import (
     AuthenticationFailed,
@@ -13,6 +14,7 @@ from rn_forge.web.exceptions import (
     NotFound,
     PermissionDenied,
     PreconditionRequired,
+    ProblemError,
     RemoteProblem,
     ValidationFailed,
     VersionConflict,
@@ -218,10 +220,12 @@ def test_built_ins_are_never_client_errors(exc):
 
 def test_every_public_web_error_has_a_row():
     """Every public ``WebError`` subclass resolves to a registered row."""
+    # ProblemError is an application's base, registered by the application with
+    # register_hierarchy, like the private _PointedError is left out.
     unmapped = [
         cls
         for cls in unmapped_exceptions(default_registry(), WebError)
-        if not cls.__name__.startswith("_")
+        if not cls.__name__.startswith("_") and not issubclass(cls, ProblemError)
     ]
     assert_that(unmapped).is_equal_to([])
 
@@ -279,7 +283,7 @@ def test_build_carries_instance_and_extensions():
         DomainConflict("x"), instance="/orders/9", extensions={"trace_id": "abc"}
     )
     assert_that(problem.instance).is_equal_to("/orders/9")
-    assert_that(problem.as_body()["trace_id"]).is_equal_to("abc")
+    assert_that(problem.as_body()["traceId"]).is_equal_to("abc")
 
 
 # --- exception-carried extensions and table audit -------------------------
@@ -291,7 +295,27 @@ def test_extensions_are_merged_from_the_exception():
             return {"current_version": 7}
 
     problem = default_registry().build(TaggedConflict("clash"), instance="/x")
-    assert_that(problem.as_body()["current_version"]).is_equal_to(7)
+    assert_that(problem.as_body()["currentVersion"]).is_equal_to(7)
+
+
+def test_exception_extension_keys_are_camel_cased():
+    class ChangedConflict(DomainConflict):
+        def problem_extensions(self):
+            return {"changed_paths": [1]}
+
+    body = default_registry().build(ChangedConflict("clash"), instance="/x").as_body()
+    assert_that(body["changedPaths"]).is_equal_to([1])
+    assert_that(body).does_not_contain_key("changed_paths")
+
+
+def test_explicit_extension_keys_are_camel_cased():
+    body = (
+        default_registry()
+        .build(DomainConflict("x"), instance="/x", extensions={"retry_after": 5})
+        .as_body()
+    )
+    assert_that(body["retryAfter"]).is_equal_to(5)
+    assert_that(body).does_not_contain_key("retry_after")
 
 
 def test_an_explicit_extension_overrides_the_exceptions_own():
@@ -302,7 +326,7 @@ def test_an_explicit_extension_overrides_the_exceptions_own():
     problem = default_registry().build(
         TaggedConflict("clash"), instance="/x", extensions={"current_version": 9}
     )
-    assert_that(problem.as_body()["current_version"]).is_equal_to(9)
+    assert_that(problem.as_body()["currentVersion"]).is_equal_to(9)
 
 
 def test_nothing_is_merged_for_a_5xx_row():
@@ -633,3 +657,74 @@ def test_register_hierarchy_code_reaches_the_type_with_a_type_base():
 
     assert_that(body["type"]).is_equal_to("/problems/missing-file")
     assert_that(body["status"]).is_equal_to(404)
+
+
+# --- ProblemError ---------------------------------------------------------
+
+
+def _problem_body(exc_type, **error_data):
+    registry = ProblemRegistry(type_base="/problems/").register_hierarchy(exc_type)
+    return registry.build(exc_type("boom", **error_data), instance="/x").as_body()
+
+
+def _plain_body_keys():
+    registry = ProblemRegistry(type_base="/problems/")
+    return set(registry.build(DomainConflict("x"), instance="/x").as_body())
+
+
+def test_problem_error_is_exported_and_a_web_error():
+    assert_that(rn_forge.web.ProblemError).is_subclass_of(WebError)
+    assert_that(rn_forge.web.ProblemError).is_subclass_of(AppException)
+    assert_that(rn_forge.web.__all__).contains("ProblemError")
+
+
+def test_problem_error_publishes_only_its_wire_fields():
+    class PlanStale(ProblemError):
+        code = "plan-stale"
+        status_code = 409
+        wire_fields = ("changed_paths",)
+
+    body = _problem_body(PlanStale, changed_paths=["a"], db_path="/x")
+    assert_that(body["type"]).is_equal_to("/problems/plan-stale")
+    assert_that(body["status"]).is_equal_to(409)
+    assert_that(body["changedPaths"]).is_equal_to(["a"])
+    assert_that(body).does_not_contain_key("dbPath").does_not_contain_key("db_path")
+
+
+def test_problem_error_without_wire_fields_publishes_nothing():
+    class PlanQuiet(ProblemError):
+        code = "plan-quiet"
+        status_code = 409
+
+    body = _problem_body(PlanQuiet, changed_paths=["a"], db_path="/x")
+    assert_that(set(body)).is_equal_to(_plain_body_keys())
+
+
+def test_problem_error_5xx_publishes_nothing():
+    class PlanBroken(ProblemError):
+        code = "plan-broken"
+        status_code = 500
+        wire_fields = ("changed_paths",)
+
+    body = _problem_body(PlanBroken, changed_paths=["a"])
+    assert_that(set(body)).is_equal_to(_plain_body_keys())
+    assert_that(body["detail"]).is_equal_to(GENERIC_SERVER_DETAIL)
+
+
+def test_problem_error_defaults_to_internal_error():
+    class PlanDefault(ProblemError):
+        pass
+
+    body = _problem_body(PlanDefault)
+    assert_that(body["type"]).ends_with("internal-error")
+    assert_that(body["status"]).is_equal_to(500)
+
+
+def test_a_missing_wire_field_is_skipped():
+    class PlanMissing(ProblemError):
+        code = "plan-missing"
+        status_code = 409
+        wire_fields = ("changed_paths",)
+
+    body = _problem_body(PlanMissing)
+    assert_that(body).does_not_contain_key("changedPaths")

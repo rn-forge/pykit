@@ -15,6 +15,7 @@ from types import MappingProxyType
 from typing import Any, Final, Protocol, Self, cast, runtime_checkable
 
 from pydantic import ConfigDict, model_validator
+from pydantic.alias_generators import to_camel
 from rn_forge.web.auth import AUTH_FAILED_DETAIL, CSRF_FAILED_DETAIL, challenge_header
 from rn_forge.web.exceptions import (
     AuthenticationFailed,
@@ -97,11 +98,12 @@ class HasProblemExtensions(Protocol):
     """An exception that contributes extension members to its own problem body.
 
     :meth:`ProblemRegistry.build` merges the result beneath an explicit
-    ``extensions=`` argument and only for a row below 500 — a 5xx body says
+    ``extensions=`` argument, and only for a row below 500 — a 5xx body says
     nothing about the cause, so nothing an exception carries reaches the wire
-    for one. An application that wants some of ``AppException.error_data`` on
-    the wire implements this and chooses the members; ``error_data`` itself is
-    never published automatically, since it routinely carries credentials and
+    for one. ``build`` camelCases the keys, so return them in snake_case. An
+    application that wants some of ``AppException.error_data`` on the wire
+    implements this and chooses the members; ``error_data`` itself is never
+    published automatically, since it routinely carries credentials and
     internal identifiers.
     """
 
@@ -345,7 +347,8 @@ class ProblemRegistry:
                 more useful than ``str(exc)``.
             extensions: Extra members, flattened onto the wire body. Wins over
                 a same-named member *exc* contributes via
-                :class:`HasProblemExtensions`.
+                :class:`HasProblemExtensions`. Keys are camelCased with
+                ``to_camel``, so a key already in camelCase is unchanged.
             problem: The row to build from instead of resolving one from *exc*
                 — for a framework HTTP error, :meth:`problem_for_status`'s.
 
@@ -377,6 +380,7 @@ class ProblemRegistry:
         if row.status < 500 and isinstance(exc, HasProblemExtensions):
             merged.update(exc.problem_extensions())
         merged.update(extensions or {})
+        merged = {to_camel(key): value for key, value in merged.items()}
         return ProblemDetail.model_validate(
             {
                 "type": self.type_uri(row),

@@ -5,6 +5,17 @@ Notable changes to `rn-forge-cli`, newest first, in the
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-06
+
+### Added
+
+- `rn_forge/cli/replaces.toml`, shipped as package data, listing the `typer`
+  names that `Option`, `Argument` and `CliGroup` replace.
+
+### Changed
+
+- Requires `typer>=0.29.3`.
+
 ## [0.2.3] - 2026-12-03
 
 ### Added

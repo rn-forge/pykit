@@ -5,6 +5,13 @@ Notable changes to `rn-forge-tooling`, newest first, in the
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-06
+
+### Added
+
+- `rn_forge/tooling/replaces.toml`, shipped as package data, the replacement map
+  that kiln reads; it has no entries yet.
+
 ## [0.5.0] - 2026-12-03
 
 ### Changed

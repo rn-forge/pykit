@@ -7,7 +7,8 @@ from pathlib import Path
 
 import pytest
 import rn_forge.commons.testing as testing_module
-from rn_forge.commons.testing import assert_that, soft_assertions
+from rn_forge.commons import NOT_FOUND, CommandResult, CommandRunner
+from rn_forge.commons.testing import FakeRunner, assert_that, soft_assertions
 
 # ---------------------------------------------------------------------------
 # output_path fixture
@@ -192,3 +193,59 @@ class TestInternalHelpers:
 # Coverage ROI notes:
 # - assertpy's own fluent assertion behaviors are not re-tested beyond the
 #   integration wrappers exposed by rn_forge.commons.testing.
+
+
+# ---------------------------------------------------------------------------
+# FakeRunner
+# ---------------------------------------------------------------------------
+
+
+def _use(runner: CommandRunner) -> None:
+    runner.which("x")
+
+
+class TestFakeRunner:
+    def test_returns_scripted_result_for_exact_argv(self):
+        result = CommandResult(0, "out")
+        runner = FakeRunner({("brew", "list"): result})
+        assert runner.run(["brew", "list"]) == result
+
+    def test_returns_scripted_result_for_longer_argv_with_scripted_prefix(self):
+        result = CommandResult(0, "out")
+        runner = FakeRunner({("brew", "list"): result})
+        assert runner.run(["brew", "list", "--formula"]) == result
+
+    def test_longest_prefix_wins(self):
+        runner = FakeRunner(
+            {("brew",): CommandResult(1), ("brew", "list"): CommandResult(2)}
+        )
+        assert runner.run(["brew", "list", "x"]).returncode == 2
+
+    def test_callable_script_receives_the_argv(self):
+        runner = FakeRunner({("echo",): lambda argv: CommandResult(0, " ".join(argv))})
+        assert runner.run(["echo", "a", "b"]).stdout == "echo a b"
+
+    def test_stream_returns_the_scripted_returncode(self):
+        runner = FakeRunner({("make",): CommandResult(4)})
+        assert runner.stream(["make", "all"]) == 4
+
+    def test_calls_are_recorded_in_order_as_tuples(self):
+        runner = FakeRunner()
+        runner.run(["a", "1"])
+        runner.stream(["b"])
+        assert runner.calls == [("a", "1"), ("b",)]
+
+    def test_unscripted_command_returns_not_found(self):
+        runner = FakeRunner()
+        result = runner.run(["nope", "x"])
+        assert result.returncode == NOT_FOUND
+        assert "nope" in result.stderr
+        assert runner.stream(["nope"]) == NOT_FOUND
+
+    def test_which_is_true_only_for_listed_tools(self):
+        runner = FakeRunner(tools=["git"])
+        assert runner.which("git")
+        assert not runner.which("brew")
+
+    def test_fake_runner_satisfies_the_protocol(self):
+        _use(FakeRunner())

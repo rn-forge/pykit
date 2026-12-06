@@ -289,6 +289,20 @@ nav:
               - specs/epics/E38-typer-free-parameters/index.md
               - F38.1 — `Option` and `Argument` markers in `rn-forge-cli`: specs/epics/E38-typer-free-parameters/F38.1-option-and-argument-markers.md
               - F38.2 — Command groups in `rn-forge-cli`: specs/epics/E38-typer-free-parameters/F38.2-command-groups.md
+          - E39 — Consumer gaps from the macsetup review:
+              - specs/epics/E39-consumer-gaps-from-macsetup-review/index.md
+              - F39.1 — Markup escape on the console: specs/epics/E39-consumer-gaps-from-macsetup-review/F39.1-markup-escape-on-the-console.md
+              - F39.2 — Process runner seam in commons: specs/epics/E39-consumer-gaps-from-macsetup-review/F39.2-process-runner-seam.md
+              - F39.3 — Consumer guidance: specs/epics/E39-consumer-gaps-from-macsetup-review/F39.3-consumer-guidance.md
+          - E40 — Replacement map and opportunity skill:
+              - specs/epics/E40-replacement-map-and-opportunity-skill/index.md
+              - F40.1 — Replacement map: specs/epics/E40-replacement-map-and-opportunity-skill/F40.1-replacement-map.md
+              - F40.2 — Type re-exports: specs/epics/E40-replacement-map-and-opportunity-skill/F40.2-type-re-exports.md
+              - F40.3 — Opportunity skill: specs/epics/E40-replacement-map-and-opportunity-skill/F40.3-opportunity-skill.md
+      - E41–E50:
+          - E41 — Application error base:
+              - specs/epics/E41-application-error-base/index.md
+              - F41.1 — Problem error base: specs/epics/E41-application-error-base/F41.1-problem-error-base.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md

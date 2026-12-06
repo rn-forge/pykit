@@ -1,4 +1,4 @@
-"""Test utilities: a persistent output-path fixture and assertpy integration.
+"""Test utilities: an output-path fixture, assertpy integration and a runner double.
 
 Intended for use in ``conftest.py`` or test files — not imported by the main
 package at runtime.
@@ -16,6 +16,12 @@ Usage::
         result_file.write_text('{"ok": true}')
         assert_that(result_file.read_text()).contains("ok")
 
+    # a scripted runner replaces real commands
+    from rn_forge.commons.testing import FakeRunner
+    from rn_forge.commons import CommandResult
+
+    runner = FakeRunner({("git", "status"): CommandResult(0, "clean")})
+
 Optional dependency: ``assertpy``.
 Install with ``pip install rn-forge-commons[testing]``.
 """
@@ -23,11 +29,18 @@ Install with ``pip install rn-forge-commons[testing]``.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, NoReturn, cast
+from typing import TYPE_CHECKING, Any, NoReturn, cast
 
 import pytest
+from rn_forge.commons.runtime.commands import NOT_FOUND, CommandResult
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable, Mapping, Sequence
+
+type _Script = CommandResult | Callable[[tuple[str, ...]], CommandResult]
 
 __all__ = [
+    "FakeRunner",
     "assert_that",
     "output_path",
     "raise_",
@@ -126,6 +139,65 @@ def soft_assertions() -> Any:
     from assertpy import soft_assertions as _soft_assertions
 
     return _soft_assertions()
+
+
+# ---------------------------------------------------------------------------
+# FakeRunner — scripted CommandRunner
+# ---------------------------------------------------------------------------
+
+
+class FakeRunner:
+    """A `CommandRunner` that returns scripted results and records every call.
+
+    A script is keyed by an argv prefix and is either a `CommandResult` or a
+    callable that receives the full argv tuple and returns one. The longest
+    matching prefix wins. A command with no matching script reports `NOT_FOUND`.
+    `cwd` is accepted and ignored.
+
+    Example::
+
+        runner = FakeRunner(
+            {("git", "status"): CommandResult(0, "clean")}, tools=["git"]
+        )
+        assert runner.run(["git", "status", "-s"]).stdout == "clean"
+        assert runner.calls == [("git", "status", "-s")]
+
+    Attributes:
+        scripts: Scripted results keyed by argv prefix.
+        tools: Names that `which` reports as available.
+        calls: Every argv passed to `run` or `stream`, in order.
+    """
+
+    def __init__(
+        self,
+        scripts: Mapping[tuple[str, ...], _Script] | None = None,
+        *,
+        tools: Iterable[str] = (),
+    ) -> None:
+        self.scripts: dict[tuple[str, ...], _Script] = dict(scripts or {})
+        self.tools: set[str] = set(tools)
+        self.calls: list[tuple[str, ...]] = []
+
+    def run(self, args: Sequence[str], *, cwd: Path | None = None) -> CommandResult:
+        """Record the call and return the scripted result for *args*."""
+        return self._resolve(args)
+
+    def stream(self, args: Sequence[str], *, cwd: Path | None = None) -> int:
+        """Record the call and return the scripted return code for *args*."""
+        return self._resolve(args).returncode
+
+    def which(self, name: str) -> bool:
+        """Report whether *name* is in `tools`."""
+        return name in self.tools
+
+    def _resolve(self, args: Sequence[str]) -> CommandResult:
+        argv = tuple(args)
+        self.calls.append(argv)
+        for size in range(len(argv), 0, -1):
+            script = self.scripts.get(argv[:size])
+            if script is not None:
+                return script(argv) if callable(script) else script
+        return CommandResult(NOT_FOUND, "", f"{argv[0]}: not found")
 
 
 # ---------------------------------------------------------------------------

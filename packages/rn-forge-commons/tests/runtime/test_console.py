@@ -238,3 +238,39 @@ class TestJsonIsNotReflowed:
         ac, buf = _console(OutputMode.JSON)
         ac.emit({"path": "a" * 200})
         assert json.loads(buf.getvalue()) == {"path": "a" * 200}
+
+
+# -- escape -----------------------------------------------------------------
+
+
+class TestEscape:
+    @pytest.mark.parametrize("method", ["success", "info", "detail"])
+    def test_stdout_methods_print_escaped_text_literally(self, method: str) -> None:
+        ac, buf = _console(OutputMode.RICH)
+        getattr(ac, method)("{}", ac.escape("[bold]x[/bold] ["))
+        assert "[bold]x[/bold] [" in buf.getvalue()
+
+    @pytest.mark.parametrize("method", ["warning", "error"])
+    def test_stderr_methods_print_escaped_text_literally(self, method: str) -> None:
+        ac = AppConsole(mode=OutputMode.RICH)
+        err_buf = StringIO()
+        ac._err = Console(
+            file=err_buf, width=80, no_color=True, force_terminal=True, highlight=False
+        )
+        getattr(ac, method)("{}", ac.escape("[bold]x[/bold] ["))
+        assert "[bold]x[/bold] [" in err_buf.getvalue()
+
+    def test_escaped_unmatched_closing_tag_does_not_raise(self) -> None:
+        ac, buf = _console(OutputMode.RICH)
+        ac.info("{}", ac.escape("a [/bold] b"))
+        assert "a [/bold] b" in buf.getvalue()
+
+    def test_braces_in_an_argument_print_unchanged(self) -> None:
+        ac, buf = _console(OutputMode.RICH)
+        ac.info("{}", ac.escape("{x} {}"))
+        assert "{x} {}" in buf.getvalue()
+
+    def test_escape_is_callable_on_the_module_console(self) -> None:
+        from rn_forge.commons import console
+
+        assert console.escape("[x]") != "[x]"

@@ -21,6 +21,7 @@ from enum import StrEnum
 from typing import Any, NoReturn, Self, cast
 
 from rich.console import Console
+from rich.markup import escape as _escape_markup
 from rich.prompt import Confirm, Prompt
 from rich.syntax import Syntax
 from rich.table import Table
@@ -28,7 +29,7 @@ from rich.text import Text
 from rich.theme import Theme
 from rn_forge.commons.fs.documents import JsonUtils
 
-__all__ = ["AppConsole", "OutputMode", "console"]
+__all__ = ["AppConsole", "Console", "OutputMode", "console"]
 
 
 class OutputMode(StrEnum):
@@ -153,6 +154,18 @@ class AppConsole:
         self._out.print(JsonUtils.serialize(value), markup=False, soft_wrap=True)
 
     # -- semantic (all {}-formatting, all no-op in QUIET/JSON) --------------
+
+    @staticmethod
+    def escape(text: str) -> str:
+        """Return *text* with Rich markup neutralised, so it prints literally.
+
+        Use it on untrusted text (subprocess output, paths, user input) printed
+        through a markup-interpreting method such as :meth:`info`. Pass the
+        result as a ``{}`` argument, not inside the message::
+
+            console.info("Wrote {}", console.escape(path))
+        """
+        return _escape_markup(text)
 
     def success(self, msg: str, *args: Any) -> None:
         """Print *msg* in green. No-op in ``QUIET``/``JSON``."""

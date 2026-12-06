@@ -54,6 +54,7 @@ nav:
       - Generation: guides/generation.md
       - Text: guides/text.md
       - Processes and Tasks: guides/processes-and-tasks.md
+      - Consumer seams: guides/consumer-seams.md
   - Reference:
       - reference/index.md
       - Config: reference/config.md
@@ -61,6 +62,7 @@ nav:
       - Findings: reference/findings.md
       - Generation: reference/generation.md
       - Testing: reference/testing.md
+      - Replacement map: reference/replacement-map.md
       - Language:
           - Collections: reference/lang/collections.md
           - Dataclasses: reference/lang/dataclasses.md
@@ -84,8 +86,10 @@ nav:
           - Markdown: reference/text/markdown.md
           - Templates: reference/text/templates.md
       - Runtime:
+          - Commands: reference/runtime/commands.md
           - Console: reference/runtime/console.md
           - Environment: reference/runtime/environment.md
+          - Jobs: reference/runtime/jobs.md
           - Plugins: reference/runtime/plugins.md
           - Subprocess: reference/runtime/subprocess.md
           - Tasks: reference/runtime/tasks.md

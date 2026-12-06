@@ -25,8 +25,9 @@ from typing import Any, Self
 import structlog
 from rn_forge.commons.logging.logger import AppLogger
 from rn_forge.commons.logging.redaction import redact
+from structlog.stdlib import BoundLogger
 
-__all__ = ["StructLogger", "otel_processor", "redact_processor"]
+__all__ = ["BoundLogger", "StructLogger", "otel_processor", "redact_processor"]
 
 _configured = False
 

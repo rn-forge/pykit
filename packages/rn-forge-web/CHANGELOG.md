@@ -5,6 +5,20 @@ Notable changes to `rn-forge-web`, newest first, in the
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-06
+
+### Added
+
+- `ProblemError`, the base class for an application's own problem hierarchy. A
+  subclass overrides `code` and `status_code`, and `wire_fields` names the
+  `error_data` members published as problem extensions; none are by default.
+
+### Changed
+
+- **Breaking:** problem extension keys are camelCased on the wire, so an
+  application that publishes snake_case keys sees them camelCased. Keys
+  already in camelCase, such as `traceId` and `errors`, are unchanged.
+
 ## [0.4.0] - 2026-12-02
 
 ### Added

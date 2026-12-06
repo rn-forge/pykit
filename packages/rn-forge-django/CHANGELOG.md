@@ -5,6 +5,12 @@ Notable changes to `rn-forge-django`, newest first, in the
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-12-06
+
+### Changed
+
+- Requires `rn-forge-web>=0.5.0`.
+
 ## [0.7.3] - 2026-12-03
 
 ### Changed

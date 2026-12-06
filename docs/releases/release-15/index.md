@@ -1,0 +1,137 @@
+# Release 15 — Commons seams for consumers
+
+|  |  |
+| -- | -- |
+| **Status** | in progress |
+| **Start Date** | 2026-12-04 |
+
+`rn-forge-commons` closes the gaps that make a consumer import `rich` or
+`subprocess` itself, found in the macsetup review
+([E39](../../specs/epics/E39-consumer-gaps-from-macsetup-review/index.md)): a
+public markup escape on the console, a process runner seam with a test double,
+and a guide to both. Each of commons, cli and tooling ships `replaces.toml`, a
+map of the raw imports it replaces, and commons re-exports the library types its
+replacements return
+([E40](../../specs/epics/E40-replacement-map-and-opportunity-skill/index.md)).
+`rn-forge-web` gains `ProblemError`, a base for an application's problem
+hierarchy, and camelCases problem extension keys
+([E41](../../specs/epics/E41-application-error-base/index.md)). Long work in a
+local-first application gets an async job runner in commons and an optional
+durable queue in `rn-forge-sqlalchemy`
+([F17.6](../../specs/epics/E17-local-first-web-app-extraction/F17.6-durable-job-queue.md)).
+
+[Back to releases](../index.md) ·
+[Release runbook](../../runbooks/releasing-packages.md)
+
+## Entry criteria
+
+- Release 14 is shipped.
+
+## Scope
+
+<!-- BEGIN derived scope -->
+
+| Feature | Epic | State |
+| -- | -- | -- |
+| [F17.6 — Durable in-process job queue](../../specs/epics/E17-local-first-web-app-extraction/F17.6-durable-job-queue.md) | E17 | Closed |
+| [F39.1 — Markup escape on the console](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.1-markup-escape-on-the-console.md) | E39 | Closed |
+| [F39.2 — Process runner seam in commons](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.2-process-runner-seam.md) | E39 | Closed |
+| [F39.3 — Consumer guidance](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.3-consumer-guidance.md) | E39 | Closed |
+| [F40.1 — Replacement map](../../specs/epics/E40-replacement-map-and-opportunity-skill/F40.1-replacement-map.md) | E40 | Closed |
+| [F40.2 — Type re-exports](../../specs/epics/E40-replacement-map-and-opportunity-skill/F40.2-type-re-exports.md) | E40 | Closed |
+| [F40.3 — Opportunity skill](../../specs/epics/E40-replacement-map-and-opportunity-skill/F40.3-opportunity-skill.md) | E40 | Closed |
+| [F41.1 — Problem error base](../../specs/epics/E41-application-error-base/F41.1-problem-error-base.md) | E41 | Closed |
+
+<!-- END derived scope -->
+
+## Decisions
+
+- 2026-12-05, owner: E40 and E41 join this release's scope.
+- 2026-12-06, owner: F17.6 joins this release's scope, settled against Apollo,
+  TwinPath and PhotoTidy; F15.5 and F15.7 stay deferred after the same review.
+
+## Breaking changes
+
+- `rn-forge-web`: problem extension keys are camelCased on the wire
+  ([S41.1.1](../../specs/epics/E41-application-error-base/F41.1-problem-error-base.md#s4111-extension-keys-are-camelcase-on-the-wire)).
+  An application that publishes snake_case extension keys sees them
+  camelCased.
+- `rn-forge-auth`, `rn-forge-django`, `rn-forge-fastapi` and
+  `rn-forge-sqlalchemy` require `rn-forge-web>=0.5.0,<0.6`; they no longer
+  install beside `rn-forge-web` 0.4.
+
+## Progress
+
+E39, E40, E41 and F17.6 are closed, and the cut is done. Each version below is
+dated 2026-12-06:
+
+| Package | Version | Reason |
+| -- | -- | -- |
+| `rn-forge-commons` | `0.10.5` | `JobRunner`, `replaces.toml`, type re-exports and `AppConsole.escape`; `dacite>=1.9.3`. |
+| `rn-forge-cli` | `0.2.4` | `replaces.toml`; `typer>=0.29.3`. |
+| `rn-forge-tooling` | `0.5.1` | `replaces.toml`. |
+| `rn-forge-web` | `0.5.0` | Breaking change: problem extension keys are camelCased; adds `ProblemError`. |
+| `rn-forge-sqlalchemy` | `0.2.7` | The `jobs` subpackage; requires `rn-forge-web>=0.5.0`. |
+| `rn-forge-auth` | `0.2.4` | Requires `rn-forge-web>=0.5.0` and `redis>=8.2.0` for the `redis` extra. |
+| `rn-forge-django` | `0.7.4` | Requires `rn-forge-web>=0.5.0`. |
+| `rn-forge-fastapi` | `0.5.6` | Requires `rn-forge-web>=0.5.0` and `httpx>=0.29.0` for the `testing` extra. |
+
+Dependabot pull request [#53](https://github.com/rn-forge/pykit/pull/53) is
+taken at the cut: its floors are in the package manifests and `uv.lock` carries
+the versions. Pull request [#47](https://github.com/rn-forge/pykit/pull/47),
+which bumps `github/codeql-action/upload-sarif` in
+`.github/workflows/scorecard.yml`, is deferred until kiln's pin moves: kiln
+generates that file, so the pin moves with kiln, not by hand.
+
+Next is the owner's approval, the pull request to `main` and the merge.
+
+## Commits
+
+Commits whose subject names a scope ID, newest first:
+
+```bash
+git log --format='%h %ad %s' --date=short -E --grep='[FS](39|40|41|17\.6)[., ]'
+```
+
+```text
+232d8b6c 2026-12-06 F17.6, E17 close
+c6c1adc0 2026-12-06 S17.6.3
+b4740f72 2026-12-06 Briefs: S17.6.3
+dae2f243 2026-12-06 S17.6.2
+f92f2e5a 2026-12-06 Briefs: S17.6.2
+d9b3d7f2 2026-12-06 S17.6.4
+f8521121 2026-12-06 Briefs: S17.6.4
+a4730c54 2026-12-06 Release 15 elaboration: F17.6 into scope, S17.6.1 close; F15.5, F15.7 review
+a090dbc1 2026-12-05 F40.1, F40.2, F40.3, E40, F41.1, E41 close
+83562a6a 2026-12-05 S40.3.1
+28ff500f 2026-12-05 S40.1.4
+232030e3 2026-12-05 S41.1.3
+a3462b3b 2026-12-05 Briefs: S40.3.1
+aafdc5cb 2026-12-05 S40.2.1
+3711add0 2026-12-05 Briefs: S40.1.4, S41.1.3
+de6d7210 2026-12-05 S40.1.3
+b6a189c0 2026-12-05 S41.1.2
+3fdc4113 2026-12-05 Briefs: S40.2.1
+1396508f 2026-12-05 S40.1.1
+0b70fa6f 2026-12-05 S40.1.2
+a6509072 2026-12-05 Briefs: S41.1.2
+568f6937 2026-12-05 S41.1.1
+d59c6a9b 2026-12-05 Briefs: S40.1.1, S40.1.2, S40.1.3, S41.1.1
+7b0c1beb 2026-12-04 S39.3.1, F39.3, E39 close
+7561bcd7 2026-12-04 Briefs: S39.3.1
+88ade32d 2026-12-04 S39.2.2, F39.2 close
+31b7f032 2026-12-04 Briefs: S39.2.2
+f0b747b7 2026-12-04 S39.2.1
+83a7ead8 2026-12-04 S39.1.1, F39.1 close
+d5810d66 2026-12-04 Briefs: S39.1.1, S39.2.1
+92bb93ab 2026-12-04 Release 15 elaboration: E39 (F39.1, F39.2, F39.3) into scope
+```
+
+## Exit criteria
+
+- Every feature on this page's Scope is `Closed`.
+- `task docs:generate` leaves the working tree unchanged.
+- The main CI, including the Sonar gate, passes on the release's version bumps.
+- Each changed package is tagged on the remote and installs from PyPI.
+- No Dependabot pull request is open against `main`, or each open one is listed
+  on this page as deferred with its reason.

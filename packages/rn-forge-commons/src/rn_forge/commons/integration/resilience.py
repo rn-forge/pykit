@@ -18,14 +18,17 @@ from typing import Any, Self
 import httpx
 import purgatory
 import stamina
+from httpx import AsyncClient, Response
 from purgatory.domain.model import OpenedState
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.logging import AppLogger
 
 __all__ = [
+    "AsyncClient",
     "CircuitOpenError",
     "RateLimiter",
     "ResilientAsyncHttpClient",
+    "Response",
     "parse_retry_after",
     "retryable",
 ]

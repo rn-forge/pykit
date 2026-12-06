@@ -5,6 +5,37 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ## [Unreleased]
 
+## [0.10.5] - 2026-12-06
+
+### Added
+
+- `JobRunner`, `CancelToken` and `JobCancelled`, an async job runner with a
+  concurrency cap, cooperative cancel and a bounded shutdown.
+
+- The library types a replacement returns or needs are importable from the
+  module that holds it: `TOMLDocument` and `CommentedMap` from `fs.documents`,
+  `Response` and `AsyncClient` from `integration.resilience`, `Console` from
+  `runtime.console`, `BoundLogger` from `logging.structlog`,
+  `SettingsConfigDict` from `lang.settings` and dacite's `Config` from
+  `lang.dataclasses`.
+
+- `replaces.toml`, shipped at the package root: the raw imports this package
+  replaces, each with the pykit name to use instead, for tooling to read.
+
+- `AppConsole.escape` neutralises Rich markup in untrusted text so it prints
+  literally through `info` and the other message methods.
+
+- `CommandRunner`, `CommandResult`, `NOT_FOUND` and `SubprocessRunner`: a
+  process runner seam a consumer injects instead of calling `subprocess`
+  itself.
+
+- `rn_forge.commons.testing.FakeRunner`: a scripted `CommandRunner` for tests
+  that returns results by argv prefix and records every call.
+
+### Changed
+
+- Requires `dacite>=1.9.3`.
+
 ## [0.10.4] - 2026-12-03
 
 ### Changed

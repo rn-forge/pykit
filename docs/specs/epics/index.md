@@ -12,6 +12,7 @@ Jump to:
 - [E11–E20](#e11e20)
 - [E21–E30](#e21e30)
 - [E31–E40](#e31e40)
+- [E41–E50](#e41e50)
 
 ## E1–E10
 
@@ -37,7 +38,7 @@ Jump to:
 | [E14 — Workspace automation](E14-workspace-automation/index.md) | Closed | 4 Closed | release-2 |
 | [E15 — Package boundaries](E15-package-boundaries/index.md) | Active | 4 New · 2 Closed | release-4 |
 | [E16 — kiln adoption](E16-kiln-adoption/index.md) | Closed | 7 Closed · 1 Removed | release-4, release-5, release-8 |
-| [E17 — Local-first web-app extraction](E17-local-first-web-app-extraction/index.md) | Active | 1 New · 5 Closed | release-8 |
+| [E17 — Local-first web-app extraction](E17-local-first-web-app-extraction/index.md) | Closed | 6 Closed | release-8, release-15 |
 | [E18 — kiln extraction](E18-kiln-extraction/index.md) | Closed | 6 Closed · 1 Removed | release-6, release-8 |
 | [E19 — Version ranges between packages](E19-version-ranges/index.md) | Closed | 3 Closed | release-6 |
 | [E20 — Security baseline](E20-security-baseline/index.md) | Closed | 5 Closed | release-7 |
@@ -68,5 +69,13 @@ Jump to:
 | [E36 — Self-reinstall guard](E36-self-reinstall-guard/index.md) | Closed | 1 Closed | release-14 |
 | [E37 — Lifecycle under self](E37-lifecycle-under-self/index.md) | Closed | 1 Closed | release-14 |
 | [E38 — Typer-free command parameters](E38-typer-free-parameters/index.md) | Closed | 2 Closed | release-14 |
+| [E39 — Consumer gaps from the macsetup review](E39-consumer-gaps-from-macsetup-review/index.md) | Closed | 3 Closed | release-15 |
+| [E40 — Replacement map and opportunity skill](E40-replacement-map-and-opportunity-skill/index.md) | Closed | 3 Closed | release-15 |
+
+## E41–E50
+
+| Epic | State | Features | Iterations |
+| -- | -- | -- | -- |
+| [E41 — Application error base](E41-application-error-base/index.md) | Closed | 1 Closed | release-15 |
 
 <!-- END derived epics -->
