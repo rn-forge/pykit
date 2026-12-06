@@ -2090,11 +2090,12 @@ exception-to-status registry.</p>
 
         <p>An exception that contributes extension members to its own problem body.</p>
 <p>:meth:<code>ProblemRegistry.build</code> merges the result beneath an explicit
-<code>extensions=</code> argument and only for a row below 500 — a 5xx body says
+<code>extensions=</code> argument, and only for a row below 500 — a 5xx body says
 nothing about the cause, so nothing an exception carries reaches the wire
-for one. An application that wants some of <code>AppException.error_data</code> on
-the wire implements this and chooses the members; <code>error_data</code> itself is
-never published automatically, since it routinely carries credentials and
+for one. <code>build</code> camelCases the keys, so return them in snake_case. An
+application that wants some of <code>AppException.error_data</code> on the wire
+implements this and chooses the members; <code>error_data</code> itself is never
+published automatically, since it routinely carries credentials and
 internal identifiers.</p>
 
 
@@ -2472,7 +2473,8 @@ more useful than <code>str(exc)</code>.</p>
               <div class="doc-md-description">
                 <p>Extra members, flattened onto the wire body. Wins over
 a same-named member <em>exc</em> contributes via
-:class:<code>HasProblemExtensions</code>.</p>
+:class:<code>HasProblemExtensions</code>. Keys are camelCased with
+<code>to_camel</code>, so a key already in camelCase is unchanged.</p>
               </div>
             </td>
             <td>

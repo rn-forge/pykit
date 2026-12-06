@@ -2084,13 +2084,47 @@ reaches the wire for one. An application does <strong>not</strong> get this by p
 arbitrary context on <code>AppException.error_data</code>: that dict routinely carries
 credentials and internal identifiers and is never published automatically: the
 application chooses what to expose by implementing the protocol.</p>
-<h3 id="registering-an-exception-hierarchy">Registering an exception hierarchy<a class="headerlink" href="#registering-an-exception-hierarchy" title="Permanent link">&para;</a></h3>
-<p>An application that raises its own exception hierarchy, each class carrying a
-stable machine <code>code</code> and an HTTP <code>status_code</code>, registers every class with one
-call:</p>
-<div class="codehilite"><pre><span></span><code><span class="n">registry</span> <span class="o">=</span> <span class="n">default_registry</span><span class="p">(</span><span class="n">type_base</span><span class="o">=</span><span class="s2">&quot;/problems/&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">register_hierarchy</span><span class="p">(</span><span class="n">AppError</span><span class="p">)</span>
+<p>A <code>ProblemError</code> subclass does this by naming the <code>error_data</code> members to
+publish in <code>wire_fields</code>. Nothing else in <code>error_data</code> reaches the wire, and a
+named member missing from <code>error_data</code> is skipped. The 5xx rule and the
+precedence of <code>extensions=</code> still hold.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.web</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProblemError</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">PlanStale</span><span class="p">(</span><span class="n">ProblemError</span><span class="p">):</span>
+    <span class="n">code</span> <span class="o">=</span> <span class="s2">&quot;plan-stale&quot;</span>
+    <span class="n">status_code</span> <span class="o">=</span> <span class="mi">409</span>
+    <span class="n">wire_fields</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;changed_paths&quot;</span><span class="p">,)</span>
+
+
+<span class="k">raise</span> <span class="n">PlanStale</span><span class="p">(</span><span class="s2">&quot;The plan is stale&quot;</span><span class="p">,</span> <span class="n">changed_paths</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;a&quot;</span><span class="p">],</span> <span class="n">db_path</span><span class="o">=</span><span class="s2">&quot;/srv/db&quot;</span><span class="p">)</span>
 </code></pre></div>
 
+<p>The body has <code>changedPaths</code> and no <code>dbPath</code>.</p>
+<h3 id="registering-an-exception-hierarchy">Registering an exception hierarchy<a class="headerlink" href="#registering-an-exception-hierarchy" title="Permanent link">&para;</a></h3>
+<p>An application that raises its own exception hierarchy, each class carrying a
+stable machine <code>code</code> and an HTTP <code>status_code</code>, extends <code>ProblemError</code> for its
+base and registers every class with one call:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.web</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProblemError</span><span class="p">,</span> <span class="n">default_registry</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">AppError</span><span class="p">(</span><span class="n">ProblemError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;The application&#39;s root problem.&quot;&quot;&quot;</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">OrderLocked</span><span class="p">(</span><span class="n">AppError</span><span class="p">):</span>
+    <span class="n">code</span> <span class="o">=</span> <span class="s2">&quot;order-locked&quot;</span>
+    <span class="n">status_code</span> <span class="o">=</span> <span class="mi">409</span>
+
+
+<span class="n">registry</span> <span class="o">=</span> <span class="n">default_registry</span><span class="p">(</span><span class="n">type_base</span><span class="o">=</span><span class="s2">&quot;/problems/&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">register_hierarchy</span><span class="p">(</span><span class="n">AppError</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>ProblemError</code>'s defaults are <code>internal-error</code> and 500, so a subclass that sets
+neither answers as an unregistered exception. <code>default_registry()</code> does not
+register it: the application registers its own root, or <code>ProblemError</code> itself
+when it has no intermediate class. A hierarchy not built on <code>ProblemError</code> still
+works, since <code>register_hierarchy</code> reads <code>code</code> and <code>status_code</code> from any class.</p>
 <p><code>register_hierarchy(base)</code> registers <code>base</code> and every subclass, base first. Each
 class's <code>code</code> is its slug and its <code>status_code</code> its status; the title is the
 status's reason phrase. A subclass inherits or overrides either attribute. Use
@@ -2340,7 +2374,8 @@ casing is far better than letting it vary per application.</p>
 <ul>
 <li><strong>RFC 9457's core members</strong> (<code>type</code>, <code>title</code>, <code>status</code>, <code>detail</code>, <code>instance</code>)
   are single lowercase words and are unaffected. Problem <em>extensions</em> follow
-  the rule.</li>
+  the rule, and <code>ProblemRegistry.build</code> enforces it in code by camelCasing
+  every extension key, so an exception returns snake_case keys.</li>
 <li><strong>Headers.</strong> HTTP field names are case-insensitive and hyphenated.</li>
 <li><strong>RFC 9264 linkset member names</strong> (<code>anchor</code>, <code>service-desc</code>, <code>service-doc</code>,
   <code>status</code>, <code>href</code>) in the §14 api-catalog body — they are the RFC's own
