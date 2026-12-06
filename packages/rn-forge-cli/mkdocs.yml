@@ -52,4 +52,5 @@ nav:
       - App: reference/app.md
       - Options: reference/options.md
       - Surface: reference/surface.md
+      - Replacement map: reference/replacement-map.md
   - Changelog: changelog.md

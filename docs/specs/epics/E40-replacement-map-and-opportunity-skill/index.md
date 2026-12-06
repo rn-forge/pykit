@@ -2,13 +2,14 @@
 
 |  |  |
 | -- | -- |
-| **State** | New |
+| **State** | Active |
+| **Start Date** | 2026-12-05 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F40.1 — Replacement map](F40.1-replacement-map.md) | New | release-15 | 4 New |
+| [F40.1 — Replacement map](F40.1-replacement-map.md) | Active | release-15 | 3 New · 1 Closed |
 | [F40.2 — Type re-exports](F40.2-type-re-exports.md) | New | release-15 | 1 New |
 | [F40.3 — Opportunity skill](F40.3-opportunity-skill.md) | New | release-15 | 1 New |
 

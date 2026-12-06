@@ -70,7 +70,7 @@ Jump to:
 | [E37 — Lifecycle under self](E37-lifecycle-under-self/index.md) | Closed | 1 Closed | release-14 |
 | [E38 — Typer-free command parameters](E38-typer-free-parameters/index.md) | Closed | 2 Closed | release-14 |
 | [E39 — Consumer gaps from the macsetup review](E39-consumer-gaps-from-macsetup-review/index.md) | Closed | 3 Closed | release-15 |
-| [E40 — Replacement map and opportunity skill](E40-replacement-map-and-opportunity-skill/index.md) | New | 3 New | release-15 |
+| [E40 — Replacement map and opportunity skill](E40-replacement-map-and-opportunity-skill/index.md) | Active | 1 Active · 2 New | release-15 |
 
 ## E41–E50
 

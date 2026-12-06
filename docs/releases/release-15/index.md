@@ -33,7 +33,7 @@ hierarchy, and camelCases problem extension keys
 | [F39.1 — Markup escape on the console](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.1-markup-escape-on-the-console.md) | E39 | Closed |
 | [F39.2 — Process runner seam in commons](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.2-process-runner-seam.md) | E39 | Closed |
 | [F39.3 — Consumer guidance](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.3-consumer-guidance.md) | E39 | Closed |
-| [F40.1 — Replacement map](../../specs/epics/E40-replacement-map-and-opportunity-skill/F40.1-replacement-map.md) | E40 | New |
+| [F40.1 — Replacement map](../../specs/epics/E40-replacement-map-and-opportunity-skill/F40.1-replacement-map.md) | E40 | Active |
 | [F40.2 — Type re-exports](../../specs/epics/E40-replacement-map-and-opportunity-skill/F40.2-type-re-exports.md) | E40 | New |
 | [F40.3 — Opportunity skill](../../specs/epics/E40-replacement-map-and-opportunity-skill/F40.3-opportunity-skill.md) | E40 | New |
 | [F41.1 — Problem error base](../../specs/epics/E41-application-error-base/F41.1-problem-error-base.md) | E41 | Active |

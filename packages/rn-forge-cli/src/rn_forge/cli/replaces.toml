@@ -1,0 +1,19 @@
+schema = 1
+
+[[replace]]
+name = "typer.Option"
+use = "rn_forge.cli.params.Option"
+since = "0.2.3"
+distribution = "typer"
+
+[[replace]]
+name = "typer.Argument"
+use = "rn_forge.cli.params.Argument"
+since = "0.2.3"
+distribution = "typer"
+
+[[replace]]
+name = "typer.Typer"
+use = "rn_forge.cli.app.CliGroup"
+since = "0.2.3"
+distribution = "typer"
