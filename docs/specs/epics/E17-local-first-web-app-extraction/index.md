@@ -14,7 +14,7 @@
 | [F17.3 — `TaskPool.map_settled`](F17.3-taskpool-map.md) | Closed | release-8 | 2 Closed |
 | [F17.4 — SQLite engine and embedded migrations](F17.4-sqlite-engine-migrations.md) | Closed | release-8 | 4 Closed |
 | [F17.5 — Safe filesystem mutation](F17.5-safe-fs-and-tool-probe.md) | Closed | release-8 | 3 Closed |
-| [F17.6 — Durable in-process job queue](F17.6-durable-job-queue.md) | New | deferred | 3 New |
+| [F17.6 — Durable in-process job queue](F17.6-durable-job-queue.md) | Active | release-15 | 3 New · 1 Closed |
 
 <!-- END derived features -->
 
@@ -32,8 +32,9 @@ pinned `rn-forge-*` tags are bumped; until then it keeps its own copy.
 
 [Back to the work index](../../index.md)
 
-[F17.6](F17.6-durable-job-queue.md) is tagged `deferred`; its entry criterion is
-that a second application needs the queue.
+[F17.6](F17.6-durable-job-queue.md) was deferred until a second application
+needed the queue; the owner scheduled it on 2026-12-06 against Apollo, TwinPath
+and PhotoTidy.
 
 ## Context
 

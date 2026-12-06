@@ -11,7 +11,7 @@ Backlog sections below are derived from the epic, feature and release pages by
 
 | Release | Status | Features |
 | -- | -- | -- |
-| [Release 15 — Commons seams for consumers](../releases/release-15/index.md) | in progress | 7 Closed |
+| [Release 15 — Commons seams for consumers](../releases/release-15/index.md) | in progress | 1 Active · 7 Closed |
 | [Release 14 — Tool lifecycle under self](../releases/release-14/index.md) | shipped (2026-12-03) | 4 Closed |
 | [Release 13 — Explicit client errors](../releases/release-13/index.md) | shipped (2026-12-03) | 3 Closed |
 | [Release 12 — Dependency updates in the release cut](../releases/release-12/index.md) | shipped (2026-11-24) | 6 Closed |
@@ -38,7 +38,6 @@ Features with no Iteration, by State and epic.
 | [E7 — Azure adapters](epics/E7-azure-adapters/index.md) | F7.1, F7.2, F7.3, F7.4, F7.5, F7.6, F7.7, F7.8 | the owner schedules the package and settles its namespace |
 | [E11 — Framework codegen](epics/E11-framework-codegen/index.md) | — | the owner schedules it with a concrete framework template to generate |
 | [E15 — Package boundaries](epics/E15-package-boundaries/index.md) | [F15.4](epics/E15-package-boundaries/F15.4-domain-errors.md), [F15.5](epics/E15-package-boundaries/F15.5-neutral-messaging.md), [F15.6](epics/E15-package-boundaries/F15.6-neutral-fixtures.md), [F15.7](epics/E15-package-boundaries/F15.7-neutral-celery.md) | Per feature; see the epic. |
-| [E17 — Local-first web-app extraction](epics/E17-local-first-web-app-extraction/index.md) | [F17.6](epics/E17-local-first-web-app-extraction/F17.6-durable-job-queue.md) | Per feature; see the epic. |
 
 <!-- END derived board -->
 

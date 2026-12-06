@@ -22,6 +22,7 @@ deleted. A dropped idea is deleted too.
 | auth-version-counter-retention | `InMemoryAuthorizationVersions` keeps one counter per account ever invalidated (16,000 after 16,000 invalidations, measured in S22.8.4). Deleting a counter can make an old context current, so a bound needs a protocol that keeps invalidation across caches sharing versions. | S22.8.4, owner 2026-11-16 |
 | money-minor-units | Integer minor-unit money helpers: `to_minor` and `from_minor` over `Decimal`, refusing `float` and excess precision, with ISO 4217 exponents from a maintained source such as Babel. Waits for a second application that stores money. | E32 review, owner 2026-11-22 |
 | tenant-scoped-queries | A repository or `with_loader_criteria` helper in `rn-forge-sqlalchemy` that adds a tenant-column filter to every query and returns `None` for another tenant's id. Waits for a second multi-tenant SQLAlchemy application. | E32 review, owner 2026-11-22 |
+| [audited-saga-steps](#audited-saga-steps) | A helper for a multi-step operation whose steps each record their inverse before acting and undo newest first as one batch, run inside an F17.6 job. Waits for a second application after Apollo, likely PhotoTidy, that needs the same shape. | F15.5 review, owner 2026-12-06 |
 
 ## model-vocabulary
 
@@ -126,3 +127,12 @@ and is the validation route. Decide whether a plan change is worth it. The first
 full `task sonar:local` run (2026-11-13) hit the same limit: the scan uploaded,
 then reading the gate failed with "Organization is not allowed to access data
 from non main branches".
+
+## audited-saga-steps
+
+Apollo's ADR-0009 (dry run first, audit before acting with the inverse, one
+batch id per user action, undo newest first) and its ADR-0017 inbox promotion
+(copy and index, import into Music.app, remove the source only after every step
+succeeds, undo reverses) are a saga with compensations in one process. This is
+the orchestration the owner raised for F15.5; it needs no broker. Taken up, it
+would build on F17.6's job context rather than on messaging.

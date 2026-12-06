@@ -15,7 +15,10 @@ replacements return
 ([E40](../../specs/epics/E40-replacement-map-and-opportunity-skill/index.md)).
 `rn-forge-web` gains `ProblemError`, a base for an application's problem
 hierarchy, and camelCases problem extension keys
-([E41](../../specs/epics/E41-application-error-base/index.md)).
+([E41](../../specs/epics/E41-application-error-base/index.md)). Long work in a
+local-first application gets an async job runner in commons and an optional
+durable queue in `rn-forge-sqlalchemy`
+([F17.6](../../specs/epics/E17-local-first-web-app-extraction/F17.6-durable-job-queue.md)).
 
 [Back to releases](../index.md) ·
 [Release runbook](../../runbooks/releasing-packages.md)
@@ -30,6 +33,7 @@ hierarchy, and camelCases problem extension keys
 
 | Feature | Epic | State |
 | -- | -- | -- |
+| [F17.6 — Durable in-process job queue](../../specs/epics/E17-local-first-web-app-extraction/F17.6-durable-job-queue.md) | E17 | Active |
 | [F39.1 — Markup escape on the console](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.1-markup-escape-on-the-console.md) | E39 | Closed |
 | [F39.2 — Process runner seam in commons](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.2-process-runner-seam.md) | E39 | Closed |
 | [F39.3 — Consumer guidance](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.3-consumer-guidance.md) | E39 | Closed |
@@ -43,6 +47,8 @@ hierarchy, and camelCases problem extension keys
 ## Decisions
 
 - 2026-12-05, owner: E40 and E41 join this release's scope.
+- 2026-12-06, owner: F17.6 joins this release's scope, settled against Apollo,
+  TwinPath and PhotoTidy; F15.5 and F15.7 stay deferred after the same review.
 
 ## Breaking changes
 
@@ -53,16 +59,18 @@ hierarchy, and camelCases problem extension keys
 
 ## Progress
 
-E39, E40 and E41 are closed. Next is the cut: commons `0.10.5`, cli `0.2.4` and
-tooling `0.5.1` are already set; `rn-forge-web` takes a minor bump for the
-extension casing.
+E39, E40 and E41 are closed. F17.6 is next: S17.6.4 (the runner in commons),
+then S17.6.2 (the durable queue) and S17.6.3 (job deltas). Then the cut: commons
+`0.10.5`, cli `0.2.4` and tooling `0.5.1` are already set; `rn-forge-web` takes
+a minor bump for the extension casing, and `rn-forge-sqlalchemy` a minor bump
+for the jobs subpackage.
 
 ## Commits
 
 Commits whose subject names a scope ID, newest first:
 
 ```bash
-git log --format='%h %ad %s' --date=short -E --grep='[FS](39|40|41)\.'
+git log --format='%h %ad %s' --date=short -E --grep='[FS](39|40|41|17\.6)\.'
 ```
 
 ## Exit criteria
