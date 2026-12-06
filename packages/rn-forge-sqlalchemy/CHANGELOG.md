@@ -5,6 +5,16 @@ Notable changes to `rn-forge-sqlalchemy`, newest first, in the
 
 ## [Unreleased]
 
+### Added
+
+- `rn_forge.sqlalchemy.jobs`, a durable job queue in the application's own
+  database: `Job` and `JobLog` tables, a `JobWorker` that runs jobs through
+  the commons `JobRunner`, and a `JobContext` for progress, logs and cancel.
+
+### Changed
+
+- Requires `rn-forge-commons>=0.10.5`.
+
 ## [0.2.6] - 2026-12-02
 
 ### Changed

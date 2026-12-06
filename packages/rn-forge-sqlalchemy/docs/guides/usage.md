@@ -213,6 +213,36 @@ POSTGRES_DB = "ci"
 RN_FORGE_TEST_POSTGRES_DSN = "postgresql://ci:ci@localhost:5432/ci"
 ```
 
+## Durable jobs
+
+`rn_forge.sqlalchemy.jobs` stores jobs and their logs in your database and runs
+them through the commons `JobRunner`. Import the subpackage so the `job` and
+`job_log` tables join `Base.metadata`; your own migration creates them.
+
+Start the worker in the application's lifespan and close it on the way out:
+
+```python
+from rn_forge.sqlalchemy.jobs import JobContext, JobWorker
+
+async def scan(ctx: JobContext) -> dict[str, int]:
+    paths = ctx.payload["paths"]
+    for i, path in enumerate(paths, 1):
+        await ctx.checkpoint()
+        await ctx.log("info", f"scanning {path}")
+        await ctx.progress(i, len(paths), path)
+    return {"scanned": len(paths)}
+
+worker = JobWorker(sessions, {"scan": scan})
+await worker.start()
+job_id = await worker.enqueue("scan", {"paths": ["a", "b"]})
+await worker.close()
+```
+
+`checkpoint` raises `JobCancelled` once `worker.cancel(job_id)` or another
+process sets `cancel_requested`. Jobs left running by a previous process are
+failed at `start()`; jobs left pending are held, run or failed per
+`leftover_pending`.
+
 ## Embedded migrations
 
 Install the extra, which adds `alembic`:

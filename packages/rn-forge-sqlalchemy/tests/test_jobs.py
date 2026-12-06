@@ -1,0 +1,545 @@
+import ast
+import asyncio
+import subprocess
+import sys
+import threading
+from collections.abc import AsyncIterator, Awaitable, Callable
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+import pytest
+import pytest_asyncio
+import rn_forge.sqlalchemy
+from assertpy import assert_that
+from rn_forge.sqlalchemy import Base, create_sqlite_engine
+from rn_forge.sqlalchemy.jobs import (
+    Job,
+    JobContext,
+    JobLog,
+    JobSnapshot,
+    JobState,
+    JobWorker,
+)
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+pytestmark = pytest.mark.unit
+
+Sessions = async_sessionmaker[AsyncSession]
+
+
+@pytest_asyncio.fixture
+async def sessions(tmp_path: Path) -> AsyncIterator[Sessions]:
+    engine = create_sqlite_engine(tmp_path / "jobs.db")
+    async with engine.begin() as connection:
+        await connection.run_sync(Base.metadata.create_all)
+    yield async_sessionmaker(engine, expire_on_commit=False)
+    await engine.dispose()
+
+
+async def _state(sessions: Sessions, job_id: str) -> JobState:
+    async with sessions() as session:
+        return (await session.get_one(Job, job_id)).state
+
+
+async def _job(sessions: Sessions, job_id: str) -> Job:
+    async with sessions() as session:
+        return await session.get_one(Job, job_id)
+
+
+async def _wait_state(sessions: Sessions, job_id: str, state: JobState) -> None:
+    async def poll() -> None:
+        while await _state(sessions, job_id) != state:
+            await asyncio.sleep(0.01)
+
+    await asyncio.wait_for(poll(), timeout=2)
+
+
+async def _wait_until(condition: Callable[[], Awaitable[bool]]) -> None:
+    async def poll() -> None:
+        while not await condition():
+            await asyncio.sleep(0.01)
+
+    await asyncio.wait_for(poll(), timeout=2)
+
+
+async def _ok(ctx: JobContext) -> dict[str, Any] | None:
+    return {"ok": True}
+
+
+async def _count_jobs(sessions: Sessions) -> int:
+    async with sessions() as session:
+        return await session.scalar(select(func.count()).select_from(Job)) or 0
+
+
+def _worker(sessions: Sessions, handlers: Any, **kwargs: Any) -> JobWorker:
+    kwargs.setdefault("idle_poll", 0.05)
+    kwargs.setdefault("cancel_poll", 0.05)
+    return JobWorker(sessions, handlers, **kwargs)
+
+
+def _run_child(code: str) -> str:
+    result = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, check=False
+    )
+    assert_that(result.returncode).described_as(result.stderr).is_equal_to(0)
+    return result.stdout.strip()
+
+
+def test_s17_6_2_1_tables_join_metadata_only_on_import() -> None:
+    before = _run_child(
+        "import rn_forge.sqlalchemy as s\nprint(sorted(s.Base.metadata.tables))"
+    )
+    after = _run_child(
+        "import rn_forge.sqlalchemy as s\n"
+        "import rn_forge.sqlalchemy.jobs\n"
+        "print(sorted(s.Base.metadata.tables))"
+    )
+
+    assert_that(before).does_not_contain("job")
+    assert_that(after).contains("'job'", "'job_log'")
+
+
+def test_s17_6_2_2_no_actor_import() -> None:
+    root = Path(rn_forge.sqlalchemy.__file__).parent / "jobs"
+    names: list[str] = []
+    for path in root.glob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.Import):
+                names += [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                names.append(node.module or "")
+                names += [alias.name for alias in node.names]
+
+    assert_that(names).is_not_empty()
+    for name in names:
+        assert_that(name).does_not_contain("runtime.actor").is_not_equal_to(
+            "ThreadActor"
+        )
+
+
+@pytest.mark.asyncio
+async def test_s17_6_2_3_bounded_claim(sessions: Sessions) -> None:
+    release = asyncio.Event()
+    started = 0
+    max_seen = 0
+
+    async def hold(ctx: JobContext) -> None:
+        nonlocal started
+        started += 1
+        await release.wait()
+
+    worker = _worker(sessions, {"hold": hold}, max_workers=2)
+    await worker.start()
+    try:
+        ids = [await worker.enqueue("hold", {}) for _ in range(5)]
+        await _wait_until(_two_running(sessions))
+        for _ in range(10):
+            async with sessions() as session:
+                running = await session.scalar(
+                    select(func.count())
+                    .select_from(Job)
+                    .where(Job.state == JobState.RUNNING)
+                )
+            max_seen = max(max_seen, running or 0)
+            await asyncio.sleep(0.01)
+        release.set()
+        for job_id in ids:
+            await _wait_state(sessions, job_id, JobState.SUCCEEDED)
+    finally:
+        release.set()
+        await worker.close()
+
+    assert_that(max_seen).is_equal_to(2)
+
+
+def _two_running(sessions: Sessions) -> Callable[[], Awaitable[bool]]:
+    async def check() -> bool:
+        async with sessions() as session:
+            running = await session.scalar(
+                select(func.count())
+                .select_from(Job)
+                .where(Job.state == JobState.RUNNING)
+            )
+        return running == 2
+
+    return check
+
+
+@pytest.mark.asyncio
+async def test_s17_6_2_4_enqueue_runs_before_idle_poll(sessions: Sessions) -> None:
+    worker = _worker(sessions, {"ok": _ok}, idle_poll=5)
+    await worker.start()
+    try:
+        job_id = await worker.enqueue("ok", {})
+        await asyncio.wait_for(_wait_state(sessions, job_id, JobState.SUCCEEDED), 1)
+    finally:
+        await worker.close()
+
+
+@pytest.mark.asyncio
+async def test_s17_6_2_5_unregistered_type(sessions: Sessions) -> None:
+    worker = _worker(sessions, {"ok": _ok})
+    await worker.start()
+    try:
+        with pytest.raises(ValueError, match="nope"):
+            await worker.enqueue("nope", {})
+    finally:
+        await worker.close()
+
+    assert_that(await _count_jobs(sessions)).is_equal_to(0)
+
+
+@pytest.mark.asyncio
+async def test_s17_6_2_6_progress_and_log_visible_while_running(
+    sessions: Sessions,
+) -> None:
+    reported = asyncio.Event()
+    release = asyncio.Event()
+
+    async def handler(ctx: JobContext) -> None:
+        await ctx.progress(3, 4, "three")
+        await ctx.log("info", "hi")
+        reported.set()
+        await release.wait()
+
+    worker = _worker(sessions, {"h": handler})
+    await worker.start()
+    try:
+        job_id = await worker.enqueue("h", {})
+        await asyncio.wait_for(reported.wait(), 2)
+        job = await _job(sessions, job_id)
+        async with sessions() as session:
+            logs = list(await session.scalars(select(JobLog.message)))
+        release.set()
+    finally:
+        release.set()
+        await worker.close()
+
+    assert_that((job.state, job.progress, job.progress_note)).is_equal_to(
+        (JobState.RUNNING, 75, "three")
+    )
+    assert_that(logs).is_equal_to(["hi"])
+
+
+@pytest.mark.asyncio
+async def test_s17_6_2_7_to_thread_does_not_block_progress(sessions: Sessions) -> None:
+    blocker = threading.Event()
+    blocked = asyncio.Event()
+    loop = asyncio.get_running_loop()
+
+    async def slow(ctx: JobContext) -> None:
+        loop.call_soon_threadsafe(blocked.set)
+        await asyncio.to_thread(blocker.wait, 5)
+
+    async def quick(ctx: JobContext) -> None:
+        await ctx.progress(1, 2)
+
+    worker = _worker(sessions, {"slow": slow, "quick": quick})
+    await worker.start()
+    try:
+        slow_id = await worker.enqueue("slow", {})
+        await asyncio.wait_for(blocked.wait(), 2)
+        quick_id = await worker.enqueue("quick", {})
+        await _wait_state(sessions, quick_id, JobState.SUCCEEDED)
+        slow_state = await _state(sessions, slow_id)
+        quick_progress = (await _job(sessions, quick_id)).progress
+    finally:
+        blocker.set()
+        await worker.close()
+
+    assert_that(slow_state).is_equal_to(JobState.RUNNING)
+    assert_that(quick_progress).is_equal_to(50)
+
+
+async def _loop_until_cancelled(ctx: JobContext) -> None:
+    while True:
+        await ctx.checkpoint()
+        await asyncio.sleep(0.01)
+
+
+@pytest.mark.asyncio
+async def test_s17_6_2_8_cancel_running_at_checkpoint(sessions: Sessions) -> None:
+    worker = _worker(sessions, {"loop": _loop_until_cancelled})
+    await worker.start()
+    try:
+        job_id = await worker.enqueue("loop", {})
+        await _wait_state(sessions, job_id, JobState.RUNNING)
+        cancelled = await worker.cancel(job_id)
+        await _wait_state(sessions, job_id, JobState.CANCELLED)
+    finally:
+        await worker.close()
+
+    assert_that(cancelled).is_true()
+
+
+@pytest.mark.asyncio
+async def test_s17_6_2_9_cancel_from_another_session(sessions: Sessions) -> None:
+    worker = _worker(sessions, {"loop": _loop_until_cancelled})
+    await worker.start()
+    try:
+        job_id = await worker.enqueue("loop", {})
+        await _wait_state(sessions, job_id, JobState.RUNNING)
+        async with sessions() as session:
+            job = await session.get_one(Job, job_id)
+            job.cancel_requested = True
+            await session.commit()
+        await asyncio.wait_for(
+            _wait_state(sessions, job_id, JobState.CANCELLED), timeout=1
+        )
+    finally:
+        await worker.close()
+
+
+@pytest.mark.asyncio
+async def test_s17_6_2_10_cancel_pending_and_terminal(sessions: Sessions) -> None:
+    worker = _worker(sessions, {"ok": _ok})
+    await worker.start()
+    try:
+        worker.set_paused(True)
+        job_id = await worker.enqueue("ok", {})
+        first = await worker.cancel(job_id)
+        state = await _state(sessions, job_id)
+        again = await worker.cancel(job_id)
+        unknown = await worker.cancel("0" * 32)
+    finally:
+        await worker.close()
+
+    assert_that((first, state, again, unknown)).is_equal_to(
+        (True, JobState.CANCELLED, False, False)
+    )
+
+
+@pytest.mark.asyncio
+async def test_s17_6_2_11_failure_logs_traceback(sessions: Sessions) -> None:
+    async def boom(ctx: JobContext) -> None:
+        raise RuntimeError("boom")
+
+    worker = _worker(sessions, {"boom": boom})
+    await worker.start()
+    try:
+        job_id = await worker.enqueue("boom", {})
+        await _wait_state(sessions, job_id, JobState.FAILED)
+        job = await _job(sessions, job_id)
+        async with sessions() as session:
+            logs = list(await session.scalars(select(JobLog)))
+    finally:
+        await worker.close()
+
+    assert_that(job.error).is_equal_to("boom")
+    assert_that(logs).is_length(1)
+    assert_that(logs[0].level).is_equal_to("error")
+    assert_that(logs[0].message).contains("Traceback")
+
+
+@pytest.mark.asyncio
+async def test_s17_6_2_12_unserialisable_result_fails(sessions: Sessions) -> None:
+    async def bad(ctx: JobContext) -> dict[str, Any]:
+        return {"x": object()}
+
+    worker = _worker(sessions, {"bad": bad})
+    await worker.start()
+    try:
+        job_id = await worker.enqueue("bad", {})
+        await _wait_state(sessions, job_id, JobState.FAILED)
+        job = await _job(sessions, job_id)
+    finally:
+        await worker.close()
+
+    assert_that(job.error).contains("not JSON serialisable")
+    assert_that(job.result).is_none()
+
+
+@pytest.mark.asyncio
+async def test_s17_6_2_13_on_terminal_once_per_job(sessions: Sessions) -> None:
+    seen: list[JobSnapshot] = []
+
+    async def boom(ctx: JobContext) -> None:
+        raise RuntimeError("boom")
+
+    worker = _worker(
+        sessions,
+        {"ok": _ok, "boom": boom, "loop": _loop_until_cancelled},
+        on_terminal=seen.append,
+    )
+    await worker.start()
+    try:
+        ok_id = await worker.enqueue("ok", {})
+        boom_id = await worker.enqueue("boom", {})
+        await _wait_state(sessions, ok_id, JobState.SUCCEEDED)
+        await _wait_state(sessions, boom_id, JobState.FAILED)
+        loop_id = await worker.enqueue("loop", {})
+        await _wait_state(sessions, loop_id, JobState.RUNNING)
+        await worker.cancel(loop_id)
+        await _wait_state(sessions, loop_id, JobState.CANCELLED)
+        await _wait_until(_called(seen, 3))
+    finally:
+        await worker.close()
+
+    assert_that({s.id: s.state for s in seen}).is_equal_to(
+        {
+            ok_id: JobState.SUCCEEDED,
+            boom_id: JobState.FAILED,
+            loop_id: JobState.CANCELLED,
+        }
+    )
+    assert_that(seen).is_length(3)
+
+
+def _called(seen: list[JobSnapshot], count: int) -> Callable[[], Awaitable[bool]]:
+    async def check() -> bool:
+        return len(seen) >= count
+
+    return check
+
+
+async def _insert(sessions: Sessions, state: JobState, age: int = 0) -> str:
+    job = Job(
+        type="ok",
+        payload={},
+        state=state,
+        created_at=datetime.now(UTC) - timedelta(seconds=age),
+    )
+    async with sessions() as session:
+        session.add(job)
+        await session.commit()
+        return job.id
+
+
+@pytest.mark.asyncio
+async def test_s17_6_2_14_restart_fails_running(sessions: Sessions) -> None:
+    job_id = await _insert(sessions, JobState.RUNNING)
+    seen: list[JobSnapshot] = []
+
+    worker = _worker(sessions, {"ok": _ok}, on_terminal=seen.append)
+    await worker.start()
+    await worker.close()
+
+    job = await _job(sessions, job_id)
+    assert_that((job.state, job.error)).is_equal_to(
+        (JobState.FAILED, "interrupted by restart")
+    )
+    assert_that(job.finished_at).is_not_none()
+    assert_that(seen).is_empty()
+
+
+@pytest.mark.asyncio
+async def test_s17_6_2_15_leftover_hold(sessions: Sessions) -> None:
+    leftover = await _insert(sessions, JobState.PENDING, age=10)
+
+    worker = _worker(sessions, {"ok": _ok})
+    await worker.start()
+    try:
+        status = worker.status()
+        fresh = await worker.enqueue("ok", {})
+        await _wait_state(sessions, fresh, JobState.SUCCEEDED)
+        held_state = await _state(sessions, leftover)
+        worker.release_held()
+        await _wait_state(sessions, leftover, JobState.SUCCEEDED)
+    finally:
+        await worker.close()
+
+    assert_that((status.state, status.held)).is_equal_to(("held", 1))
+    assert_that(held_state).is_equal_to(JobState.PENDING)
+    assert_that(worker.status().state).is_equal_to("running")
+
+
+@pytest.mark.asyncio
+async def test_s17_6_2_16_leftover_run_and_fail(sessions: Sessions) -> None:
+    to_run = await _insert(sessions, JobState.PENDING)
+    run_worker = _worker(sessions, {"ok": _ok}, leftover_pending="run")
+    await run_worker.start()
+    try:
+        await _wait_state(sessions, to_run, JobState.SUCCEEDED)
+    finally:
+        await run_worker.close()
+
+    to_fail = await _insert(sessions, JobState.PENDING)
+    fail_worker = _worker(sessions, {"ok": _ok}, leftover_pending="fail")
+    await fail_worker.start()
+    await fail_worker.close()
+
+    job = await _job(sessions, to_fail)
+    assert_that((job.state, job.error)).is_equal_to(
+        (JobState.FAILED, "interrupted by restart")
+    )
+
+
+@pytest.mark.asyncio
+async def test_s17_6_2_17_pause(sessions: Sessions) -> None:
+    worker = _worker(sessions, {"ok": _ok})
+    await worker.start()
+    try:
+        worker.set_paused(True)
+        job_id = await worker.enqueue("ok", {})
+        await asyncio.sleep(0.2)
+        waiting = await _state(sessions, job_id)
+        status = worker.status()
+        worker.set_paused(False)
+        await _wait_state(sessions, job_id, JobState.SUCCEEDED)
+    finally:
+        await worker.close()
+
+    assert_that(waiting).is_equal_to(JobState.PENDING)
+    assert_that(status.state).is_equal_to("paused")
+
+
+@pytest.mark.asyncio
+async def test_s17_6_2_18_history_pruned(sessions: Sessions) -> None:
+    async def noisy(ctx: JobContext) -> None:
+        await ctx.log("info", "line")
+
+    worker = _worker(sessions, {"noisy": noisy}, history_limit=2, max_workers=1)
+    await worker.start()
+    try:
+        ids = []
+        for _ in range(4):
+            job_id = await worker.enqueue("noisy", {})
+            ids.append(job_id)
+            await _wait_until(_finished(sessions, job_id))
+        await _wait_until(_pruned_to(sessions, 2))
+    finally:
+        await worker.close()
+
+    async with sessions() as session:
+        kept = set(await session.scalars(select(Job.id)))
+        log_jobs = set(await session.scalars(select(JobLog.job_id)))
+    assert_that(kept).is_equal_to(set(ids[2:]))
+    assert_that(log_jobs).is_equal_to(set(ids[2:]))
+
+
+def _finished(sessions: Sessions, job_id: str) -> Callable[[], Awaitable[bool]]:
+    async def check() -> bool:
+        async with sessions() as session:
+            job = await session.get(Job, job_id)
+        return job is None or job.state in (JobState.SUCCEEDED, JobState.FAILED)
+
+    return check
+
+
+def _pruned_to(sessions: Sessions, count: int) -> Callable[[], Awaitable[bool]]:
+    async def check() -> bool:
+        return await _count_jobs(sessions) == count
+
+    return check
+
+
+@pytest.mark.asyncio
+async def test_s17_6_2_19_close_leaves_stubborn_job_running(
+    sessions: Sessions,
+) -> None:
+    started = asyncio.Event()
+
+    async def stubborn(ctx: JobContext) -> None:
+        started.set()
+        await asyncio.Event().wait()
+
+    worker = _worker(sessions, {"stubborn": stubborn}, shutdown_grace=0.1)
+    await worker.start()
+    job_id = await worker.enqueue("stubborn", {})
+    await asyncio.wait_for(started.wait(), 2)
+
+    await asyncio.wait_for(worker.close(), timeout=1)
+
+    assert_that(await _state(sessions, job_id)).is_equal_to(JobState.RUNNING)

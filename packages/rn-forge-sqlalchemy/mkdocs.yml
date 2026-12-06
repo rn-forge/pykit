@@ -51,4 +51,5 @@ nav:
       - Concurrency: reference/concurrency.md
       - Upsert: reference/upsert.md
       - Pagination: reference/pagination.md
+      - Jobs: reference/jobs.md
   - Changelog: changelog.md

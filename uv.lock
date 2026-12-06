@@ -2844,6 +2844,7 @@ name = "rn-forge-sqlalchemy"
 version = "0.2.6"
 source = { editable = "packages/rn-forge-sqlalchemy" }
 dependencies = [
+    { name = "rn-forge-commons" },
     { name = "rn-forge-web" },
     { name = "sqlalchemy", extra = ["asyncio"] },
 ]
@@ -2892,6 +2893,7 @@ requires-dist = [
     { name = "asyncpg", marker = "extra == 'postgres'", specifier = ">=0.32.0" },
     { name = "pytest", marker = "extra == 'testing'", specifier = ">=9.1.1" },
     { name = "pytest-asyncio", marker = "extra == 'testing'", specifier = ">=1.4.1.post1" },
+    { name = "rn-forge-commons", editable = "packages/rn-forge-commons" },
     { name = "rn-forge-web", editable = "packages/rn-forge-web" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0" },
 ]

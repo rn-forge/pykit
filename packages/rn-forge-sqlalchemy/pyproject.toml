@@ -19,8 +19,12 @@ requires-python = ">=3.14"
 # Internal requirements are version ranges (ADR-0004).
 #
 # The drivers come from the `postgres` and `sqlite` extras, so the core install
-# carries none. `rn-forge-commons` arrives through `rn-forge-web`.
-dependencies = ["rn-forge-web>=0.4.0,<0.5", "sqlalchemy[asyncio]>=2.0"]
+# carries none.
+dependencies = [
+    "rn-forge-commons>=0.10.5,<0.11",
+    "rn-forge-web>=0.4.0,<0.5",
+    "sqlalchemy[asyncio]>=2.0",
+]
 
 [project.optional-dependencies]
 migrations = ["alembic>=1.20.1"]
