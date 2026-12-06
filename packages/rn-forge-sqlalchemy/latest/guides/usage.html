@@ -482,6 +482,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#durable-jobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Durable jobs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Durable jobs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#job-deltas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Job deltas
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#embedded-migrations" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -734,6 +762,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/jobs.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Jobs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -879,6 +935,34 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#durable-jobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Durable jobs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Durable jobs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#job-deltas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Job deltas
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1179,6 +1263,52 @@ exports the DSN:</p>
 
 <span class="k">[tool.workspace-ci.integration.postgres.expose]</span>
 <span class="n">RN_FORGE_TEST_POSTGRES_DSN</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;postgresql://ci:ci@localhost:5432/ci&quot;</span>
+</code></pre></div>
+
+<h2 id="durable-jobs">Durable jobs<a class="headerlink" href="#durable-jobs" title="Permanent link">&para;</a></h2>
+<p><code>rn_forge.sqlalchemy.jobs</code> stores jobs and their logs in your database and runs
+them through the commons <code>JobRunner</code>. Import the subpackage so the <code>job</code> and
+<code>job_log</code> tables join <code>Base.metadata</code>; your own migration creates them.</p>
+<p>Start the worker in the application's lifespan and close it on the way out:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.sqlalchemy.jobs</span><span class="w"> </span><span class="kn">import</span> <span class="n">JobContext</span><span class="p">,</span> <span class="n">JobWorker</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">scan</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="n">JobContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+    <span class="n">paths</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">payload</span><span class="p">[</span><span class="s2">&quot;paths&quot;</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">path</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">paths</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="k">await</span> <span class="n">ctx</span><span class="o">.</span><span class="n">checkpoint</span><span class="p">()</span>
+        <span class="k">await</span> <span class="n">ctx</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="s2">&quot;info&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;scanning </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">await</span> <span class="n">ctx</span><span class="o">.</span><span class="n">progress</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">paths</span><span class="p">),</span> <span class="n">path</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;scanned&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">paths</span><span class="p">)}</span>
+
+<span class="n">worker</span> <span class="o">=</span> <span class="n">JobWorker</span><span class="p">(</span><span class="n">sessions</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;scan&quot;</span><span class="p">:</span> <span class="n">scan</span><span class="p">})</span>
+<span class="k">await</span> <span class="n">worker</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+<span class="n">job_id</span> <span class="o">=</span> <span class="k">await</span> <span class="n">worker</span><span class="o">.</span><span class="n">enqueue</span><span class="p">(</span><span class="s2">&quot;scan&quot;</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;paths&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;a&quot;</span><span class="p">,</span> <span class="s2">&quot;b&quot;</span><span class="p">]})</span>
+<span class="k">await</span> <span class="n">worker</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</code></pre></div>
+
+<p><code>checkpoint</code> raises <code>JobCancelled</code> once <code>worker.cancel(job_id)</code> or another
+process sets <code>cancel_requested</code>. Jobs left running by a previous process are
+failed at <code>start()</code>; jobs left pending are held, run or failed per
+<code>leftover_pending</code>.</p>
+<h3 id="job-deltas">Job deltas<a class="headerlink" href="#job-deltas" title="Permanent link">&para;</a></h3>
+<p><code>job_deltas(sessions)</code> is an async iterator for an application's event stream.
+The first list holds every active job; each later list, one per <code>interval</code>
+seconds, holds only the jobs that are new or whose state, progress or note
+changed (a job that finished between ticks reports its end). It builds no
+frames; the application does, and can add its own on the same tick:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.fastapi.sse</span><span class="w"> </span><span class="kn">import</span> <span class="n">sse_response</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.sqlalchemy.jobs</span><span class="w"> </span><span class="kn">import</span> <span class="n">job_deltas</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sse_starlette</span><span class="w"> </span><span class="kn">import</span> <span class="n">ServerSentEvent</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">frames</span><span class="p">():</span>
+    <span class="k">async</span> <span class="k">for</span> <span class="n">snapshots</span> <span class="ow">in</span> <span class="n">job_deltas</span><span class="p">(</span><span class="n">sessions</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="n">snapshots</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="n">ServerSentEvent</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="n">job</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="s2">&quot;progress&quot;</span><span class="p">:</span> <span class="n">job</span><span class="o">.</span><span class="n">progress</span><span class="p">}),</span> <span class="n">event</span><span class="o">=</span><span class="s2">&quot;job&quot;</span><span class="p">)</span>
+        <span class="k">yield</span> <span class="n">ServerSentEvent</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">&quot;queue&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">snapshots</span><span class="p">)}),</span> <span class="n">event</span><span class="o">=</span><span class="s2">&quot;tick&quot;</span><span class="p">)</span>
+
+<span class="n">response</span> <span class="o">=</span> <span class="n">sse_response</span><span class="p">(</span><span class="n">frames</span><span class="p">())</span>
 </code></pre></div>
 
 <h2 id="embedded-migrations">Embedded migrations<a class="headerlink" href="#embedded-migrations" title="Permanent link">&para;</a></h2>
