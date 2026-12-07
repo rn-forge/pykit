@@ -2262,7 +2262,7 @@ wheels = [
 
 [[package]]
 name = "rn-forge-auth"
-version = "0.2.4"
+version = "0.2.5"
 source = { editable = "packages/rn-forge-auth" }
 dependencies = [
     { name = "rn-forge-commons" },
@@ -2330,7 +2330,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-cli"
-version = "0.2.4"
+version = "0.2.5"
 source = { editable = "packages/rn-forge-cli" }
 dependencies = [
     { name = "rich" },
@@ -2390,7 +2390,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-commons"
-version = "0.10.5"
+version = "0.10.6"
 source = { editable = "packages/rn-forge-commons" }
 dependencies = [
     { name = "dacite" },
@@ -2619,7 +2619,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-django"
-version = "0.7.4"
+version = "0.7.5"
 source = { editable = "packages/rn-forge-django" }
 dependencies = [
     { name = "django" },
@@ -2751,7 +2751,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-fastapi"
-version = "0.5.6"
+version = "0.5.7"
 source = { editable = "packages/rn-forge-fastapi" }
 dependencies = [
     { name = "fastapi" },
@@ -2841,7 +2841,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-sqlalchemy"
-version = "0.2.7"
+version = "0.2.8"
 source = { editable = "packages/rn-forge-sqlalchemy" }
 dependencies = [
     { name = "rn-forge-commons" },
@@ -2981,7 +2981,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-web"
-version = "0.5.0"
+version = "0.5.1"
 source = { editable = "packages/rn-forge-web" }
 dependencies = [
     { name = "opentelemetry-api" },

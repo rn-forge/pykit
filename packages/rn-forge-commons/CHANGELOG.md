@@ -5,6 +5,8 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ## [Unreleased]
 
+## [0.10.6] - 2026-12-07
+
 ### Added
 
 - The replacement map bans `yaml`, `ruamel`, `tomlkit`, `markdown` and
