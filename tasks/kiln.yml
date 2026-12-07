@@ -4,9 +4,9 @@ version: "3"
 # kiln's own checks on this repository — the files it generates and the
 # standard's rules on the rest — run once, by `lint`. `doctor` is internal;
 # `diff` and `apply` are public, reached as `kiln:diff` and `kiln:apply`, and
-# pass their arguments through (`task kiln:diff -- --artifact Taskfile.yml`).
+# pass their arguments through (`task kiln:diff -- Taskfile.yml`).
 # `pin` pins a branch's newest commit, a tag or a SHA (`task kiln:pin -- <ref>`); with no argument it follows `track`.
-# `upgrade` pins, applies the new kiln's standard and pykit floors, and validates
+# `upgrade` pins, re-resolves the config, applies the new kiln's standard and pykit floors, and validates
 # (`task kiln:upgrade -- <ref>`, `FORCE=1` to keep a failing upgrade).
 
 tasks:
@@ -20,7 +20,7 @@ tasks:
         if: '[ -n "{{.KILN_DOCTOR_FULL}}" ]'
 
   diff:
-    desc: Show every generated file that differs from a fresh render, writing nothing. Pass --artifact <key or path> after `--` to limit it to one.
+    desc: Show every generated file that differs from a fresh render, writing nothing. Pass paths after `--` to limit it to those files.
     cmds:
       - '{{.KILN}} diff {{.CLI_ARGS}}'
 
@@ -32,10 +32,10 @@ tasks:
   pin:
     desc: Pin kiln to a branch's newest commit, a tag or a SHA and re-render with it. Pass it after `--`; with none, follow `track`.
     cmds:
-      - '{{.KILN}} pin{{if .CLI_ARGS}} --ref {{.CLI_ARGS}}{{end}}'
-      - 'uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@$({{.KILN}} pin --show)" kiln apply'
+      - '{{.KILN}} upgrade --pin-only{{if .CLI_ARGS}} {{.CLI_ARGS}}{{end}}'
+      - 'uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@$({{.KILN}} upgrade --show)" kiln apply'
 
   upgrade:
-    desc: Pin kiln to a ref after `--` (or follow `track`), apply the new kiln's standard, move the rn-forge ranges to its pin table and run `task validate`. A failure restores the previous pin, files and locks unless FORCE=1.
+    desc: Pin kiln to a ref after `--` (or follow `track`), re-resolve config.toml against the new kiln's defaults, apply its standard, move the rn-forge ranges to its pin table and run `task validate`. A failure restores the previous pin, files and locks unless FORCE=1.
     cmds:
-      - '{{.KILN}} repo-upgrade{{if .CLI_ARGS}} --ref {{.CLI_ARGS}}{{end}}{{if .FORCE}} --force{{end}}'
+      - '{{.KILN}} upgrade{{if .CLI_ARGS}} {{.CLI_ARGS}}{{end}}{{if .FORCE}} --force{{end}}'

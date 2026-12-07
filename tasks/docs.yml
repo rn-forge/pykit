@@ -39,4 +39,4 @@ tasks:
   generate:
     desc: Regenerate the docs' derived regions.
     cmds:
-      - '{{.KILN}} docs-generate .'
+      - '{{.KILN}} generate docs .'

@@ -91,7 +91,7 @@ scaffold = ["-q", "-m", "scaffold"]
 
 [tool.ruff.lint]
 # Bandit's checks, including the Django ones (S308, S703).
-extend-select = ["S"]
+extend-select = ["S", "TID251"]
 
 [tool.ruff.lint.isort]
 # ruff otherwise sorts these frameworks as first-party, after the rn_forge subpackages that share their names.
@@ -119,10 +119,80 @@ extend-immutable-calls = [
     "S310",
     "S603",
     "S607",
+    "TID251",
 ]
 # Repository tooling outside packages/, which is what the source scan covers.
 "conftest.py" = ["S"]
+"packages/rn-forge-cli/src/**" = ["TID251"]
+"packages/rn-forge-commons/src/**" = ["TID251"]
+"packages/rn-forge-tooling/src/**" = ["TID251"]
+"packages/rn-forge-devops/src/rn_forge/devops/requirements.py" = ["TID251"]
 
+[tool.ruff.lint.flake8-tidy-imports.banned-api."shutil.rmtree"]
+msg = "use rn_forge.commons.fs.paths.PathUtils.delete (rn-forge-commons >= 0.1.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."shutil.which"]
+msg = "use rn_forge.commons.runtime.commands.SubprocessRunner.which (rn-forge-commons >= 0.10.5)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."subprocess.run"]
+msg = "use rn_forge.commons.runtime.commands.SubprocessRunner.run (rn-forge-commons >= 0.10.5)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."subprocess.check_output"]
+msg = "use rn_forge.commons.runtime.commands.SubprocessRunner.run (rn-forge-commons >= 0.10.5)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."subprocess.call"]
+msg = "use rn_forge.commons.runtime.commands.SubprocessRunner.stream (rn-forge-commons >= 0.10.5)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."subprocess.check_call"]
+msg = "use rn_forge.commons.runtime.commands.SubprocessRunner.stream (rn-forge-commons >= 0.10.5)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."json.loads"]
+msg = "use rn_forge.commons.fs.documents.JsonUtils.load (rn-forge-commons >= 0.1.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."json.dumps"]
+msg = "use rn_forge.commons.fs.documents.JsonUtils.serialize (rn-forge-commons >= 0.1.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."tomllib.loads"]
+msg = "use rn_forge.commons.fs.documents.DocumentUtils.loads (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."tomllib.load"]
+msg = "use rn_forge.commons.fs.documents.DocumentUtils.read (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."tomlkit.load"]
+msg = "use rn_forge.commons.fs.documents.DocumentUtils.read_document (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."tomlkit.dump"]
+msg = "use rn_forge.commons.fs.documents.DocumentUtils.write_document (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."tomlkit.dumps"]
+msg = "use rn_forge.commons.fs.documents.DocumentUtils.serialize_document (rn-forge-commons >= 0.10.1)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."ruamel.yaml.YAML"]
+msg = "use rn_forge.commons.fs.documents.YamlUtils.load (rn-forge-commons >= 0.1.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."rich.markup.escape"]
+msg = "use rn_forge.commons.runtime.console.AppConsole.escape (rn-forge-commons >= 0.10.5)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."rich.console.Console"]
+msg = "use rn_forge.commons.runtime.console.AppConsole (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."verboselogs.VerboseLogger"]
+msg = "use rn_forge.commons.logging.logger.AppLogger (rn-forge-commons >= 0.1.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."verboselogs.install"]
+msg = "use rn_forge.commons.logging.logger.AppLogger.initialize (rn-forge-commons >= 0.1.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."dacite.from_dict"]
+msg = "use rn_forge.commons.lang.dataclasses.DataclassMixin.from_dict (rn-forge-commons >= 0.1.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."structlog.get_logger"]
+msg = "use rn_forge.commons.logging.structlog.StructLogger (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."httpx.AsyncClient"]
+msg = "use rn_forge.commons.integration.resilience.ResilientAsyncHttpClient (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."pydantic_settings.BaseSettings"]
+msg = "use rn_forge.commons.lang.settings.EnvSettings (rn-forge-commons >= 0.10.2)"
 [dependency-groups]
 dev = [
     { include-group = "workspace" },

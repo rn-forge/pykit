@@ -21,6 +21,11 @@ pytestmark = pytest.mark.unit
 # --- the cursor codec -----------------------------------------------------
 
 
+def test_a_non_serialisable_sort_value_raises_instead_of_encoding_its_repr():
+    with pytest.raises(TypeError):
+        encode_cursor((object(),), "a1")  # type: ignore[arg-type]
+
+
 def test_round_trip():
     token = encode_cursor(("2026-09-11T10:00:00Z",), "a1")
     assert_that(decode_cursor(token)).is_equal_to(

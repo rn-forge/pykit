@@ -5,6 +5,10 @@ Notable changes to `rn-forge-fastapi`, newest first, in the
 
 ## [Unreleased]
 
+### Changed
+
+- JSON bodies are parsed and serialized through `JsonUtils` instead of `json`.
+
 ## [0.5.6] - 2026-12-06
 
 ### Changed

@@ -8,7 +8,6 @@ timeout.
 from __future__ import annotations
 
 import html
-import json
 from collections.abc import Callable, Collection, Iterable, Mapping
 from typing import Any, Protocol, cast
 
@@ -16,6 +15,7 @@ from django.conf import settings
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.urls import URLPattern, path
 from django.views.decorators.http import require_GET
+from rn_forge.commons.fs.documents import JsonUtils
 from rn_forge.web import (
     LEGACY_LIVENESS_PATH,
     LIVENESS_PATH,
@@ -101,7 +101,7 @@ def index_view(request: HttpRequest) -> HttpResponse:
         "version": getattr(settings, "VERSION", None),
         "request": debug_request(request),
     }
-    pretty = html.escape(json.dumps(payload, indent=2, default=str))
+    pretty = html.escape(JsonUtils.serialize(payload, indent=2, default=str))
     return HttpResponse(
         (
             "<!doctype html>"

@@ -5,7 +5,6 @@ Requires the ``redis`` extra and Redis 6.2 or later.
 
 from __future__ import annotations
 
-import json
 import math
 import secrets
 from collections.abc import Callable
@@ -21,6 +20,7 @@ from rn_forge.auth.records import (
     transaction_from_record,
     transaction_to_record,
 )
+from rn_forge.commons.fs.documents import JsonUtils
 
 __all__ = [
     "RedisAuthorizationVersions",
@@ -65,7 +65,9 @@ class RedisTransactionStore:
         """Store *transaction* with ``SET ... EX``."""
         document = transaction_to_record(transaction)
         self._client.set(
-            self._prefix + transaction.id, json.dumps(document), ex=_seconds(ttl)
+            self._prefix + transaction.id,
+            JsonUtils.serialize(document, default=None),
+            ex=_seconds(ttl),
         )
 
     def consume(self, transaction_id: str) -> LoginTransaction | None:
@@ -73,7 +75,7 @@ class RedisTransactionStore:
         raw = _text(self._client.getdel(self._prefix + transaction_id))
         if raw is None:
             return None
-        document = cast("dict[str, Any]", json.loads(raw))
+        document = cast("dict[str, Any]", JsonUtils.load(raw))
         return transaction_from_record(document)
 
 
@@ -153,11 +155,11 @@ class RedisSessionStore:
 
 
 def _encode_session(session: SessionInfo) -> str:
-    return json.dumps(session_to_record(session))
+    return JsonUtils.serialize(session_to_record(session), default=None)
 
 
 def _decode_session(raw: str) -> SessionInfo:
-    document = cast("dict[str, Any]", json.loads(raw))
+    document = cast("dict[str, Any]", JsonUtils.load(raw))
     return session_from_record(document)
 
 

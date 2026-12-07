@@ -8,10 +8,10 @@ OpenAPI version.
 
 from __future__ import annotations
 
-import json
 from typing import Any, Final
 
 from fastapi.routing import APIRoute
+from rn_forge.commons.fs.documents import JsonUtils
 from rn_forge.web import (
     VALIDATION_ERROR,
     ProblemDetail,
@@ -77,7 +77,7 @@ def repair_problem_schema(
                 responses[status] = problem_response(VALIDATION_ERROR.status)
     add_problem_responses(schema, rows)
     if not any(
-        f"{_SCHEMA_REF_PREFIX}{name}" in json.dumps(paths)
+        f"{_SCHEMA_REF_PREFIX}{name}" in JsonUtils.serialize(paths, default=None)
         for name in _FASTAPI_VALIDATION_SCHEMAS
     ):
         for name in _FASTAPI_VALIDATION_SCHEMAS:
@@ -88,4 +88,6 @@ def repair_problem_schema(
 def _is_fastapi_validation_response(response: Any) -> bool:
     return isinstance(
         response, dict
-    ) and '"#/components/schemas/HTTPValidationError"' in json.dumps(response)
+    ) and '"#/components/schemas/HTTPValidationError"' in JsonUtils.serialize(
+        response, default=None
+    )

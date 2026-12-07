@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import json
 import time
 import traceback
 from collections.abc import Awaitable, Callable, Mapping
@@ -12,6 +11,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Literal, cast
 
+from rn_forge.commons.fs.documents import JsonUtils
 from rn_forge.commons.logging import AppLogger
 from rn_forge.commons.runtime.jobs import CancelToken, JobCancelled, JobRunner
 from rn_forge.sqlalchemy.jobs.models import (
@@ -389,7 +389,7 @@ class JobWorker:
                 )
                 return
             try:
-                json.dumps(result)
+                JsonUtils.serialize(result, default=None)
             except (TypeError, ValueError) as exc:
                 await self._finish(
                     job_id,

@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import json
 from typing import Any, Protocol, cast, runtime_checkable
 
 from django.core.files.uploadedfile import UploadedFile
 from django.http import HttpRequest
 from rest_framework.exceptions import ValidationError
 from rest_framework.request import Request
+from rn_forge.commons.fs.documents import JsonUtils
 from rn_forge.django.drf._typing import RequestProtocol
 
 __all__ = [
@@ -78,7 +78,7 @@ class RequestUtils:
             body = cast(bytes, getattr(django_request, "body", b""))
             if not body:
                 return {}
-            return cast(dict[str, Any], json.loads(body.decode()))
+            return cast(dict[str, Any], JsonUtils.load(body.decode()))
         return cast(dict[str, Any], cast(RequestProtocol, request).data)
 
     @staticmethod

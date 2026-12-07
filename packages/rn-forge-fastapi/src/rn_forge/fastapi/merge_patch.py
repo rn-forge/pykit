@@ -8,13 +8,13 @@ resource with :func:`merge_into`. Add :func:`merge_patch_openapi` as the route's
 
 from __future__ import annotations
 
-import json
 from collections.abc import Callable
 from typing import Any
 
 from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ValidationError
+from rn_forge.commons.fs.documents import JsonUtils
 from rn_forge.web import (
     MERGE_PATCH_MEDIA_TYPE,
     InvalidMergePatch,
@@ -61,7 +61,7 @@ def merge_into[M: BaseModel](model: type[M], current: object, body: bytes) -> M:
             location is prefixed with ``"body"``.
     """
     try:
-        patch = require_patch_object(json.loads(body))
+        patch = require_patch_object(JsonUtils.load(body.decode()))
     except ValueError:
         raise InvalidMergePatch() from None
     representation = model.model_validate(current, from_attributes=True).model_dump(

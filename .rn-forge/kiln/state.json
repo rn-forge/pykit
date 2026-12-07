@@ -106,7 +106,7 @@
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "1235a2f11d30a313a6243844929fab22b392c91fd1dea18805d52b288413ac18",
+      "content_hash": "f1dae4a4f805289ee4a41662b99c40ac5ccf6f49d468002bdc27dad69eee1551",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -138,7 +138,7 @@
     },
     "Taskfile.yml": {
       "begin_marker": null,
-      "content_hash": "6e44f0c4d6a1009e45e0bd3a610af3b765d529d190090946a58fe5c2d89b10e0",
+      "content_hash": "47409ad4c1f824ad0728dc5ca280c3980dfecce136f4de5257178fa087a22103",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -322,7 +322,7 @@
     },
     "mkdocs.yml": {
       "begin_marker": null,
-      "content_hash": "6431709887507d13e29869d1f50b7090d7b1e199349491221d22cc5df4da6d13",
+      "content_hash": "82ccf5a4b4cd3212afce3815f186de79319e889026c124d582739901575a6dab",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -354,7 +354,7 @@
     },
     "tasks/docs.yml": {
       "begin_marker": null,
-      "content_hash": "1eb3b5e164938111f8a07c27fc4fad1ccf0a0f3243a110f1ea3cbdc14e65e0b7",
+      "content_hash": "7bc5f92fc238ad0ee501b5f70cd745bb282fd6a86c9a1d6b585cb2945ab67685",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -362,7 +362,7 @@
     },
     "tasks/kiln.yml": {
       "begin_marker": null,
-      "content_hash": "0bcba660fb40a81139b1c912b8d44d9e618cba1da2e0cfc9dca30a64df10cebd",
+      "content_hash": "8cacf53b392e5f610d70ef1167b968df5216677061da07e40a17e175e2a4a35d",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -402,7 +402,7 @@
     }
   },
   "metadata": {
-    "config_hash": "02596c79cffcf25c293ff42edabdf33172724eb969480c7f68d96dbec800055f",
+    "config_hash": "a11e6472512a273d9079995f1654a4f11d309c4bbabf5ca62a4ff822d0a1b987",
     "config_provenance": {
       "archetype.python-lib.import_contracts": {
         "layer": "source",
@@ -521,7 +521,7 @@
       },
       "kiln.ref": {
         "layer": "repo",
-        "value": "9f1a603605fd2477079d4661ecd2fe6503d748d3"
+        "value": "1f2ce683d5eb3ecae8374a22db77e75cb15708f1"
       },
       "repository.archetype": {
         "layer": "flags",

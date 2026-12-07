@@ -5,6 +5,10 @@ Notable changes to `rn-forge-auth`, newest first, in the
 
 ## [Unreleased]
 
+### Changed
+
+- JSON is parsed and serialized through `JsonUtils` instead of `json`.
+
 ## [0.2.4] - 2026-12-06
 
 ### Changed

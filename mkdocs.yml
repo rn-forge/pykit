@@ -58,7 +58,7 @@ markdown_extensions:
         - name: mermaid
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
-# The nav below is derived by `kiln docs-generate` from docs/_areas.yml and
+# The nav below is derived by `task docs:generate` from docs/_areas.yml and
 # the tree — do not hand-edit between the markers; run `task docs:generate`
 # after adding a page. `task lint` fails on a stale nav.
 nav:
