@@ -299,6 +299,7 @@ nav:
               - F40.1 — Replacement map: specs/epics/E40-replacement-map-and-opportunity-skill/F40.1-replacement-map.md
               - F40.2 — Type re-exports: specs/epics/E40-replacement-map-and-opportunity-skill/F40.2-type-re-exports.md
               - F40.3 — Opportunity skill: specs/epics/E40-replacement-map-and-opportunity-skill/F40.3-opportunity-skill.md
+              - F40.4 — The document parsers are banned as whole modules: specs/epics/E40-replacement-map-and-opportunity-skill/F40.4-document-parser-module-bans.md
       - E41–E50:
           - E41 — Application error base:
               - specs/epics/E41-application-error-base/index.md
