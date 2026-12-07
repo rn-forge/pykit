@@ -22,7 +22,7 @@ Sonar issues on `main` are fixed or given a recorded reason.
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F42.1 — Kiln pin and dependency updates](../../specs/epics/E42-release-16-maintenance/F42.1-dependency-updates.md) | E42 | New |
+| [F42.1 — Kiln pin and dependency updates](../../specs/epics/E42-release-16-maintenance/F42.1-dependency-updates.md) | E42 | Active |
 | [F42.2 — Sonar debt](../../specs/epics/E42-release-16-maintenance/F42.2-sonar-debt.md) | E42 | Active |
 
 <!-- END derived scope -->

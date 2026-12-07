@@ -5,6 +5,10 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ## [Unreleased]
 
+### Changed
+
+- Requires `stamina>=26.2.0`.
+
 ## [0.10.5] - 2026-12-06
 
 ### Added
