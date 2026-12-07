@@ -238,7 +238,7 @@ class JobWorker:
         """
         async with self._sessions() as session:
             claimed = cast(
-                "CursorResult[Any]",
+                CursorResult[Any],
                 await session.execute(
                     update(Job)
                     .where(Job.id == job_id, Job.state == JobState.PENDING)
@@ -257,7 +257,7 @@ class JobWorker:
                 await self._after_terminal(snapshot)
                 return True
             flagged = cast(
-                "CursorResult[Any]",
+                CursorResult[Any],
                 await session.execute(
                     update(Job)
                     .where(Job.id == job_id, Job.state == JobState.RUNNING)
@@ -332,7 +332,7 @@ class JobWorker:
                 candidates = (await session.execute(query)).all()
                 for job_id, job_type, payload in candidates:
                     result = cast(
-                        "CursorResult[Any]",
+                        CursorResult[Any],
                         await session.execute(
                             update(Job)
                             .where(Job.id == job_id, Job.state == JobState.PENDING)
