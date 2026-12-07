@@ -244,8 +244,9 @@ class TestInstall:
 
         before = snapshot()
         monkeypatch.setattr(sys, "prefix", str(home.version_dir("1.0.0") / "venv"))
+        tool = product(source)
         with pytest.raises(AppException, match="running version") as caught:
-            install(product(source), home=home, force=True)
+            install(tool, home=home, force=True)
         assert "tool 1.0.0" in caught.value.message
         assert "another environment" in caught.value.message
         assert snapshot() == before

@@ -2,14 +2,15 @@
 
 |  |  |
 | -- | -- |
-| **State** | New |
+| **State** | Active |
+| **Start Date** | 2026-12-07 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
 | [F42.1 — Kiln pin and dependency updates](F42.1-dependency-updates.md) | New | release-16 | 2 New |
-| [F42.2 — Sonar debt](F42.2-sonar-debt.md) | New | release-16 | 2 New |
+| [F42.2 — Sonar debt](F42.2-sonar-debt.md) | Active | release-16 | 1 New · 1 Closed |
 
 <!-- END derived features -->
 
