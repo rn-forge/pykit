@@ -22,7 +22,7 @@ Sonar issues on `main` are fixed or given a recorded reason.
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F40.4 — The document parsers are banned as whole modules](../../specs/epics/E40-replacement-map-and-opportunity-skill/F40.4-document-parser-module-bans.md) | E40 | New |
+| [F40.4 — The document parsers are banned as whole modules](../../specs/epics/E40-replacement-map-and-opportunity-skill/F40.4-document-parser-module-bans.md) | E40 | Closed |
 | [F42.1 — Kiln pin and dependency updates](../../specs/epics/E42-release-16-maintenance/F42.1-dependency-updates.md) | E42 | Closed |
 | [F42.2 — Sonar debt](../../specs/epics/E42-release-16-maintenance/F42.2-sonar-debt.md) | E42 | Closed |
 

@@ -35,7 +35,8 @@ A file with no `[[replace]]` table is valid.
 - **An entry bans exactly what pykit covers.** A whole module is a `name` only
   when the wrapper covers everything a consumer needs from it. Otherwise each
   covered member is its own entry and the rest of the module stays allowed.
-  The map has no whole-module entry today.
+  The whole-module entries are `yaml`, `ruamel`, `tomlkit`, `markdown` and
+  `markdown_it`.
 - **Importable names only.** A raw method call such as `Path.write_text` cannot
   be banned as an import, so it is not an entry.
 

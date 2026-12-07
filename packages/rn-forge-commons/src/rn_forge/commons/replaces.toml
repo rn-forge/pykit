@@ -75,6 +75,36 @@ since = "0.1.0"
 distribution = "ruamel.yaml"
 
 [[replace]]
+name = "yaml"
+use = "rn_forge.commons.fs.documents.YamlUtils"
+since = "0.5.0"
+distribution = "PyYAML"
+
+[[replace]]
+name = "ruamel"
+use = "rn_forge.commons.fs.documents.YamlUtils"
+since = "0.5.0"
+distribution = "ruamel.yaml"
+
+[[replace]]
+name = "tomlkit"
+use = "rn_forge.commons.fs.documents.DocumentUtils"
+since = "0.5.0"
+distribution = "tomlkit"
+
+[[replace]]
+name = "markdown"
+use = "rn_forge.commons.text.markdown.MarkdownUtils"
+since = "0.7.0"
+distribution = "markdown"
+
+[[replace]]
+name = "markdown_it"
+use = "rn_forge.commons.text.markdown.MarkdownUtils"
+since = "0.7.0"
+distribution = "markdown-it-py"
+
+[[replace]]
 name = "rich.markup.escape"
 use = "rn_forge.commons.runtime.console.AppConsole.escape"
 since = "0.10.5"
