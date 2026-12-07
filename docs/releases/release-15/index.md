@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **Status** | in progress |
+| **Status** | shipped |
 | **Start Date** | 2026-12-04 |
+| **Finish Date** | 2026-12-06 |
 
 `rn-forge-commons` closes the gaps that make a consumer import `rich` or
 `subprocess` itself, found in the macsetup review
@@ -21,7 +22,8 @@ durable queue in `rn-forge-sqlalchemy`
 ([F17.6](../../specs/epics/E17-local-first-web-app-extraction/F17.6-durable-job-queue.md)).
 
 [Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md)
+[Release runbook](../../runbooks/releasing-packages.md) ·
+[Security evidence](security.md)
 
 ## Entry criteria
 
@@ -62,8 +64,8 @@ durable queue in `rn-forge-sqlalchemy`
 
 ## Progress
 
-E39, E40, E41 and F17.6 are closed, and the cut is done. Each version below is
-dated 2026-12-06:
+E39, E40, E41 and F17.6 are closed, the cut is done and the release is shipped.
+Each version below is dated 2026-12-06:
 
 | Package | Version | Reason |
 | -- | -- | -- |
@@ -76,14 +78,13 @@ dated 2026-12-06:
 | `rn-forge-django` | `0.7.4` | Requires `rn-forge-web>=0.5.0`. |
 | `rn-forge-fastapi` | `0.5.6` | Requires `rn-forge-web>=0.5.0` and `httpx>=0.29.0` for the `testing` extra. |
 
-Dependabot pull request [#53](https://github.com/rn-forge/pykit/pull/53) is
-taken at the cut: its floors are in the package manifests and `uv.lock` carries
-the versions. Pull request [#47](https://github.com/rn-forge/pykit/pull/47),
-which bumps `github/codeql-action/upload-sarif` in
-`.github/workflows/scorecard.yml`, is deferred until kiln's pin moves: kiln
-generates that file, so the pin moves with kiln, not by hand.
-
-Next is the owner's approval, the pull request to `main` and the merge.
+Dependabot pull request [#53](https://github.com/rn-forge/pykit/pull/53) was
+taken at the cut and is closed: its floors are in the package manifests and
+`uv.lock` carries the versions. Pull request
+[#47](https://github.com/rn-forge/pykit/pull/47), which bumps
+`github/codeql-action/upload-sarif` in `.github/workflows/scorecard.yml`, is
+deferred until kiln's pin moves: kiln generates that file, so the pin moves with
+kiln, not by hand.
 
 ## Commits
 
@@ -135,3 +136,37 @@ d5810d66 2026-12-04 Briefs: S39.1.1, S39.2.1
 - Each changed package is tagged on the remote and installs from PyPI.
 - No Dependabot pull request is open against `main`, or each open one is listed
   on this page as deferred with its reason.
+
+## Shipped
+
+Shipped 2026-12-06. Every feature in scope is closed. The pull request
+[#55](https://github.com/rn-forge/pykit/pull/55) merged into `main` as
+`8db94c1b`, and
+[run 47711212994](https://github.com/rn-forge/pykit/actions/runs/47711212994) at
+`8db94c1b` passed every job on its first attempt, including `release`,
+`verify-release`, `umbrella`, `sonar` and `docs`. The
+[security evidence](security.md) records each baseline control's result.
+
+PyPI serves these versions (200), each with a tag at `8db94c1b` and a published
+GitHub release carrying its wheel, sdist and SBOM:
+
+| Package | Version | Tag | Commit | Verification |
+| -- | -- | -- | -- | -- |
+| `rn-forge-commons` | `0.10.5` | `rn-forge-commons-v0.10.5` | `8db94c1b` | Installs from PyPI and imports `rn_forge.commons` on Python 3.15 |
+| `rn-forge-cli` | `0.2.4` | `rn-forge-cli-v0.2.4` | `8db94c1b` | Installs from PyPI and imports `rn_forge.cli` on Python 3.15 |
+| `rn-forge-tooling` | `0.5.1` | `rn-forge-tooling-v0.5.1` | `8db94c1b` | Installs from PyPI and imports `rn_forge.tooling` on Python 3.15 |
+| `rn-forge-web` | `0.5.0` | `rn-forge-web-v0.5.0` | `8db94c1b` | Installs from PyPI and imports `rn_forge.web` on Python 3.15 |
+| `rn-forge-sqlalchemy` | `0.2.7` | `rn-forge-sqlalchemy-v0.2.7` | `8db94c1b` | Installs from PyPI and imports `rn_forge.sqlalchemy` on Python 3.15 |
+| `rn-forge-auth` | `0.2.4` | `rn-forge-auth-v0.2.4` | `8db94c1b` | Installs from PyPI and imports `rn_forge.auth` on Python 3.15 |
+| `rn-forge-django` | `0.7.4` | `rn-forge-django-v0.7.4` | `8db94c1b` | Installs from PyPI and imports `rn_forge.django` on Python 3.15 |
+| `rn-forge-fastapi` | `0.5.6` | `rn-forge-fastapi-v0.5.6` | `8db94c1b` | Installs from PyPI and imports `rn_forge.fastapi` on Python 3.15 |
+
+`rn-forge-data` and `rn-forge-devops` did not change and keep their earlier
+versions. The `verify-release` job confirmed the remote tags and clean installs.
+Each released package's docs at
+`https://rn-forge.github.io/pykit/packages/rn-forge-<package>/latest/` are
+deployed from `8db94c1b`. Dependabot pull request
+[#53](https://github.com/rn-forge/pykit/pull/53) was taken at the cut and is
+closed; [#47](https://github.com/rn-forge/pykit/pull/47) stays deferred as
+described under Progress. The `release-15` umbrella tag is created by the first
+`main` run after this page says `shipped`.
