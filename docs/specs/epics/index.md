@@ -77,5 +77,6 @@ Jump to:
 | Epic | State | Features | Iterations |
 | -- | -- | -- | -- |
 | [E41 — Application error base](E41-application-error-base/index.md) | Closed | 1 Closed | release-15 |
+| [E42 — Release 16 maintenance](E42-release-16-maintenance/index.md) | New | 2 New | release-16 |
 
 <!-- END derived epics -->

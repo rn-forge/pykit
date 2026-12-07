@@ -303,6 +303,10 @@ nav:
           - E41 — Application error base:
               - specs/epics/E41-application-error-base/index.md
               - F41.1 — Problem error base: specs/epics/E41-application-error-base/F41.1-problem-error-base.md
+          - E42 — Release 16 maintenance:
+              - specs/epics/E42-release-16-maintenance/index.md
+              - F42.1 — Kiln pin and dependency updates: specs/epics/E42-release-16-maintenance/F42.1-dependency-updates.md
+              - F42.2 — Sonar debt: specs/epics/E42-release-16-maintenance/F42.2-sonar-debt.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md
