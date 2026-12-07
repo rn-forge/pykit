@@ -2275,7 +2275,8 @@ API. kiln reads it to ban the raw import in a consumer.</p>
 <li><strong>An entry bans exactly what pykit covers.</strong> A whole module is a <code>name</code> only
   when the wrapper covers everything a consumer needs from it. Otherwise each
   covered member is its own entry and the rest of the module stays allowed.
-  The map has no whole-module entry today.</li>
+  The whole-module entries are <code>yaml</code>, <code>ruamel</code>, <code>tomlkit</code>, <code>markdown</code> and
+  <code>markdown_it</code>.</li>
 <li><strong>Importable names only.</strong> A raw method call such as <code>Path.write_text</code> cannot
   be banned as an import, so it is not an entry.</li>
 </ul>
