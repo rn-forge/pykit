@@ -4,6 +4,8 @@ Coordinated package releases, newest first. Each package keeps its own version
 and tag; a release maps to an Azure DevOps Iteration Path. The
 [release runbook](../runbooks/releasing-packages.md) describes how to run one.
 
+- [Release 16 — kiln pin, dependency updates and Sonar debt](release-16/index.md)
+  — shipped
 - [Release 15 — Commons seams for consumers](release-15/index.md) — shipped
 - [Release 14 — Tool lifecycle under self](release-14/index.md) — shipped
 - [Release 13 — Explicit client errors](release-13/index.md) — shipped
