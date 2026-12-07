@@ -22,8 +22,8 @@ env:
 # this file alone. go-task passes these to each included file; a namespace file
 # that declared its own would shadow them.
 vars:
-  KILN: 'uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@1f2ce683d5eb3ecae8374a22db77e75cb15708f1" kiln'
-  DEVOPS: 'uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@1f2ce683d5eb3ecae8374a22db77e75cb15708f1" kiln-devops'
+  KILN: 'uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@b1cb7bc213af96cce81da496308b15502014aa54" kiln'
+  DEVOPS: 'uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@b1cb7bc213af96cce81da496308b15502014aa54" kiln-devops'
 
 includes:
   quality: tasks/quality.yml
@@ -116,7 +116,7 @@ tasks:
       - task: python:build
 
   version:
-    desc: Print one package's version (pass -- <package>), or every package's.
+    desc: Print one package's version (pass -- <package>), or every package's; or bump a package, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch|minor|major|x.y.z <package>).
     cmds:
       - task: python:version
 

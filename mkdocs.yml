@@ -90,6 +90,8 @@ nav:
       - Releasing packages: runbooks/releasing-packages.md
       - Adding a package: runbooks/adding-a-package.md
       - Recovering from drift: runbooks/recovering-from-drift.md
+      - Releasing — this repository's steps: runbooks/releasing-repo.md
+      - Releasing: runbooks/releasing.md
   - Releases: releases/index.md
   - Specs:
       - specs/index.md

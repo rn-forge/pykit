@@ -18,7 +18,7 @@
     },
     ".github/dependabot.yml": {
       "begin_marker": null,
-      "content_hash": "6a1c42ee9c77d38c05bc55ab1837999ef984581fbf57d968bdcd5cc069fdf5cf",
+      "content_hash": "8843e9a212d2d3cecfb6711fa51cf3e7e9c0a699d0269dca2f4377ee400b353c",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -74,7 +74,7 @@
     },
     ".github/workflows/scorecard.yml": {
       "begin_marker": null,
-      "content_hash": "c3cf70e24af6392093fbfc1bd911c347017adc67a2d4b098f4cc30c8d2019114",
+      "content_hash": "61bc0e8603ae4cbf163a731805bcfe2772fa93ca8f4d5427a3b75a12b9919aec",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -106,7 +106,7 @@
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "f1dae4a4f805289ee4a41662b99c40ac5ccf6f49d468002bdc27dad69eee1551",
+      "content_hash": "e437aecd5e71e7ddb1306ba01ab3950bb4a00dfe9143f6b3a9e01c406cf79a9f",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -138,7 +138,7 @@
     },
     "Taskfile.yml": {
       "begin_marker": null,
-      "content_hash": "47409ad4c1f824ad0728dc5ca280c3980dfecce136f4de5257178fa087a22103",
+      "content_hash": "fdc359d23392d2d23b3d5a250b12d409eed99f77cf630ec1d9555f04aa672635",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -288,6 +288,22 @@
       "kind": "seeded",
       "path": "docs/runbooks/recovering-from-drift.md"
     },
+    "docs/runbooks/releasing-repo.md": {
+      "begin_marker": null,
+      "content_hash": null,
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "seeded",
+      "path": "docs/runbooks/releasing-repo.md"
+    },
+    "docs/runbooks/releasing.md": {
+      "begin_marker": null,
+      "content_hash": "e6c5eb337e0aa7c5da684400569a2accd23656ade80976478f954f61733a866e",
+      "end_marker": null,
+      "key_paths": null,
+      "kind": "managed",
+      "path": "docs/runbooks/releasing.md"
+    },
     "docs/specs/_structure.md": {
       "begin_marker": null,
       "content_hash": "563d7f53ba0028f002bcdd7f46bbaaea959827ac8fcc074f852f978bf3f42036",
@@ -370,7 +386,7 @@
     },
     "tasks/python.yml": {
       "begin_marker": null,
-      "content_hash": "e27bb8fb5a00253672504a7305c26095cb4fabf6cc62e3ba7b77dbb9dbab7675",
+      "content_hash": "cbfd61ae42fa8b99cc974b998b2c158b4d4ab95cf22fecbfa52cddc8469d6d79",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -402,54 +418,54 @@
     }
   },
   "metadata": {
-    "config_hash": "a11e6472512a273d9079995f1654a4f11d309c4bbabf5ca62a4ff822d0a1b987",
+    "config_hash": "c15075addfa4a3b45abd19c4c27847ea67c2ad3e3d8dedb367697e4f5c04756c",
     "config_provenance": {
       "archetype.python-lib.import_contracts": {
-        "layer": "source",
+        "layer": "repo",
         "value": "own"
       },
       "archetype.python-lib.modules.packages/rn-forge-auth": {
-        "layer": "source",
+        "layer": "repo",
         "value": "rn_forge.auth"
       },
       "archetype.python-lib.modules.packages/rn-forge-cli": {
-        "layer": "source",
+        "layer": "repo",
         "value": "rn_forge.cli"
       },
       "archetype.python-lib.modules.packages/rn-forge-commons": {
-        "layer": "source",
+        "layer": "repo",
         "value": "rn_forge.commons"
       },
       "archetype.python-lib.modules.packages/rn-forge-data": {
-        "layer": "source",
+        "layer": "repo",
         "value": "rn_forge.data"
       },
       "archetype.python-lib.modules.packages/rn-forge-devops": {
-        "layer": "source",
+        "layer": "repo",
         "value": "rn_forge.devops"
       },
       "archetype.python-lib.modules.packages/rn-forge-django": {
-        "layer": "source",
+        "layer": "repo",
         "value": "rn_forge.django"
       },
       "archetype.python-lib.modules.packages/rn-forge-fastapi": {
-        "layer": "source",
+        "layer": "repo",
         "value": "rn_forge.fastapi"
       },
       "archetype.python-lib.modules.packages/rn-forge-sqlalchemy": {
-        "layer": "source",
+        "layer": "repo",
         "value": "rn_forge.sqlalchemy"
       },
       "archetype.python-lib.modules.packages/rn-forge-tooling": {
-        "layer": "source",
+        "layer": "repo",
         "value": "rn_forge.tooling"
       },
       "archetype.python-lib.modules.packages/rn-forge-web": {
-        "layer": "source",
+        "layer": "repo",
         "value": "rn_forge.web"
       },
       "archetype.python-lib.packages": {
-        "layer": "source",
+        "layer": "repo",
         "value": [
           "packages/rn-forge-commons",
           "packages/rn-forge-cli",
@@ -463,12 +479,18 @@
           "packages/rn-forge-auth"
         ]
       },
+      "archetype.python-lib.raw_imports": {
+        "layer": "repo",
+        "value": [
+          "packages/rn-forge-devops/src/rn_forge/devops/requirements.py"
+        ]
+      },
       "ci.checks.scorecard": {
-        "layer": "source",
+        "layer": "repo",
         "value": true
       },
       "ci.checks.umbrella-release": {
-        "layer": "source",
+        "layer": "repo",
         "value": true
       },
       "ci.doctor_full": {
@@ -492,7 +514,7 @@
         "value": "github"
       },
       "ci.release": {
-        "layer": "source",
+        "layer": "repo",
         "value": "pypi"
       },
       "ci.sonar": {
@@ -521,7 +543,11 @@
       },
       "kiln.ref": {
         "layer": "repo",
-        "value": "1f2ce683d5eb3ecae8374a22db77e75cb15708f1"
+        "value": "b1cb7bc213af96cce81da496308b15502014aa54"
+      },
+      "kiln.track": {
+        "layer": "repo",
+        "value": "feature/v1"
       },
       "repository.archetype": {
         "layer": "flags",
@@ -540,7 +566,7 @@
         "value": "rn-forge"
       },
       "schema_version": {
-        "layer": "source",
+        "layer": "defaults",
         "value": 1
       },
       "tasks.includes": {
@@ -548,113 +574,7 @@
         "value": []
       }
     },
-    "kiln_version": "0.1.0",
-    "scaffolded": [
-      ".python-version",
-      "CLAUDE.md",
-      "README.md",
-      "packages/rn-forge-auth/CHANGELOG.md",
-      "packages/rn-forge-auth/README.md",
-      "packages/rn-forge-auth/docs/changelog.md",
-      "packages/rn-forge-auth/docs/guides/usage.md",
-      "packages/rn-forge-auth/docs/index.md",
-      "packages/rn-forge-auth/docs/reference/api.md",
-      "packages/rn-forge-auth/mkdocs.yml",
-      "packages/rn-forge-auth/pyproject.toml",
-      "packages/rn-forge-auth/src/rn_forge/auth/__init__.py",
-      "packages/rn-forge-auth/src/rn_forge/auth/py.typed",
-      "packages/rn-forge-cli/CHANGELOG.md",
-      "packages/rn-forge-cli/README.md",
-      "packages/rn-forge-cli/docs/changelog.md",
-      "packages/rn-forge-cli/docs/guides/usage.md",
-      "packages/rn-forge-cli/docs/index.md",
-      "packages/rn-forge-cli/docs/reference/api.md",
-      "packages/rn-forge-cli/mkdocs.yml",
-      "packages/rn-forge-cli/pyproject.toml",
-      "packages/rn-forge-cli/src/rn_forge/cli/__init__.py",
-      "packages/rn-forge-cli/src/rn_forge/cli/py.typed",
-      "packages/rn-forge-commons/CHANGELOG.md",
-      "packages/rn-forge-commons/README.md",
-      "packages/rn-forge-commons/docs/changelog.md",
-      "packages/rn-forge-commons/docs/guides/usage.md",
-      "packages/rn-forge-commons/docs/index.md",
-      "packages/rn-forge-commons/docs/reference/api.md",
-      "packages/rn-forge-commons/mkdocs.yml",
-      "packages/rn-forge-commons/pyproject.toml",
-      "packages/rn-forge-commons/src/rn_forge/commons/__init__.py",
-      "packages/rn-forge-commons/src/rn_forge/commons/py.typed",
-      "packages/rn-forge-data/CHANGELOG.md",
-      "packages/rn-forge-data/README.md",
-      "packages/rn-forge-data/docs/changelog.md",
-      "packages/rn-forge-data/docs/guides/usage.md",
-      "packages/rn-forge-data/docs/index.md",
-      "packages/rn-forge-data/docs/reference/api.md",
-      "packages/rn-forge-data/mkdocs.yml",
-      "packages/rn-forge-data/pyproject.toml",
-      "packages/rn-forge-data/src/rn_forge/data/__init__.py",
-      "packages/rn-forge-data/src/rn_forge/data/py.typed",
-      "packages/rn-forge-devops/CHANGELOG.md",
-      "packages/rn-forge-devops/README.md",
-      "packages/rn-forge-devops/docs/changelog.md",
-      "packages/rn-forge-devops/docs/guides/usage.md",
-      "packages/rn-forge-devops/docs/index.md",
-      "packages/rn-forge-devops/docs/reference/api.md",
-      "packages/rn-forge-devops/mkdocs.yml",
-      "packages/rn-forge-devops/pyproject.toml",
-      "packages/rn-forge-devops/src/rn_forge/devops/__init__.py",
-      "packages/rn-forge-devops/src/rn_forge/devops/py.typed",
-      "packages/rn-forge-django/CHANGELOG.md",
-      "packages/rn-forge-django/README.md",
-      "packages/rn-forge-django/docs/changelog.md",
-      "packages/rn-forge-django/docs/guides/usage.md",
-      "packages/rn-forge-django/docs/index.md",
-      "packages/rn-forge-django/docs/reference/api.md",
-      "packages/rn-forge-django/mkdocs.yml",
-      "packages/rn-forge-django/pyproject.toml",
-      "packages/rn-forge-django/src/rn_forge/django/__init__.py",
-      "packages/rn-forge-django/src/rn_forge/django/py.typed",
-      "packages/rn-forge-fastapi/CHANGELOG.md",
-      "packages/rn-forge-fastapi/README.md",
-      "packages/rn-forge-fastapi/docs/changelog.md",
-      "packages/rn-forge-fastapi/docs/guides/usage.md",
-      "packages/rn-forge-fastapi/docs/index.md",
-      "packages/rn-forge-fastapi/docs/reference/api.md",
-      "packages/rn-forge-fastapi/mkdocs.yml",
-      "packages/rn-forge-fastapi/pyproject.toml",
-      "packages/rn-forge-fastapi/src/rn_forge/fastapi/__init__.py",
-      "packages/rn-forge-fastapi/src/rn_forge/fastapi/py.typed",
-      "packages/rn-forge-sqlalchemy/CHANGELOG.md",
-      "packages/rn-forge-sqlalchemy/README.md",
-      "packages/rn-forge-sqlalchemy/docs/changelog.md",
-      "packages/rn-forge-sqlalchemy/docs/guides/usage.md",
-      "packages/rn-forge-sqlalchemy/docs/index.md",
-      "packages/rn-forge-sqlalchemy/docs/reference/api.md",
-      "packages/rn-forge-sqlalchemy/mkdocs.yml",
-      "packages/rn-forge-sqlalchemy/pyproject.toml",
-      "packages/rn-forge-sqlalchemy/src/rn_forge/sqlalchemy/__init__.py",
-      "packages/rn-forge-sqlalchemy/src/rn_forge/sqlalchemy/py.typed",
-      "packages/rn-forge-tooling/CHANGELOG.md",
-      "packages/rn-forge-tooling/README.md",
-      "packages/rn-forge-tooling/docs/changelog.md",
-      "packages/rn-forge-tooling/docs/guides/usage.md",
-      "packages/rn-forge-tooling/docs/index.md",
-      "packages/rn-forge-tooling/docs/reference/api.md",
-      "packages/rn-forge-tooling/mkdocs.yml",
-      "packages/rn-forge-tooling/pyproject.toml",
-      "packages/rn-forge-tooling/src/rn_forge/tooling/__init__.py",
-      "packages/rn-forge-tooling/src/rn_forge/tooling/py.typed",
-      "packages/rn-forge-web/CHANGELOG.md",
-      "packages/rn-forge-web/README.md",
-      "packages/rn-forge-web/docs/changelog.md",
-      "packages/rn-forge-web/docs/guides/usage.md",
-      "packages/rn-forge-web/docs/index.md",
-      "packages/rn-forge-web/docs/reference/api.md",
-      "packages/rn-forge-web/mkdocs.yml",
-      "packages/rn-forge-web/pyproject.toml",
-      "packages/rn-forge-web/src/rn_forge/web/__init__.py",
-      "packages/rn-forge-web/src/rn_forge/web/py.typed",
-      "pyproject.toml"
-    ]
+    "kiln_version": "0.1.0"
   },
   "schema_version": "1"
 }

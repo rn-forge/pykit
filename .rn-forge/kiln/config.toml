@@ -1,7 +1,7 @@
 # The one hand-authored input kiln reads (kiln ADR-0004). Edit this, then run
 # `kiln apply`. Everything else under .rn-forge/kiln/ is kiln's.
 
-# The config schema this file was written for. `kiln config-upgrade`
+# The config schema this file was written for. `kiln upgrade`
 # raises it; do not edit it by hand.
 schema_version = 1
 
@@ -33,9 +33,15 @@ lifecycle = false
 
 # The kiln this repository pins. Absent until the first kiln release.
 [kiln]
-# A kiln release tag, `v<version>`; a branch only before kiln's first
-# release. `kiln apply` pins the dev dependency and the CI install to it.
-ref = "1f2ce683d5eb3ecae8374a22db77e75cb15708f1"
+# A kiln release tag, `v<version>`, or a full 40-character commit SHA.
+# `kiln apply` pins the dev dependency, the `uvx` commands and the CI install
+# to it. A branch name is refused.
+ref = "b1cb7bc213af96cce81da496308b15502014aa54"
+
+# The branch `ref`'s commit was taken from, for `kiln upgrade --pin-only` to move on from.
+# Only with a SHA `ref`.
+# Default: none.
+track = "feature/v1"
 
 # The `python-lib` archetype's settings.
 [archetype.python-lib]
@@ -56,16 +62,20 @@ packages = [
     "packages/rn-forge-auth",
 ]
 
+# Repository-relative file globs allowed to import a module that pykit
+# replaces, such as one process adapter. `kiln apply` renders each into ruff's
+# per-file ignores for TID251.
+# Default: [].
+raw_imports = [
+    "packages/rn-forge-devops/src/rn_forge/devops/requirements.py",
+]
+
 # Who writes the workspace's `.importlinter`: `kiln` renders it, `own`
 # leaves it to the repository. Changing it adds or stops managing the file on
 # `kiln apply`.
 # One of: "kiln", "own".
 # Default: "kiln".
 import_contracts = "own"
-
-# rn-forge-devops depends on no rn-forge package (ADR-0012), so it parses TOML
-# with tomllib directly.
-raw_imports = ["packages/rn-forge-devops/src/rn_forge/devops/requirements.py"]
 
 # The import module of a member whose name differs from its directory,
 # keyed by the member's path in `packages`. Changing it rewrites the member's
@@ -133,10 +143,11 @@ provider = "github"
 sonar = true
 
 # How a release is published: `tag-exists` tags the default branch, `pypi`
-# publishes a library to PyPI, `nx-dispatch` is the `node-lib` flow, and
+# publishes a library to PyPI, `nx-dispatch` is the `node-lib` flow, `npm` is
+# the `node-lib` flow that also publishes to npm by trusted publishing, and
 # `none` has no release job. Changing it rewrites the release workflow on
 # `kiln apply`.
-# One of: "tag-exists", "pypi", "nx-dispatch", "none".
+# One of: "tag-exists", "pypi", "nx-dispatch", "npm", "none".
 # Default: `tag-exists`; `nx-dispatch` for `node-lib`.
 release = "pypi"
 
