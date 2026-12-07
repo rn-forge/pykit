@@ -2,7 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **Status** | planned |
+| **Status** | shipped |
+| **Start Date** | 2026-12-07 |
+| **Finish Date** | 2026-12-07 |
 
 The kiln pin moves to kiln's current head, and the open Dependabot updates are
 taken ([E42](../../specs/epics/E42-release-16-maintenance/index.md)). The open
@@ -11,7 +13,8 @@ replacement map bans the five document parsers as whole modules
 ([F40.4](../../specs/epics/E40-replacement-map-and-opportunity-skill/F40.4-document-parser-module-bans.md)).
 
 [Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md)
+[Release runbook](../../runbooks/releasing-packages.md) ·
+[Security evidence](security.md)
 
 ## Entry criteria
 
@@ -40,8 +43,8 @@ None.
 
 ## Progress
 
-E42 and F40.4 are closed, and the cut is done. Each version below is dated
-2026-12-07:
+E42 and F40.4 are closed, the cut is done and the release is shipped. Each
+version below is dated 2026-12-07:
 
 | Package | Version | Reason |
 | -- | -- | -- |
@@ -53,17 +56,16 @@ E42 and F40.4 are closed, and the cut is done. Each version below is dated
 | `rn-forge-fastapi` | `0.5.7` | JSON goes through `JsonUtils`. |
 | `rn-forge-sqlalchemy` | `0.2.8` | JSON goes through `JsonUtils`. |
 
-Dependabot pull request [#57](https://github.com/rn-forge/pykit/pull/57) is
-taken: the `stamina` floor is `>=26.2.0` in `rn-forge-commons`, and `uv.lock` is
-at sqlalchemy 2.1.10 and stamina 26.2.0. The sqlalchemy floors stay `>=2.0`, as
-S42.1.2 decided. Pull request [#47](https://github.com/rn-forge/pykit/pull/47),
-which bumps `github/codeql-action/upload-sarif` from 4.39.3 to 4.39.5 in
+Dependabot pull request [#57](https://github.com/rn-forge/pykit/pull/57) was
+taken at the cut and is closed: the `stamina` floor is `>=26.2.0` in
+`rn-forge-commons`, and `uv.lock` is at sqlalchemy 2.1.10 and stamina 26.2.0.
+The sqlalchemy floors stay `>=2.0`, as S42.1.2 decided. Pull request
+[#47](https://github.com/rn-forge/pykit/pull/47), which bumps
+`github/codeql-action/upload-sarif` from 4.39.3 to 4.39.5 in
 `.github/workflows/scorecard.yml`, is deferred: kiln generates that file and
 kiln's head (75452fd3) still pins v4.39.3, so it moves with a later kiln pin.
 Sonar S5864 (`AaJNjDqRnnxvcmdShEpf`) is a false positive the owner marks in
 Sonar.
-
-Next is the owner's approval, the pull request to `main` and the merge.
 
 ## Commits
 
@@ -91,3 +93,44 @@ efad4b93 2026-12-07 E42 wave 1 briefs: S42.1.1, S42.1.2, S42.2.1
   on this page as deferred, with its reason.
 - `task docs:generate` leaves the working tree unchanged.
 - The main CI, including the Sonar gate, passes on the release's version bumps.
+
+## Shipped
+
+Shipped 2026-12-07. Every feature in scope is closed. The pull request
+[#58](https://github.com/rn-forge/pykit/pull/58) merged into `main` as
+`e0596ef9`, and
+[run 47895799134](https://github.com/rn-forge/pykit/actions/runs/47895799134) at
+`e0596ef9` passed every job on its first attempt, including `release`,
+`verify-release`, `umbrella`, `sonar` and `docs`. The
+[security evidence](security.md) records each baseline control's result.
+
+PyPI serves these versions, each with a tag at `e0596ef9` and a published GitHub
+release carrying its wheel, sdist and SBOM:
+
+| Package | Version | Tag | Commit | Verification |
+| -- | -- | -- | -- | -- |
+| `rn-forge-commons` | `0.10.6` | `rn-forge-commons-v0.10.6` | `e0596ef9` | Installs from PyPI and imports `rn_forge.commons` on Python 3.15 |
+| `rn-forge-cli` | `0.2.5` | `rn-forge-cli-v0.2.5` | `e0596ef9` | Installs from PyPI and imports `rn_forge.cli` on Python 3.15 |
+| `rn-forge-web` | `0.5.1` | `rn-forge-web-v0.5.1` | `e0596ef9` | Installs from PyPI and imports `rn_forge.web` on Python 3.15 |
+| `rn-forge-auth` | `0.2.5` | `rn-forge-auth-v0.2.5` | `e0596ef9` | Installs from PyPI and imports `rn_forge.auth` on Python 3.15 |
+| `rn-forge-django` | `0.7.5` | `rn-forge-django-v0.7.5` | `e0596ef9` | Installs from PyPI and imports `rn_forge.django` on Python 3.15 |
+| `rn-forge-fastapi` | `0.5.7` | `rn-forge-fastapi-v0.5.7` | `e0596ef9` | Installs from PyPI and imports `rn_forge.fastapi` on Python 3.15 |
+| `rn-forge-sqlalchemy` | `0.2.8` | `rn-forge-sqlalchemy-v0.2.8` | `e0596ef9` | Installs from PyPI and imports `rn_forge.sqlalchemy` on Python 3.15 |
+
+`rn-forge-data`, `rn-forge-devops` and `rn-forge-tooling` did not change and
+keep their earlier versions. The `verify-release` job confirmed the remote tags
+and clean installs; its log shows one failed PyPI install each for `auth`,
+`django`, `fastapi` and `sqlalchemy`, which are retries while the index caught
+up after the upload, not failures. Each released package's docs at
+`https://rn-forge.github.io/pykit/packages/rn-forge-<package>/latest/` are
+deployed from `e0596ef9`. Dependabot pull request
+[#57](https://github.com/rn-forge/pykit/pull/57) was taken at the cut and is
+closed; [#47](https://github.com/rn-forge/pykit/pull/47) stays deferred as
+described under Progress. The `release-16` umbrella tag is created by the first
+`main` run after this page says `shipped`.
+
+Once `rn-forge-commons` 0.10.6 was on PyPI, kiln's replacement map picked up
+F40.4's five whole-module bans, so `kiln doctor` found the root `pyproject.toml`
+stale. `task kiln:apply` added the `yaml`, `ruamel`, `tomlkit`, `markdown` and
+`markdown_it` TID251 entries in this shipped change, and `task lint` passes with
+them.

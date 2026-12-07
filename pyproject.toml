@@ -170,6 +170,21 @@ msg = "use rn_forge.commons.fs.documents.DocumentUtils.serialize_document (rn-fo
 [tool.ruff.lint.flake8-tidy-imports.banned-api."ruamel.yaml.YAML"]
 msg = "use rn_forge.commons.fs.documents.YamlUtils.load (rn-forge-commons >= 0.1.0)"
 
+[tool.ruff.lint.flake8-tidy-imports.banned-api.yaml]
+msg = "use rn_forge.commons.fs.documents.YamlUtils (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api.ruamel]
+msg = "use rn_forge.commons.fs.documents.YamlUtils (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api.tomlkit]
+msg = "use rn_forge.commons.fs.documents.DocumentUtils (rn-forge-commons >= 0.5.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api.markdown]
+msg = "use rn_forge.commons.text.markdown.MarkdownUtils (rn-forge-commons >= 0.7.0)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api.markdown_it]
+msg = "use rn_forge.commons.text.markdown.MarkdownUtils (rn-forge-commons >= 0.7.0)"
+
 [tool.ruff.lint.flake8-tidy-imports.banned-api."rich.markup.escape"]
 msg = "use rn_forge.commons.runtime.console.AppConsole.escape (rn-forge-commons >= 0.10.5)"
 
