@@ -58,7 +58,7 @@ markdown_extensions:
         - name: mermaid
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
-# The nav below is derived by `kiln docs-generate` from docs/_areas.yml and
+# The nav below is derived by `task docs:generate` from docs/_areas.yml and
 # the tree — do not hand-edit between the markers; run `task docs:generate`
 # after adding a page. `task lint` fails on a stale nav.
 nav:
@@ -299,10 +299,15 @@ nav:
               - F40.1 — Replacement map: specs/epics/E40-replacement-map-and-opportunity-skill/F40.1-replacement-map.md
               - F40.2 — Type re-exports: specs/epics/E40-replacement-map-and-opportunity-skill/F40.2-type-re-exports.md
               - F40.3 — Opportunity skill: specs/epics/E40-replacement-map-and-opportunity-skill/F40.3-opportunity-skill.md
+              - F40.4 — The document parsers are banned as whole modules: specs/epics/E40-replacement-map-and-opportunity-skill/F40.4-document-parser-module-bans.md
       - E41–E50:
           - E41 — Application error base:
               - specs/epics/E41-application-error-base/index.md
               - F41.1 — Problem error base: specs/epics/E41-application-error-base/F41.1-problem-error-base.md
+          - E42 — Release 16 maintenance:
+              - specs/epics/E42-release-16-maintenance/index.md
+              - F42.1 — Kiln pin and dependency updates: specs/epics/E42-release-16-maintenance/F42.1-dependency-updates.md
+              - F42.2 — Sonar debt: specs/epics/E42-release-16-maintenance/F42.2-sonar-debt.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md

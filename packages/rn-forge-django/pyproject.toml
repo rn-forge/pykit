@@ -1,6 +1,6 @@
 [project]
 name = "rn-forge-django"
-version = "0.7.4"
+version = "0.7.5"
 description = "Opinionated Django/DRF integration layer built on rn-forge-commons and rn-forge-web"
 readme = "README.md"
 authors = [{ name = "Rohit Narayanan", email = "rohit.nn@gmail.com" }]

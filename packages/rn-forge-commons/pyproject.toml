@@ -1,6 +1,6 @@
 [project]
 name = "rn-forge-commons"
-version = "0.10.5"
+version = "0.10.6"
 description = "Shared, framework-agnostic utilities for Python programming"
 readme = "README.md"
 authors = [{ name = "Rohit Narayanan", email = "rohit.nn@gmail.com" }]
@@ -27,7 +27,7 @@ dependencies = [
 [project.optional-dependencies]
 json = ["python-json-logger>=4.0.0"]
 structlog = ["structlog>=25.1.0"]
-resilience = ["purgatory>=3.0.2", "stamina>=25.2.0", "httpx>=0.28"]
+resilience = ["purgatory>=3.0.2", "stamina>=26.2.0", "httpx>=0.28"]
 otel = ["opentelemetry-instrumentation-logging>=0.64b0"]
 pydantic = ["pydantic>=2.12"]
 settings = ["pydantic-settings>=2.16.3"]
@@ -44,7 +44,7 @@ all = [
     "pydantic>=2.12",
     "pydantic-settings>=2.16.3",
     "python-json-logger>=4.0.0",
-    "stamina>=25.2.0",
+    "stamina>=26.2.0",
     "structlog>=25.1.0",
 ]
 

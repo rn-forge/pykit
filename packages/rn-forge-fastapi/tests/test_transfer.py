@@ -1126,7 +1126,7 @@ def test_batch_create_parses_the_body_off_the_event_loop(monkeypatch):
     real = json.loads
 
     def loads(data, *args, **kwargs):
-        if data == body:
+        if data == body.decode():
             parsed.append(threading.get_ident())
         return real(data, *args, **kwargs)
 

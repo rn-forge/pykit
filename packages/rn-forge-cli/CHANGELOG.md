@@ -5,6 +5,13 @@ Notable changes to `rn-forge-cli`, newest first, in the
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-07
+
+### Changed
+
+- `CliGroup.command` uses a PEP 695 type parameter instead of a module
+  `TypeVar`; no behaviour change.
+
 ## [0.2.4] - 2026-12-06
 
 ### Added

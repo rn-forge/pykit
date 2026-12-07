@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import base64
 import hashlib
-import json
 import secrets
 import threading
 import time
@@ -33,6 +32,7 @@ from urllib.parse import parse_qsl, unquote_plus, urlencode, urlsplit
 import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa
 from jwt.algorithms import RSAAlgorithm
+from rn_forge.commons.fs.documents import JsonUtils
 
 __all__ = ["FakeOidcProvider", "Faults", "RecordedRequest"]
 
@@ -114,7 +114,7 @@ class _Reply:
     ) -> _Reply:
         return cls(
             status,
-            json.dumps(body).encode(),
+            JsonUtils.serialize(body, default=None).encode(),
             (("Content-Type", _JSON), ("Cache-Control", "no-store"), *headers),
         )
 

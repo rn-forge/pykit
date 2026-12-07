@@ -91,3 +91,28 @@ def test_since_is_not_after_the_package_version(entries: list[dict[str, Any]]) -
 
 def test_file_is_importable_package_data() -> None:
     assert files("rn_forge.commons").joinpath("replaces.toml").is_file()
+
+
+def test_document_parsers_are_banned_as_whole_modules(
+    entries: list[dict[str, Any]],
+) -> None:
+    yaml_utils = "rn_forge.commons.fs.documents.YamlUtils"
+    markdown_utils = "rn_forge.commons.text.markdown.MarkdownUtils"
+    expected = [
+        ("yaml", yaml_utils, "0.5.0", "PyYAML"),
+        ("ruamel", yaml_utils, "0.5.0", "ruamel.yaml"),
+        (
+            "tomlkit",
+            "rn_forge.commons.fs.documents.DocumentUtils",
+            "0.5.0",
+            "tomlkit",
+        ),
+        ("markdown", markdown_utils, "0.7.0", "markdown"),
+        ("markdown_it", markdown_utils, "0.7.0", "markdown-it-py"),
+    ]
+    names = [entry["name"] for entry in entries]
+    start = names.index("ruamel.yaml.YAML") + 1
+    window = entries[start : start + len(expected)]
+    assert [
+        (e["name"], e["use"], e["since"], e.get("distribution")) for e in window
+    ] == expected

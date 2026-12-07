@@ -6,10 +6,10 @@ served over ASGI.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Awaitable, Callable, MutableMapping
 from typing import Any
 
+from rn_forge.commons.fs.documents import JsonUtils
 from rn_forge.web.exceptions import ContentTooLarge
 from rn_forge.web.problem import BLANK_TYPE, CONTENT_TOO_LARGE, PROBLEM_MEDIA_TYPE
 from rn_forge.web.tracing import TRACE_ID_KEY, current_trace_id
@@ -124,7 +124,7 @@ class BodySizeLimitMiddleware:
 
 async def _send_413(send: Send, path: str) -> None:
     """Send a minimal, framework-free 413 problem response."""
-    body = json.dumps(
+    body = JsonUtils.serialize(
         {
             "type": BLANK_TYPE,
             "title": CONTENT_TOO_LARGE.title,
@@ -132,7 +132,8 @@ async def _send_413(send: Send, path: str) -> None:
             "detail": "Request body exceeds the configured limit",
             "instance": path,
             TRACE_ID_KEY: current_trace_id(),
-        }
+        },
+        default=None,
     ).encode()
     await send(
         {

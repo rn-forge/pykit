@@ -13,10 +13,10 @@ fields, a terminal ``error`` frame, and a ``retry`` frame. It does not read
 ``Last-Event-ID``: the route does, and passes it to the event source.
 """
 
-import json
 from collections.abc import AsyncIterable, AsyncIterator, Mapping
 from typing import Final
 
+from rn_forge.commons.fs.documents import JsonUtils
 from rn_forge.fastapi.problem import Log
 from rn_forge.web import (
     ProblemRegistry,
@@ -120,7 +120,9 @@ async def _frames(
                     "trace_id": current_trace_id(),
                 },
             )
-        yield ServerSentEvent(event=_ERROR_EVENT, data=json.dumps(rendered.body))
+        yield ServerSentEvent(
+            event=_ERROR_EVENT, data=JsonUtils.serialize(rendered.body, default=None)
+        )
     finally:
         # Closing this generator does not close the source it is iterating.
         aclose = getattr(source, "aclose", None)

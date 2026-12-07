@@ -169,8 +169,9 @@ class TestParameterMarkers:
         def mixed(thing: Annotated[str, Option(), typer.Option()]) -> None:
             pass
 
+        register = app.command()
         with pytest.raises(AppException, match="thing"):
-            app.command()(mixed)
+            register(mixed)
 
 
 class TestCliAppIsAGroup:

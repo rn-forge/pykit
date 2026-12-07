@@ -11,13 +11,13 @@ reject an oversized page size with a 422 where AIP-158 clamps.
 from __future__ import annotations
 
 import base64
-import json
 from collections.abc import Collection
 from dataclasses import dataclass
 from typing import Any, Final, cast
 from urllib.parse import quote
 
 from pydantic import ConfigDict, Field
+from rn_forge.commons.fs.documents import JsonUtils
 from rn_forge.web.exceptions import InvalidCursor, InvalidOrderBy
 from rn_forge.web.models import WireModel
 
@@ -158,7 +158,9 @@ def encode_cursor(
     fields: dict[str, Any] = {_SORT_KEY: list(sort_keys), _ENTITY_ID: entity_id}
     if order_by:
         fields[_ORDER_BY] = order_by
-    payload = json.dumps(fields, separators=(",", ":"), sort_keys=True)
+    payload = JsonUtils.serialize(
+        fields, separators=(",", ":"), sort_keys=True, default=None
+    )
     return base64.urlsafe_b64encode(payload.encode()).decode()
 
 
@@ -174,7 +176,7 @@ def decode_cursor(raw: str) -> Cursor:
     """
     try:
         decoded = base64.urlsafe_b64decode(raw.encode())
-        payload = json.loads(decoded)
+        payload = JsonUtils.load(decoded.decode())
         sort_keys = payload[_SORT_KEY]
         if not isinstance(sort_keys, list) or not all(
             v is None or isinstance(v, str | int | float | bool)

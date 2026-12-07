@@ -5,6 +5,13 @@ Notable changes to `rn-forge-django`, newest first, in the
 
 ## [Unreleased]
 
+## [0.7.5] - 2026-12-07
+
+### Changed
+
+- Request-body parsing and the debug view serialize JSON through `JsonUtils`
+  instead of `json`.
+
 ## [0.7.4] - 2026-12-06
 
 ### Changed

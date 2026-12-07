@@ -5,6 +5,12 @@ Notable changes to `rn-forge-web`, newest first, in the
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-07
+
+### Changed
+
+- JSON is parsed and serialized through `JsonUtils` instead of `json`.
+
 ## [0.5.0] - 2026-12-06
 
 ### Added

@@ -5,6 +5,17 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ## [Unreleased]
 
+## [0.10.6] - 2026-12-07
+
+### Added
+
+- The replacement map bans `yaml`, `ruamel`, `tomlkit`, `markdown` and
+  `markdown_it` as whole modules.
+
+### Changed
+
+- Requires `stamina>=26.2.0`.
+
 ## [0.10.5] - 2026-12-06
 
 ### Added

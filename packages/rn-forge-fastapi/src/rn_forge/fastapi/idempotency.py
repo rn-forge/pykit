@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import functools
-import json
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Any, Concatenate
 
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse, Response
+from rn_forge.commons.fs.documents import JsonUtils
 from rn_forge.web import (
     IDEMPOTENCY_KEY_HEADER,
     SAFE_METHODS,
@@ -64,13 +64,15 @@ def idempotent[**P](
             async def execute() -> tuple[int, Mapping[str, Any]]:
                 response = await handler(request, *args, **kwargs)
                 executed.append(response)
-                return response.status_code, json.loads(bytes(response.body))
+                return response.status_code, JsonUtils.load(
+                    bytes(response.body).decode()
+                )
 
             body = None
             if request.method.upper() not in SAFE_METHODS:
                 try:
                     raw_body = await request.body()
-                    body = json.loads(raw_body) if raw_body else None
+                    body = JsonUtils.load(raw_body.decode()) if raw_body else None
                 except ValueError as exc:
                     raise HTTPException(400, "Request body is not valid JSON") from exc
             result = await run_idempotent_async(

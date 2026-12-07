@@ -35,9 +35,9 @@ The developer surface for this repo is exactly:
 | `task docs:serve` | Serve the docs site locally with live reload on http://127.0.0.1:8080. |
 | `task format` | Format Python code, TOML, YAML and Markdown prose in place. |
 | `task kiln:apply` | Re-render the generated files from .rn-forge/kiln/config.toml. Pass --dry-run, or --force \<path> to overwrite a drifted file, after `--`. |
-| `task kiln:diff` | Show every generated file that differs from a fresh render, writing nothing. Pass --artifact \<key or path> after `--` to limit it to one. |
+| `task kiln:diff` | Show every generated file that differs from a fresh render, writing nothing. Pass paths after `--` to limit it to those files. |
 | `task kiln:pin` | Pin kiln to a branch's newest commit, a tag or a SHA and re-render with it. Pass it after `--`; with none, follow `track`. |
-| `task kiln:upgrade` | Pin kiln to a ref after `--` (or follow `track`), apply the new kiln's standard, move the rn-forge ranges to its pin table and run `task validate`. A failure restores the previous pin, files and locks unless FORCE=1. |
+| `task kiln:upgrade` | Pin kiln to a ref after `--` (or follow `track`), re-resolve config.toml against the new kiln's defaults, apply its standard, move the rn-forge ranges to its pin table and run `task validate`. A failure restores the previous pin, files and locks unless FORCE=1. |
 | `task lint` | Every lint — Python, imports, Markdown, TOML and YAML formatting, kiln's checks (generated files, task layout, CI, dependencies, docs), workflow security, dependency vulnerabilities, dependency licences. |
 | `task setup` | Install the project and its dev + docs dependency groups. |
 | `task sonar:local` | Run the coverage tests and scan the checked-out branch on SonarCloud, awaiting the quality gate. Needs SONAR_TOKEN and sonar-scanner on PATH; pass --dry-run after -- to print the commands. |
@@ -86,11 +86,11 @@ Every path kiln writes or reads has exactly one of these kinds:
 | -- | -- | -- | -- | -- |
 | **managed** | kiln | `kiln apply` | the file's SHA-256 | `generated`: drift if the file differs |
 | **block** | kiln (the fence); repo (the rest of the file) | `kiln apply` | the body's SHA-256 and the markers | `generated`: drift if the body differs |
-| **derived region** | kiln (the fence); repo (the rest of the file) | `kiln docs-generate`, and `kiln new` | nothing | `docs-generate`: stale if regenerating it from the repo's inputs differs |
+| **derived region** | kiln (the fence); repo (the rest of the file) | `task docs:generate`, and `kiln new` | nothing | `docs-generate`: stale if regenerating it from the repo's inputs differs |
 | **seeded** | repo, after the first write | `kiln apply`, once, when absent | creation only | nothing, including presence |
 | **scaffolded** | repo | `kiln new`'s scaffold step, once | its path, in `metadata.scaffolded`, by `kiln new` only | nothing |
 | **repo** | repo | never kiln | nothing | the repo's own tasks |
-| **input** | repo | the owner, or `kiln config-update` | the hash of its parsed content, as `config_hash` | nothing compares it; `kiln apply` re-renders from it |
+| **input** | repo | the owner, or `task kiln:upgrade` | the hash of its parsed content, as `config_hash` | nothing compares it; `kiln apply` re-renders from it |
 | **baseline** | kiln | `kiln apply` | — (it is the record; it never hashes itself) | `generated` reads it |
 | **derived data** | kiln | kiln, at run time | nothing | nothing; gitignored |
 
@@ -132,7 +132,9 @@ Seeded here: `README.md`, `docs/_areas.yml`, `docs/_structure.md`, each area's
 Repo-owned: `pyproject.toml`, `src/`, `tests/` and `scripts/**`. After
 scaffolding, doctor ignores their content and the content and presence of seeded
 files. Repository validation tasks may check these independently. Only managed
-files and fenced blocks remain kiln's responsibility.
+files and fenced blocks remain kiln's responsibility. The one exception is
+`pyproject.toml`'s ruff `TID251` keys (§4), which `kiln apply` rewrites and
+`kiln doctor`'s `banned-api` checks.
 
 Adding a package means adding it to `[archetype.python-lib] packages` in
 `.rn-forge/kiln/config.toml` and running `kiln apply` — the release matrix and
@@ -176,7 +178,7 @@ The dependency source is config: `git` + ref, which is CI-capable, or a local
 `path`, which is not. `kiln doctor`'s `rn-forge-deps` check enforces required,
 allowed and pinned-or-ranged, accepts a branch or path source with a warning,
 and refuses one in a publish job. A breaking pykit release is
-`kiln config upgrade --apply`, not a template change.
+`task kiln:upgrade`, not a template change.
 
 kiln is not a dependency. `[kiln] ref` in `config.toml` pins it, and `task` runs
 it with `uvx` in its own environment (kiln ADR-0006). A repository's lock holds
@@ -190,7 +192,9 @@ not edit the ref by hand: `task kiln:apply` would then run the old kiln.
 
 A new kiln can raise the rn-forge floors, which `task kiln:pin` does not take,
 because `pyproject.toml` is this repository's own. Run
-`task kiln:upgrade -- <ref>` instead. The kiln at that ref pins itself, applies
+`task kiln:upgrade -- <ref>` instead. The kiln at that ref pins itself,
+re-resolves `config.toml` against its own defaults (a key edited here is kept as
+an override, and a config from an older `schema_version` is migrated), applies
 its standard, rewrites every rn-forge range to its pin table, prints the release
 notes in between, and runs `task setup` and `task validate`. It needs a clean
 working tree. A failure restores the previous pin, files and locks;
@@ -211,6 +215,16 @@ repo may import. Every other rn-forge component — kiln included — is a
 subprocess or nothing. Workspace packages are also independent of each other,
 because they are released separately. `.importlinter` states both as contracts
 and `task lint` runs them.
+
+The second half of the boundary is ruff's `TID251`. `kiln apply` renders a
+`banned-api` table from the replacement maps that `rn-forge-commons`,
+`rn-forge-cli` and `rn-forge-tooling` ship, keeping only the entries whose
+replacement the repository's declared floors already include, so a ban never
+gets ahead of the pykit the repository is guaranteed to have. Each message names
+the replacement. Tests are exempt; in pykit's own workspace, each provider
+member is exempt in its own source directory. A file that must import a replaced
+module directly, such as one process adapter, is listed in the archetype table's
+`raw_imports`.
 
 ## 5. What CI checks, and what it does not
 
@@ -267,10 +281,9 @@ nothing checks them.
 resolved once: `kiln new --config <path|git-url[@ref]>` deep-merges kiln
 defaults, each source layer and flags — lists replace — and records a `git+`
 source in a `[source]` table; a local file is read and not recorded.
-`kiln apply` and `kiln doctor` read only the committed file.
-`kiln config update` re-resolves the source with the running kiln,
-`kiln config upgrade` with a newer one; each changes nothing without `--apply`,
-and keeps a key edited here as a repo override.
+`kiln apply` and `kiln doctor` read only the committed file. `task kiln:upgrade`
+re-resolves the source with the kiln it moves to, and keeps a key edited here as
+a repo override.
 
 ## 9. kiln's architecture baseline
 

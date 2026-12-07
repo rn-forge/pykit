@@ -1,6 +1,5 @@
 """Checks and validates a batch request body: the guards and the threaded JSON route."""
 
-import json
 from collections.abc import Callable, Coroutine, Mapping, Sequence
 from typing import Annotated, Any, cast
 
@@ -17,6 +16,7 @@ from pydantic import (
     ValidationError,
     create_model,
 )
+from rn_forge.commons.fs.documents import JsonUtils
 from rn_forge.web import (
     NULL_FIELD_DETAIL,
     REQUIRED_FIELD_DETAIL,
@@ -133,7 +133,9 @@ class ThreadedJsonRequest(Request):
 
     async def json(self) -> Any:
         if not hasattr(self, "_json"):
-            self._json = await run_in_threadpool(json.loads, await self.body())
+            self._json = await run_in_threadpool(
+                JsonUtils.load, (await self.body()).decode()
+            )
         return self._json
 
 

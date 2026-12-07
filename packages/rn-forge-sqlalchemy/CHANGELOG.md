@@ -5,6 +5,13 @@ Notable changes to `rn-forge-sqlalchemy`, newest first, in the
 
 ## [Unreleased]
 
+## [0.2.8] - 2026-12-07
+
+### Changed
+
+- The job worker checks that a result is JSON serialisable through `JsonUtils`
+  instead of `json`.
+
 ## [0.2.7] - 2026-12-06
 
 ### Added

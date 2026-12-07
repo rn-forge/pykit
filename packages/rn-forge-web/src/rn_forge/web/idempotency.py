@@ -8,11 +8,11 @@ completed key replays its stored response.
 from __future__ import annotations
 
 import hashlib
-import json
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Final, Protocol, runtime_checkable
 
+from rn_forge.commons.fs.documents import JsonUtils
 from rn_forge.commons.lang.dataclasses import DataclassMixin
 from rn_forge.web.exceptions import (
     IdempotencyKeyInFlight,
@@ -72,7 +72,9 @@ def request_hash(body: Any) -> str:
     Returns:
         The hash as a lowercase hex digest.
     """
-    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), default=str)
+    canonical = JsonUtils.serialize(
+        body, sort_keys=True, separators=(",", ":"), default=str
+    )
     return hashlib.sha256(canonical.encode()).hexdigest()
 
 

@@ -8,7 +8,7 @@ import re
 from collections.abc import Callable, Mapping, Sequence
 from enum import IntEnum
 from pathlib import Path
-from typing import Any, Self, TypeVar
+from typing import Any, Self
 
 import typer
 from rich.errors import StyleSyntaxError
@@ -36,8 +36,6 @@ from typer._click.core import ParameterSource
 from typer._click.exceptions import ClickException, UsageError
 
 __all__ = ["CliApp", "CliGroup", "ExitCode", "run"]
-
-_F = TypeVar("_F", bound=Callable[..., Any])
 
 _LOGGER = AppLogger.get_logger(__name__)
 
@@ -185,7 +183,9 @@ class CliGroup(typer.Typer):
         typer_kwargs.setdefault("pretty_exceptions_show_locals", False)
         super().__init__(help=help, **typer_kwargs)
 
-    def command(self, name: str | None = None, **kwargs: Any) -> Callable[[_F], _F]:
+    def command[F: Callable[..., Any]](
+        self, name: str | None = None, **kwargs: Any
+    ) -> Callable[[F], F]:
         """Register a command, translating ``Option``/``Argument`` markers.
 
         Takes the arguments of :meth:`typer.Typer.command` and returns the
@@ -196,7 +196,7 @@ class CliGroup(typer.Typer):
         """
         register = super().command(name, **kwargs)
 
-        def decorator(func: _F) -> _F:
+        def decorator(func: F) -> F:
             register(translate(func))
             return func
 

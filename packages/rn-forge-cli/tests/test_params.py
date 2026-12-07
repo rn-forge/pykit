@@ -105,5 +105,6 @@ class TestRejected:
         def both(thing: Annotated[str, Option(), Argument()]) -> None:
             pass
 
+        register = app.command()
         with pytest.raises(AppException, match="thing"):
-            app.command()(both)
+            register(both)

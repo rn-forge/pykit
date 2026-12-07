@@ -8,7 +8,6 @@ raises :class:`~rn_forge.auth.flow.LoginFailed` with code ``login_failed``.
 from __future__ import annotations
 
 import html
-import json
 import secrets
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
@@ -26,6 +25,7 @@ from rn_forge.auth.identity import (
     ProviderKind,
     SessionInfo,
 )
+from rn_forge.commons.fs.documents import JsonUtils
 
 __all__ = [
     "DevelopmentAccount",
@@ -48,7 +48,9 @@ def json_string_fields(body: bytes | str) -> dict[str, str]:
         or a document that is not an object.
     """
     try:
-        document: object = json.loads(body)
+        document: object = JsonUtils.load(
+            body.decode() if isinstance(body, bytes) else body
+        )
     except ValueError:
         return {}
     if not isinstance(document, dict):
