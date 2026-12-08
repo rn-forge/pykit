@@ -8,7 +8,7 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F43.1 — `console.select` picks from a list with the arrow keys](F43.1-console-select.md) | New | — | 1 New |
+| [F43.1 — `console.select` picks from a list with the arrow keys](F43.1-console-select.md) | New | release-17 | 1 New |
 
 <!-- END derived features -->
 

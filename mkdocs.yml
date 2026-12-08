@@ -315,6 +315,9 @@ nav:
           - E43 — Interactive choice:
               - specs/epics/E43-interactive-choice/index.md
               - F43.1 — `console.select` picks from a list with the arrow keys: specs/epics/E43-interactive-choice/F43.1-console-select.md
+          - E44 — Typer-free command context:
+              - specs/epics/E44-typer-free-command-context/index.md
+              - F44.1 — Command options and usage errors without `typer`: specs/epics/E44-typer-free-command-context/F44.1-cli-context-without-typer.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md

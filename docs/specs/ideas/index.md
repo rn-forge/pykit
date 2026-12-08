@@ -23,7 +23,6 @@ deleted. A dropped idea is deleted too.
 | money-minor-units | Integer minor-unit money helpers: `to_minor` and `from_minor` over `Decimal`, refusing `float` and excess precision, with ISO 4217 exponents from a maintained source such as Babel. Waits for a second application that stores money. | E32 review, owner 2026-11-22 |
 | tenant-scoped-queries | A repository or `with_loader_criteria` helper in `rn-forge-sqlalchemy` that adds a tenant-column filter to every query and returns `None` for another tenant's id. Waits for a second multi-tenant SQLAlchemy application. | E32 review, owner 2026-11-22 |
 | [audited-saga-steps](#audited-saga-steps) | A helper for a multi-step operation whose steps each record their inverse before acting and undo newest first as one batch, run inside an F17.6 job. Waits for a second application after Apollo, likely PhotoTidy, that needs the same shape. | F15.5 review, owner 2026-12-06 |
-| [cli-context-without-typer](#cli-context-without-typer) | Let a command built on `rn_forge.cli` reach its `CliOptions` and raise a usage error without importing `typer`: re-export `Context` (or offer a context-free `CliOptions.current()` accessor) and a usage error that `CliApp` maps to exit 2. kiln's import contract forbids `typer` in a python-tool's product code, so today such a tool cannot call `CliOptions.from_context`. | macsetup F4.7, owner 2026-12-07 |
 
 ## model-vocabulary
 
@@ -137,20 +136,3 @@ batch id per user action, undo newest first) and its ADR-0017 inbox promotion
 succeeds, undo reverses) are a saga with compensations in one process. This is
 the orchestration the owner raised for F15.5; it needs no broker. Taken up, it
 would build on F17.6's job context rather than on messaging.
-
-## cli-context-without-typer
-
-macsetup needs `CliOptions.from_context(ctx, json_output=json).apply(ctx)` in
-four commands, so that a root `--quiet` with a command `--json` is refused as
-mutually exclusive. It also needs `--force` with `--reset` in `brew relay`
-raised as a usage error instead of a console message and `SystemExit`.
-
-It cannot do either today. `rn_forge.cli` exports no `Context`, and
-`typer.BadParameter` is the only usage error `CliApp` maps to exit 2. kiln's
-`frameworks-come-from-rn-forge` contract forbids `typer` and `click` in product
-code, and a python-tool repo cannot own or relax its contracts.
-
-Two shapes would fix it: re-export `Context` and a `UsageError` from
-`rn_forge.cli`, or add a context-free accessor that reads the current Click
-context inside `rn_forge.cli`. Waits for nothing beyond the owner taking it up;
-macsetup's F4.7 is deferred on it.

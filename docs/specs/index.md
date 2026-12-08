@@ -11,6 +11,7 @@ Backlog sections below are derived from the epic, feature and release pages by
 
 | Release | Status | Features |
 | -- | -- | -- |
+| [Release 17 — Approving changes, menus and Typer-free command context](../releases/release-17/index.md) | planned | 4 New |
 | [Release 16 — kiln pin, dependency updates and Sonar debt](../releases/release-16/index.md) | shipped (2026-12-07) | 3 Closed |
 | [Release 15 — Commons seams for consumers](../releases/release-15/index.md) | shipped (2026-12-06) | 8 Closed |
 | [Release 14 — Tool lifecycle under self](../releases/release-14/index.md) | shipped (2026-12-03) | 4 Closed |
@@ -31,14 +32,6 @@ Backlog sections below are derived from the epic, feature and release pages by
 ## Backlog
 
 Features with no Iteration, by State and epic.
-
-### New
-
-| Epic | Features |
-| -- | -- |
-| [E15 — Package boundaries](epics/E15-package-boundaries/index.md) | [F15.8](epics/E15-package-boundaries/F15.8-tooling-is-the-tool-blueprint.md) |
-| [E18 — kiln extraction](epics/E18-kiln-extraction/index.md) | [F18.8](epics/E18-kiln-extraction/F18.8-approving-blocking-changes.md) |
-| [E43 — Interactive choice](epics/E43-interactive-choice/index.md) | [F43.1](epics/E43-interactive-choice/F43.1-console-select.md) |
 
 ### Deferred
 
