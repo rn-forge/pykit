@@ -2,13 +2,15 @@
 
 |  |  |
 | -- | -- |
-| **State** | New |
+| **State** | Closed |
+| **Start Date** | 2026-12-08 |
+| **Closed Date** | 2026-12-08 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F44.1 — Command options and usage errors without `typer`](F44.1-cli-context-without-typer.md) | New | release-17 | 1 New |
+| [F44.1 — Command options and usage errors without `typer`](F44.1-cli-context-without-typer.md) | Closed | release-17 | 1 Closed |
 
 <!-- END derived features -->
 

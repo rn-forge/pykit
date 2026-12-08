@@ -172,6 +172,46 @@ class TestCliApp:
         assert result.exit_code == 0
         assert seen["opts"] == CliOptions(quiet=True, json_output=False)
 
+    def test_current_merges_root_and_command_flags(self) -> None:
+        app = CliApp("testapp")
+        seen: dict[str, CliOptions] = {}
+
+        @app.command()
+        def hello() -> None:
+            seen["opts"] = CliOptions.current(dry_run=True)
+
+        result = runner.invoke(app, ["--quiet", "hello"])
+        assert result.exit_code == 0
+        assert seen["opts"] == CliOptions(quiet=True, dry_run=True)
+
+    def test_current_then_apply_refuses_quiet_with_json(self) -> None:
+        app = CliApp("testapp")
+
+        @app.command()
+        def hello() -> None:
+            CliOptions.current(json_output=True).apply()
+
+        result = runner.invoke(app, ["--quiet", "hello"])
+        assert result.exit_code == 2
+        assert "--quiet and --json are mutually exclusive" in result.output
+
+    def test_apply_without_ctx_persists_on_the_current_context(self) -> None:
+        app = CliApp("testapp")
+        seen: dict[str, CliOptions] = {}
+
+        @app.command()
+        def hello() -> None:
+            CliOptions.current(dry_run=True).apply()
+            seen["opts"] = CliOptions.current()
+
+        result = runner.invoke(app, ["hello"])
+        assert result.exit_code == 0
+        assert seen["opts"] == CliOptions(dry_run=True)
+
+    def test_current_outside_a_command_raises(self) -> None:
+        with pytest.raises(RuntimeError):
+            CliOptions.current()
+
 
 # -- parse_overrides ---------------------------------------------------------
 

@@ -33,11 +33,25 @@ from typer._click.core import ParameterSource
 # classes and an `except click.UsageError` never fires. These are the ones a
 # Typer command actually raises. The import is private, which is the cost of
 # Typer not re-exporting them; the `typer>=0.26.8` floor is what pins it.
-from typer._click.exceptions import ClickException, UsageError
+from typer._click.exceptions import ClickException
+from typer._click.exceptions import UsageError as typer_usage_error
+from typer._click.globals import get_current_context
 
-__all__ = ["CliApp", "CliGroup", "ExitCode", "run"]
+__all__ = ["CliApp", "CliGroup", "ExitCode", "UsageError", "run"]
 
 _LOGGER = AppLogger.get_logger(__name__)
+
+
+class UsageError(typer_usage_error):
+    """A refused flag combination or argument; exits with :attr:`ExitCode.USAGE`.
+
+    Click prints the running command's usage line before the message. Outside a
+    running command the error carries no context.
+    """
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message, ctx=get_current_context(silent=True))
+
 
 _BRACKET_GROUP = re.compile(r"\[([^\[\]]*)\]")
 
@@ -99,7 +113,7 @@ class ExitCode(IntEnum):
             return error.exit_code
         if isinstance(error, SystemExit):
             return 0 if error.code is None else int(error.code)
-        if isinstance(error, UsageError):
+        if isinstance(error, typer_usage_error):
             return cls.USAGE
         if isinstance(error, ClickException):
             return error.exit_code

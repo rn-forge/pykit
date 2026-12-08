@@ -5,6 +5,14 @@ Notable changes to `rn-forge-cli`, newest first, in the
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-08
+
+### Added
+
+- `CliOptions.current`, which returns the options for the running command
+  without a `Context`, the optional `ctx` on `CliOptions.apply`, and
+  `UsageError`, which exits with `ExitCode.USAGE`.
+
 ## [0.2.5] - 2026-12-07
 
 ### Changed

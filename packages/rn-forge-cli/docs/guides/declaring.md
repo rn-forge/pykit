@@ -97,6 +97,29 @@ target = "agentkit.commands:repo_app"
 The root's options and exit codes apply to the group's commands, and `Option`
 and `Argument` markers work on them.
 
+## Refusing a flag combination
+
+A command reads the standard flags and refuses a combination without a `Context`
+or an import from `typer`. `UsageError` exits with code 2 and prints the
+command's usage line before the message.
+
+```python
+from rn_forge.cli import CliGroup, CliOptions, JsonOption, UsageError
+
+repo_app = CliGroup(help="Act on a git repository.")
+
+
+@repo_app.command("sync")
+def repo_sync(
+    json: JsonOption = False, force: bool = False, reset: bool = False
+) -> None:
+    CliOptions.current(json_output=json).apply()
+    if force and reset:
+        raise UsageError("--force and --reset are mutually exclusive")
+```
+
+`CliOptions.apply` itself refuses `--quiet` together with `--json`.
+
 ## The whole of `cli.py`
 
 ```python

@@ -89,6 +89,20 @@ class TestRun:
     def test_a_system_exit_code_is_returned_not_raised(self, app):
         assert run(app, ["leave"]) == 4
 
+    def test_usage_error_exits_2(self, capsys):
+        from rn_forge.cli import UsageError
+
+        demo = CliApp("demo")
+
+        @demo.command()
+        def boom() -> None:
+            raise UsageError("--force and --reset are mutually exclusive")
+
+        assert run(demo, ["boom"]) == ExitCode.USAGE
+        err = capsys.readouterr().err
+        assert "--force and --reset are mutually exclusive" in err
+        assert "Usage:" in err
+
 
 class TestCallReturnsAnExitCode:
     """`sys.exit(app())` is what a generated console script runs, so calling a
