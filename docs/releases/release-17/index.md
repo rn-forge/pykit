@@ -15,6 +15,9 @@ The console gains an arrow-key menu
 ([F43.1](../../specs/epics/E43-interactive-choice/F43.1-console-select.md)), and
 a command reads its options and raises a usage error without importing `typer`
 ([F44.1](../../specs/epics/E44-typer-free-command-context/F44.1-cli-context-without-typer.md)).
+Console output honours `NO_COLOR` and `--no-color`, uses named styles and status
+symbols, and gains `panel` and `kv`
+([F45.1](../../specs/epics/E45-console-presentation/F45.1-console-styles-and-colour.md)).
 
 [Back to releases](../index.md) ·
 [Release runbook](../../runbooks/releasing-packages.md)
@@ -33,6 +36,7 @@ a command reads its options and raises a usage error without importing `typer`
 | [F18.8 — Approving blocking changes on a terminal](../../specs/epics/E18-kiln-extraction/F18.8-approving-blocking-changes.md) | E18 | Closed |
 | [F43.1 — `console.select` picks from a list with the arrow keys](../../specs/epics/E43-interactive-choice/F43.1-console-select.md) | E43 | Closed |
 | [F44.1 — Command options and usage errors without `typer`](../../specs/epics/E44-typer-free-command-context/F44.1-cli-context-without-typer.md) | E44 | Closed |
+| [F45.1 — Console styles, symbols and colour control](../../specs/epics/E45-console-presentation/F45.1-console-styles-and-colour.md) | E45 | New |
 
 <!-- END derived scope -->
 
@@ -46,11 +50,13 @@ None.
 
 ## Progress
 
-Every feature in scope is closed (2026-12-08) and merged on
-`feature/release-17`; the release is not yet cut. Versions in the tree:
-`rn-forge-commons` 0.10.8 (0.10.7 for F18.8, then 0.10.8 for F43.1, which adds
-the `prompts` extra with `questionary`), `rn-forge-tooling` 0.5.2 and
-`rn-forge-cli` 0.2.6, and `rn-forge-data` 0.1.8 for the Dependabot update.
+F15.8, F18.8, F43.1 and F44.1 are closed (2026-12-08) and merged on
+`feature/release-17`. F45.1 was added to the scope on 2026-12-08 and is in
+progress, within the unreleased commons 0.10.8 and cli 0.2.6. The release is not
+yet cut. Versions in the tree: `rn-forge-commons` 0.10.8 (0.10.7 for F18.8, then
+0.10.8 for F43.1, which adds the `prompts` extra with `questionary`),
+`rn-forge-tooling` 0.5.2 and `rn-forge-cli` 0.2.6, and `rn-forge-data` 0.1.8 for
+the Dependabot update.
 
 Dependabot pull requests:
 

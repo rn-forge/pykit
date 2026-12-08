@@ -318,6 +318,9 @@ nav:
           - E44 — Typer-free command context:
               - specs/epics/E44-typer-free-command-context/index.md
               - F44.1 — Command options and usage errors without `typer`: specs/epics/E44-typer-free-command-context/F44.1-cli-context-without-typer.md
+          - E45 — Console presentation:
+              - specs/epics/E45-console-presentation/index.md
+              - F45.1 — Console styles, symbols and colour control: specs/epics/E45-console-presentation/F45.1-console-styles-and-colour.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md
