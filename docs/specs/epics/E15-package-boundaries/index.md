@@ -15,7 +15,7 @@
 | [F15.5 — Framework-neutral messaging core](F15.5-neutral-messaging.md) | New | deferred | — |
 | [F15.6 — Framework-neutral fixtures](F15.6-neutral-fixtures.md) | New | deferred | — |
 | [F15.7 — Framework-neutral Celery app factory](F15.7-neutral-celery.md) | New | deferred | — |
-| [F15.8 — `rn-forge-tooling` is the tool blueprint](F15.8-tooling-is-the-tool-blueprint.md) | New | release-17 | 1 New |
+| [F15.8 — `rn-forge-tooling` is the tool blueprint](F15.8-tooling-is-the-tool-blueprint.md) | Closed | release-17 | 1 Closed |
 
 <!-- END derived features -->
 
