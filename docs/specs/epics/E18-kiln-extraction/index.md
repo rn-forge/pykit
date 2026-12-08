@@ -2,9 +2,8 @@
 
 |  |  |
 | -- | -- |
-| **State** | Closed |
+| **State** | Active |
 | **Start Date** | 2026-10-25 |
-| **Closed Date** | 2026-11-13 |
 
 <!-- BEGIN derived features -->
 
@@ -17,6 +16,7 @@
 | [F18.5 — One pin set on the new tags](F18.5-coherent-pins.md) | Removed | — | 1 Removed |
 | [F18.6 — Cache Markdown structure by text](F18.6-markdown-parse-cache.md) | Closed | release-8 | 1 Closed |
 | [F18.7 — A managed block's end marker can sit at a different indent](F18.7-managed-block-end-indent.md) | Closed | release-8 | 2 Closed |
+| [F18.8 — Approving blocking changes on a terminal](F18.8-approving-blocking-changes.md) | New | — | 3 New |
 
 <!-- END derived features -->
 
@@ -41,7 +41,8 @@ keeps its own code.
 
 Reopened on 2026-11-10 for F18.6 and F18.7. The original extraction shipped in
 Release 6; Markdown parse caching and the managed block's end indent are planned
-for Release 8.
+for Release 8. Reopened again on 2026-12-07 for F18.8, the approval prompt for
+blocking changes.
 
 Placed as its own epic, as [E17](../E17-local-first-web-app-extraction/index.md)
 was for Apollo: the features come from one consumer's review, span several

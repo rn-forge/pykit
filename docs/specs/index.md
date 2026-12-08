@@ -32,6 +32,14 @@ Backlog sections below are derived from the epic, feature and release pages by
 
 Features with no Iteration, by State and epic.
 
+### New
+
+| Epic | Features |
+| -- | -- |
+| [E15 — Package boundaries](epics/E15-package-boundaries/index.md) | [F15.8](epics/E15-package-boundaries/F15.8-tooling-is-the-tool-blueprint.md) |
+| [E18 — kiln extraction](epics/E18-kiln-extraction/index.md) | [F18.8](epics/E18-kiln-extraction/F18.8-approving-blocking-changes.md) |
+| [E43 — Interactive choice](epics/E43-interactive-choice/index.md) | [F43.1](epics/E43-interactive-choice/F43.1-console-select.md) |
+
 ### Deferred
 
 | Epic | Features | Entry criteria |
