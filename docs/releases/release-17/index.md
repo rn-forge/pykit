@@ -50,11 +50,11 @@ None.
 
 ## Progress
 
-F15.8, F18.8, F43.1 and F44.1 are closed (2026-12-08) and merged on
-`feature/release-17`. F45.1 was added to the scope on 2026-12-08 and is in
-progress, within the unreleased commons 0.10.8 and cli 0.2.6. The release is not
-yet cut. Versions in the tree: `rn-forge-commons` 0.10.8 (0.10.7 for F18.8, then
-0.10.8 for F43.1, which adds the `prompts` extra with `questionary`),
+Every feature in scope is closed (2026-12-08) and merged on
+`feature/release-17`; the release is not yet cut. F45.1 joined the scope on
+2026-12-08 and ships within the unreleased commons 0.10.8 and cli 0.2.6.
+Versions in the tree: `rn-forge-commons` 0.10.8 (0.10.7 for F18.8, then 0.10.8
+for F43.1, which adds the `prompts` extra with `questionary`),
 `rn-forge-tooling` 0.5.2 and `rn-forge-cli` 0.2.6, and `rn-forge-data` 0.1.8 for
 the Dependabot update.
 
