@@ -5,6 +5,16 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ## [Unreleased]
 
+## [0.10.7] - 2026-12-08
+
+### Added
+
+- `approve` and `ApprovalError` in `rn_forge.commons.generation`: approve or
+  decline blocking changes by name, for every change, or by a decision per
+  change.
+- `Action.KEEP`, the state of a declined blocking change: `apply` writes nothing
+  for it and records no new state for it.
+
 ## [0.10.6] - 2026-12-07
 
 ### Added

@@ -1,6 +1,7 @@
 """Artifact classification and transactional generation APIs."""
 
 from rn_forge.commons.generation.apply import apply
+from rn_forge.commons.generation.approve import ApprovalError, approve
 from rn_forge.commons.generation.artifacts import (
     BLOCKING_ACTIONS,
     WRITE_ACTIONS,
@@ -20,6 +21,7 @@ __all__ = [
     "WRITE_ACTIONS",
     "Action",
     "ApplyResult",
+    "ApprovalError",
     "Artifact",
     "ArtifactKind",
     "Change",
@@ -27,6 +29,7 @@ __all__ = [
     "Plan",
     "StateEntry",
     "apply",
+    "approve",
     "classify",
     "diff",
     "disk_content",
