@@ -47,6 +47,7 @@ nav:
       - Installation: guides/installation.md
       - The rn-forge home: guides/home.md
       - Tool lifecycle: guides/lifecycle.md
+      - Approving blocking changes: guides/approval.md
   - Reference:
       - reference/index.md
       - Commands: reference/commands.md

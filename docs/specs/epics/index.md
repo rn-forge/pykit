@@ -39,7 +39,7 @@ Jump to:
 | [E15 — Package boundaries](E15-package-boundaries/index.md) | Active | 5 New · 2 Closed | release-4, release-17 |
 | [E16 — kiln adoption](E16-kiln-adoption/index.md) | Closed | 7 Closed · 1 Removed | release-4, release-5, release-8 |
 | [E17 — Local-first web-app extraction](E17-local-first-web-app-extraction/index.md) | Closed | 6 Closed | release-8, release-15 |
-| [E18 — kiln extraction](E18-kiln-extraction/index.md) | Active | 1 Active · 6 Closed · 1 Removed | release-6, release-8, release-17 |
+| [E18 — kiln extraction](E18-kiln-extraction/index.md) | Closed | 7 Closed · 1 Removed | release-6, release-8, release-17 |
 | [E19 — Version ranges between packages](E19-version-ranges/index.md) | Closed | 3 Closed | release-6 |
 | [E20 — Security baseline](E20-security-baseline/index.md) | Closed | 5 Closed | release-7 |
 

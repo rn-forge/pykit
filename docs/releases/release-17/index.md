@@ -30,7 +30,7 @@ a command reads its options and raises a usage error without importing `typer`
 | Feature | Epic | State |
 | -- | -- | -- |
 | [F15.8 — `rn-forge-tooling` is the tool blueprint](../../specs/epics/E15-package-boundaries/F15.8-tooling-is-the-tool-blueprint.md) | E15 | New |
-| [F18.8 — Approving blocking changes on a terminal](../../specs/epics/E18-kiln-extraction/F18.8-approving-blocking-changes.md) | E18 | Active |
+| [F18.8 — Approving blocking changes on a terminal](../../specs/epics/E18-kiln-extraction/F18.8-approving-blocking-changes.md) | E18 | Closed |
 | [F43.1 — `console.select` picks from a list with the arrow keys](../../specs/epics/E43-interactive-choice/F43.1-console-select.md) | E43 | New |
 | [F44.1 — Command options and usage errors without `typer`](../../specs/epics/E44-typer-free-command-context/F44.1-cli-context-without-typer.md) | E44 | Closed |
 
