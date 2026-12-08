@@ -3,15 +3,23 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import types
 from collections.abc import Callable
-from io import StringIO
+from io import BytesIO, StringIO, TextIOWrapper
 from typing import Any
 
 import pytest
 from rich.console import Console
-from rn_forge.commons.runtime.console import AppConsole, Choice, OutputMode
+from rich.style import Style
+from rich.theme import Theme
+from rn_forge.commons.runtime.console import (
+    DEFAULT_THEME,
+    AppConsole,
+    Choice,
+    OutputMode,
+)
 
 
 def _console(mode: OutputMode = OutputMode.RICH) -> tuple[AppConsole, StringIO]:
@@ -24,9 +32,19 @@ def _console(mode: OutputMode = OutputMode.RICH) -> tuple[AppConsole, StringIO]:
     ac = AppConsole(mode=mode)
     buf = StringIO()
     ac._out = Console(
-        file=buf, width=80, no_color=True, force_terminal=True, highlight=False
+        file=buf,
+        width=80,
+        no_color=True,
+        force_terminal=True,
+        highlight=False,
+        theme=ac._theme,
     )
     return ac, buf
+
+
+def _plain(text: str) -> str:
+    """Return *text* without ANSI style sequences."""
+    return re.sub(r"\x1b\[[0-9;]*m", "", text)
 
 
 class TestNoColor:
@@ -49,6 +67,61 @@ class TestNoColor:
     ) -> None:
         monkeypatch.delenv("NO_COLOR", raising=False)
         assert AppConsole(mode=OutputMode.RICH).rich.no_color is False
+
+
+class TestNamedStyles:
+    def test_default_theme_defines_the_named_styles(self) -> None:
+        expected = {
+            "success": "bold green",
+            "warning": "yellow",
+            "error": "bold red",
+            "muted": "dim",
+            "highlight": "bold cyan",
+            "path": "cyan",
+            "cmd": "bold",
+        }
+        assert {k: str(v) for k, v in DEFAULT_THEME.styles.items()} == expected
+
+    def test_custom_theme_overrides_one_style_and_keeps_the_rest(self) -> None:
+        ac = AppConsole(theme=Theme({"success": "blue"}))
+        assert ac.rich.get_style("success") == Style.parse("blue")
+        assert ac.rich.get_style("path") == Style.parse("cyan")
+
+    def test_markup_can_use_named_styles(self) -> None:
+        ac, buf = _console(OutputMode.RICH)
+        ac.info("[path]x[/path]")
+        assert buf.getvalue().strip() == "x"
+
+    @pytest.mark.parametrize(
+        ("method", "symbol"), [("success", "✓ "), ("warning", "! "), ("error", "✗ ")]
+    )
+    def test_status_symbols_in_rich_mode(self, method: str, symbol: str) -> None:
+        ac, buf = _console(OutputMode.RICH)
+        ac._err = ac._out
+        getattr(ac, method)("msg")
+        assert _plain(buf.getvalue()) == f"{symbol}msg\n"
+
+    @pytest.mark.parametrize("method", ["success", "warning", "error"])
+    def test_no_status_symbols_in_plain_mode(self, method: str) -> None:
+        ac, buf = _console(OutputMode.PLAIN)
+        ac._err = ac._out
+        getattr(ac, method)("msg")
+        assert _plain(buf.getvalue()) == "msg\n"
+
+    def test_no_status_symbols_without_utf8(self) -> None:
+        ac = AppConsole(mode=OutputMode.RICH)
+        buf = BytesIO()
+        ac._out = Console(
+            file=TextIOWrapper(buf, encoding="ascii"),
+            width=80,
+            no_color=True,
+            force_terminal=True,
+            highlight=False,
+            theme=ac._theme,
+        )
+        ac.success("ok")
+        ac._out.file.flush()
+        assert _plain(buf.getvalue().decode()) == "ok\n"
 
 
 # -- mode dispatch matrix ---------------------------------------------------
@@ -96,7 +169,12 @@ class TestSemanticMethods:
         ac = AppConsole(mode=OutputMode.RICH)
         err_buf = StringIO()
         ac._err = Console(
-            file=err_buf, width=80, no_color=True, force_terminal=True, highlight=False
+            file=err_buf,
+            width=80,
+            no_color=True,
+            force_terminal=True,
+            highlight=False,
+            theme=ac._theme,
         )
         getattr(ac, method)("oops {}", 1)
         assert "oops 1" in err_buf.getvalue()
@@ -106,7 +184,7 @@ class TestSemanticMethods:
         for mode in (OutputMode.QUIET, OutputMode.JSON):
             ac = AppConsole(mode=mode)
             err_buf = StringIO()
-            ac._err = Console(file=err_buf, width=80)
+            ac._err = Console(file=err_buf, width=80, theme=ac._theme)
             getattr(ac, method)("oops")
             assert err_buf.getvalue() == ""
 
@@ -114,7 +192,12 @@ class TestSemanticMethods:
         ac = AppConsole(mode=OutputMode.RICH)
         err_buf = StringIO()
         ac._err = Console(
-            file=err_buf, width=80, no_color=True, force_terminal=True, highlight=False
+            file=err_buf,
+            width=80,
+            no_color=True,
+            force_terminal=True,
+            highlight=False,
+            theme=ac._theme,
         )
         with pytest.raises(SystemExit) as exc_info:
             ac.fail("bad thing: {}", "oops", code=3)
@@ -281,7 +364,12 @@ class TestEscape:
         ac = AppConsole(mode=OutputMode.RICH)
         err_buf = StringIO()
         ac._err = Console(
-            file=err_buf, width=80, no_color=True, force_terminal=True, highlight=False
+            file=err_buf,
+            width=80,
+            no_color=True,
+            force_terminal=True,
+            highlight=False,
+            theme=ac._theme,
         )
         getattr(ac, method)("{}", ac.escape("[bold]x[/bold] ["))
         assert "[bold]x[/bold] [" in err_buf.getvalue()

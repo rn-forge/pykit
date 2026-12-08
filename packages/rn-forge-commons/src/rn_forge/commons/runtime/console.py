@@ -8,6 +8,7 @@ Typical usage::
     from rn_forge.commons import console, OutputMode
 
     console.info("Starting {}", "job")
+    console.success("Wrote [path]{}[/path]", console.escape(path))
     console.table("name", "status", rows=[("alpha", "ok"), ("beta", "failed")])
     console.set_mode(OutputMode.JSON)
     console.emit({"status": "ok"})
@@ -32,7 +33,30 @@ from rich.text import Text
 from rich.theme import Theme
 from rn_forge.commons.fs.documents import JsonUtils
 
-__all__ = ["AppConsole", "Choice", "Console", "OutputMode", "console"]
+__all__ = [
+    "DEFAULT_THEME",
+    "AppConsole",
+    "Choice",
+    "Console",
+    "OutputMode",
+    "console",
+]
+
+DEFAULT_THEME = Theme(
+    {
+        "success": "bold green",
+        "warning": "yellow",
+        "error": "bold red",
+        "muted": "dim",
+        "highlight": "bold cyan",
+        "path": "cyan",
+        "cmd": "bold",
+    },
+    inherit=False,
+)
+"""The named styles every :class:`AppConsole` defines; usable in markup, e.g. ``[path]``."""
+
+_STATUS_SYMBOLS = {"success": "✓ ", "warning": "! ", "error": "✗ "}
 
 
 @dataclass(frozen=True)
@@ -86,14 +110,15 @@ class AppConsole:
                 when stdout is a TTY, else :attr:`OutputMode.PLAIN`.
             stderr: When ``True``, the primary console (and therefore
                 :attr:`rich`) writes to stderr instead of stdout.
-            theme: A Rich theme applied to the underlying console(s).
+            theme: Styles overlaid on :data:`DEFAULT_THEME` for the
+                underlying console(s); a name it defines replaces the default.
         """
-        self._theme = theme
+        self._theme = Theme({**DEFAULT_THEME.styles, **(theme.styles if theme else {})})
         # highlight=False: this facade prints curated messages, not values for
         # interactive inspection — Rich's automatic ReprHighlighter would bold
         # numbers/strings/brackets in ordinary log-style text even with colour
         # disabled (bold is not a colour), which looks like a rendering bug.
-        self._out = Console(stderr=stderr, theme=theme, highlight=False)
+        self._out = Console(stderr=stderr, theme=self._theme, highlight=False)
         self._err: Console | None = self._out if stderr else None
         self._mode = mode if mode is not None else self._default_mode()
         self._sync_no_color()
@@ -109,6 +134,11 @@ class AppConsole:
 
     def _no_color(self) -> bool:
         return self._mode is not OutputMode.RICH or os.environ.get("NO_COLOR", "") != ""
+
+    def _symbol(self, console: Console, kind: str) -> str:
+        if self._mode is OutputMode.RICH and console.encoding.lower().startswith("utf"):
+            return _STATUS_SYMBOLS[kind]
+        return ""
 
     @property
     def _stderr(self) -> Console:
@@ -184,28 +214,39 @@ class AppConsole:
         return _escape_markup(text)
 
     def success(self, msg: str, *args: Any) -> None:
-        """Print *msg* in green. No-op in ``QUIET``/``JSON``."""
-        self.print(msg, *args, style="bold green")
+        """Print *msg* in the ``success`` style. No-op in ``QUIET``/``JSON``.
+
+        In ``RICH`` mode on a UTF-8 terminal the line starts with ``✓``.
+        """
+        self.print(self._symbol(self._out, "success") + msg, *args, style="success")
 
     def info(self, msg: str, *args: Any) -> None:
         """Print *msg* unstyled. No-op in ``QUIET``/``JSON``."""
         self.print(msg, *args)
 
     def detail(self, msg: str, *args: Any) -> None:
-        """Print *msg* dimmed. No-op in ``QUIET``/``JSON``."""
-        self.print(msg, *args, style="dim")
+        """Print *msg* in the ``muted`` style. No-op in ``QUIET``/``JSON``."""
+        self.print(msg, *args, style="muted")
 
     def warning(self, msg: str, *args: Any) -> None:
-        """Print *msg* in yellow to stderr. No-op in ``QUIET``/``JSON``."""
+        """Print *msg* in the ``warning`` style to stderr. No-op in ``QUIET``/``JSON``.
+
+        In ``RICH`` mode on a UTF-8 terminal the line starts with ``!``.
+        """
         if self._mode in (OutputMode.QUIET, OutputMode.JSON):
             return
-        self._stderr.print(_format(msg, args), style="yellow")
+        err = self._stderr
+        err.print(self._symbol(err, "warning") + _format(msg, args), style="warning")
 
     def error(self, msg: str, *args: Any) -> None:
-        """Print *msg* in red to stderr. No-op in ``QUIET``/``JSON``."""
+        """Print *msg* in the ``error`` style to stderr. No-op in ``QUIET``/``JSON``.
+
+        In ``RICH`` mode on a UTF-8 terminal the line starts with ``✗``.
+        """
         if self._mode in (OutputMode.QUIET, OutputMode.JSON):
             return
-        self._stderr.print(_format(msg, args), style="bold red")
+        err = self._stderr
+        err.print(self._symbol(err, "error") + _format(msg, args), style="error")
 
     def fail(self, msg: str, *args: Any, code: int = 1) -> NoReturn:
         """Call :meth:`error`, then raise :exc:`SystemExit` with *code*.

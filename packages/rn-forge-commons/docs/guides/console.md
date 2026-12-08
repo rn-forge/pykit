@@ -53,6 +53,24 @@ The underlying `rich.console.Console` is always reachable via `console.rich` for
 anything this facade doesn't cover — a `Progress` bar, a `Live` display, or a
 custom renderable.
 
+## Styles
+
+Every console defines seven named styles, usable in markup and as `style=`:
+`success` (bold green), `warning` (yellow), `error` (bold red), `muted` (dim),
+`highlight` (bold cyan), `path` (cyan) and `cmd` (bold). `success`, `detail`,
+`warning` and `error` use `success`, `muted`, `warning` and `error`.
+
+`AppConsole(theme=Theme({...}))` overlays the given styles on these defaults, so
+a theme restyles only the names it defines. `DEFAULT_THEME` is exported from
+`rn_forge.commons.runtime.console`.
+
+```python
+console.info("Wrote [path]{}[/path]", console.escape(path))
+```
+
+In `RICH` mode on a UTF-8 terminal, `success`, `warning` and `error` lines start
+with `✓`, `!` and `✗`. In any other mode or encoding the message prints alone.
+
 ## Colour
 
 In `RICH` mode, colour is off when the `NO_COLOR` environment variable is set to

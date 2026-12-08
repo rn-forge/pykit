@@ -9,7 +9,7 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F45.1 — Console styles, symbols and colour control](F45.1-console-styles-and-colour.md) | Active | release-17 | 2 New · 1 Closed |
+| [F45.1 — Console styles, symbols and colour control](F45.1-console-styles-and-colour.md) | Active | release-17 | 1 New · 2 Closed |
 
 <!-- END derived features -->
 

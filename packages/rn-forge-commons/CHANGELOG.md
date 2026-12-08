@@ -9,6 +9,9 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ### Added
 
+- `DEFAULT_THEME` and the named styles `success`, `warning`, `error`, `muted`,
+  `highlight`, `path` and `cmd`, defined on every `AppConsole`; a `theme`
+  argument overlays them.
 - `Choice` and `AppConsole.select` in `rn_forge.commons.runtime.console`: pick
   one of several options with arrow keys at a terminal, or from a numbered
   list anywhere else.
@@ -16,6 +19,9 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ### Changed
 
+- `AppConsole.success`, `detail`, `warning` and `error` use the named styles,
+  and `success`/`warning`/`error` lines start with a symbol in `RICH` mode on
+  UTF-8.
 - The `pydantic` extra requires `pydantic>=2.14.4`.
 
 ### Fixed
