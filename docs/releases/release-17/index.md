@@ -2,7 +2,7 @@
 
 |  |  |
 | -- | -- |
-| **Status** | planned |
+| **Status** | in progress |
 | **Start Date** | 2026-12-07 |
 
 Tools approve blocking generation changes at a terminal instead of copying paths
@@ -46,10 +46,11 @@ None.
 
 ## Progress
 
-Scope is set; no story has started. F18.8 merges before F43.1, so
-`rn-forge-commons` takes 0.10.7 then 0.10.8 as the specs say. F15.8 follows
-F18.8, since its tooling README names the approval module. Planned versions:
-`rn-forge-commons` 0.10.8, `rn-forge-tooling` 0.5.2, `rn-forge-cli` 0.2.6.
+Every feature in scope is closed (2026-12-08) and merged on
+`feature/release-17`; the release is not yet cut. Versions in the tree:
+`rn-forge-commons` 0.10.8 (0.10.7 for F18.8, then 0.10.8 for F43.1, which adds
+the `prompts` extra with `questionary`), `rn-forge-tooling` 0.5.2 and
+`rn-forge-cli` 0.2.6.
 
 Dependabot pull requests open at scoping:
 [#59](https://github.com/rn-forge/pykit/pull/59) (python group; its CI run
