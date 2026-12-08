@@ -71,6 +71,29 @@ class TestCliApp:
         assert "--log-file" in result.output
         assert "--quiet" in result.output
         assert "--json" in result.output
+        assert "--no-color" in result.output
+
+    def test_no_color_selects_plain_mode(self) -> None:
+        app = CliApp("testapp")
+
+        @app.command()
+        def show() -> None:
+            print(console.mode.value)
+
+        result = runner.invoke(app, ["--no-color", "show"])
+        assert result.exit_code == 0
+        assert "plain" in result.output
+
+    def test_json_wins_over_no_color(self) -> None:
+        app = CliApp("testapp")
+
+        @app.command()
+        def show() -> None:
+            print(console.mode.value)
+
+        result = runner.invoke(app, ["--no-color", "--json", "show"])
+        assert result.exit_code == 0
+        assert "json" in result.output
 
     def test_quiet_and_json_together_is_a_usage_error(self) -> None:
         app = CliApp("testapp")

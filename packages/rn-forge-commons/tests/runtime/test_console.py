@@ -29,6 +29,28 @@ def _console(mode: OutputMode = OutputMode.RICH) -> tuple[AppConsole, StringIO]:
     return ac, buf
 
 
+class TestNoColor:
+    def test_no_color_env_turns_colour_off_in_rich_mode(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("NO_COLOR", "1")
+        assert AppConsole(mode=OutputMode.RICH).rich.no_color is True
+
+    def test_no_color_env_survives_set_mode(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("NO_COLOR", "1")
+        ac = AppConsole(mode=OutputMode.PLAIN)
+        ac.set_mode(OutputMode.RICH)
+        assert ac.rich.no_color is True
+
+    def test_rich_mode_has_colour_without_no_color(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.delenv("NO_COLOR", raising=False)
+        assert AppConsole(mode=OutputMode.RICH).rich.no_color is False
+
+
 # -- mode dispatch matrix ---------------------------------------------------
 
 

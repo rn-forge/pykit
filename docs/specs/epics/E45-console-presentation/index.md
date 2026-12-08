@@ -2,13 +2,14 @@
 
 |  |  |
 | -- | -- |
-| **State** | New |
+| **State** | Active |
+| **Start Date** | 2026-12-08 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F45.1 — Console styles, symbols and colour control](F45.1-console-styles-and-colour.md) | New | release-17 | 3 New |
+| [F45.1 — Console styles, symbols and colour control](F45.1-console-styles-and-colour.md) | Active | release-17 | 2 New · 1 Closed |
 
 <!-- END derived features -->
 

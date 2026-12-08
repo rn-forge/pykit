@@ -19,6 +19,7 @@ from rn_forge.cli.options import (
     LogFileOption,
     LogLevel,
     LogLevelOption,
+    NoColorOption,
     QuietOption,
 )
 from rn_forge.cli.params import translate
@@ -227,8 +228,8 @@ class CliApp(CliGroup):
         app = CliApp.from_config(Path(__file__).parent / "config.toml")
 
     Either way the root callback already takes ``--log-level``/``--log-file``
-    and ``--quiet``/``--json``, and :meth:`__call__` returns a mapped exit code
-    — so ``[project.scripts]`` needs nothing but ``mypkg.cli:app``, with no
+    and ``--quiet``/``--json``/``--no-color``, and :meth:`__call__` returns a
+    mapped exit code — so ``[project.scripts]`` needs nothing but ``mypkg.cli:app``, with no
     ``main()``.
 
     Typer is inherited rather than wrapped, so ``@app.command()``,
@@ -269,12 +270,15 @@ class CliApp(CliGroup):
             log_file: LogFileOption = None,
             quiet: QuietOption = False,
             json_output: JsonOption = False,
+            no_color: NoColorOption = False,
         ) -> None:
             # `--json` needs no special handling for logging: AppLogger sends
             # console records to stderr, so a stdout payload stays parseable
             # whatever the level is and wherever on the command line it was
             # given.
-            CliOptions(quiet=quiet, json_output=json_output).apply(ctx)
+            CliOptions(quiet=quiet, json_output=json_output, no_color=no_color).apply(
+                ctx
+            )
             explicit = any(
                 ctx.get_parameter_source(name) is not ParameterSource.DEFAULT
                 for name in ("log_level", "log_file")
@@ -305,6 +309,7 @@ class CliApp(CliGroup):
             log_file: LogFileOption = None,
             quiet: QuietOption = False,
             json_output: JsonOption = False,
+            no_color: NoColorOption = False,
             show_version: bool = typer.Option(
                 False,
                 "--version",
@@ -313,7 +318,7 @@ class CliApp(CliGroup):
                 help="Show the version and exit.",
             ),
         ) -> None:
-            _root(ctx, log_level, log_file, quiet, json_output)
+            _root(ctx, log_level, log_file, quiet, json_output, no_color)
 
     @classmethod
     def from_config(

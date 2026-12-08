@@ -15,6 +15,7 @@ Typical usage::
 
 from __future__ import annotations
 
+import os
 import sys
 from collections.abc import Iterable, Sequence
 from contextlib import AbstractContextManager, contextmanager, nullcontext
@@ -101,16 +102,19 @@ class AppConsole:
         return OutputMode.RICH if self._out.is_terminal else OutputMode.PLAIN
 
     def _sync_no_color(self) -> None:
-        no_color = self._mode is not OutputMode.RICH
+        no_color = self._no_color()
         self._out.no_color = no_color
         if self._err is not None:
             self._err.no_color = no_color
+
+    def _no_color(self) -> bool:
+        return self._mode is not OutputMode.RICH or os.environ.get("NO_COLOR", "") != ""
 
     @property
     def _stderr(self) -> Console:
         if self._err is None:
             self._err = Console(stderr=True, theme=self._theme, highlight=False)
-            self._err.no_color = self._mode is not OutputMode.RICH
+            self._err.no_color = self._no_color()
         return self._err
 
     # -- mode ---------------------------------------------------------------

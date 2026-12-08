@@ -20,6 +20,7 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ### Fixed
 
+- `AppConsole` honours `NO_COLOR` in `RICH` mode.
 - `AppConsole.prompt` returns `""` for an empty answer when it has no default,
   instead of `None`.
 

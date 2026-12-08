@@ -22,6 +22,7 @@ __all__ = [
     "LogFileOption",
     "LogLevel",
     "LogLevelOption",
+    "NoColorOption",
     "QuietOption",
     "SetOption",
     "YesOption",
@@ -69,6 +70,9 @@ LogFileOption = Annotated[
 QuietOption = Annotated[
     bool, typer.Option("--quiet", "-q", help="Suppress non-essential output.")
 ]
+NoColorOption = Annotated[
+    bool, typer.Option("--no-color", help="Disable coloured and styled output.")
+]
 JsonOption = Annotated[
     bool, typer.Option("--json", help="Emit machine-readable JSON output.")
 ]
@@ -101,6 +105,7 @@ class CliOptions:
     json_output: bool = False
     dry_run: bool = False
     yes: bool = False
+    no_color: bool = False
 
     @classmethod
     def from_context(
@@ -154,6 +159,9 @@ class CliOptions:
     def apply(self, ctx: typer.Context | None = None) -> Self:
         """Validate this combination, set the console mode, and persist onto *ctx*.
 
+        The mode is ``JSON`` for ``--json``, else ``QUIET`` for ``--quiet``, else
+        ``PLAIN`` for ``--no-color``; otherwise it is left unchanged.
+
         Args:
             ctx: The context to persist onto; ``None`` means the context of the
                 running command.
@@ -173,6 +181,8 @@ class CliOptions:
             console.set_mode(OutputMode.JSON)
         elif self.quiet:
             console.set_mode(OutputMode.QUIET)
+        elif self.no_color:
+            console.set_mode(OutputMode.PLAIN)
         (ctx or _current_context()).find_root().obj = self
         return self
 

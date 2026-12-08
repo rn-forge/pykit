@@ -36,7 +36,7 @@ symbols, and gains `panel` and `kv`
 | [F18.8 — Approving blocking changes on a terminal](../../specs/epics/E18-kiln-extraction/F18.8-approving-blocking-changes.md) | E18 | Closed |
 | [F43.1 — `console.select` picks from a list with the arrow keys](../../specs/epics/E43-interactive-choice/F43.1-console-select.md) | E43 | Closed |
 | [F44.1 — Command options and usage errors without `typer`](../../specs/epics/E44-typer-free-command-context/F44.1-cli-context-without-typer.md) | E44 | Closed |
-| [F45.1 — Console styles, symbols and colour control](../../specs/epics/E45-console-presentation/F45.1-console-styles-and-colour.md) | E45 | New |
+| [F45.1 — Console styles, symbols and colour control](../../specs/epics/E45-console-presentation/F45.1-console-styles-and-colour.md) | E45 | Active |
 
 <!-- END derived scope -->
 

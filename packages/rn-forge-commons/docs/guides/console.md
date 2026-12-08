@@ -53,6 +53,11 @@ The underlying `rich.console.Console` is always reachable via `console.rich` for
 anything this facade doesn't cover — a `Progress` bar, a `Live` display, or a
 custom renderable.
 
+## Colour
+
+In `RICH` mode, colour is off when the `NO_COLOR` environment variable is set to
+a non-empty value. The mode stays `RICH`; only colour is dropped.
+
 ## Printing untrusted text
 
 The message methods (`success`, `info`, `detail`, `warning`, `error`) interpret
