@@ -166,7 +166,7 @@ def apply(
         _swap_in(root, rendered, staged, backups, created, backed_up)
         if verify is not None:
             verify()
-        store.replace_all(_next_entries(planned))
+        store.replace_all(_next_entries(planned, previous))
     except BaseException as exc:
         _rollback(created, backed_up, store.path, state_backup)
         if isinstance(exc, Exception):
@@ -217,14 +217,23 @@ def _swap_in(
         PathUtils.atomic_write(read_text(staged[path]), target)
 
 
-def _next_entries(planned: Plan) -> dict[str, StateEntry]:
+def _next_entries(
+    planned: Plan, previous: Mapping[str, StateEntry]
+) -> dict[str, StateEntry]:
     """The state entries an applied plan records."""
-    return {
-        change.key: change.artifact.to_entry()
-        for change in planned.changes
-        if change.artifact is not None
-        and change.action not in (Action.FORGET, Action.DELETE, Action.REMOVE)
-    }
+    entries: dict[str, StateEntry] = {}
+    for change in planned.changes:
+        if change.action is Action.KEEP:
+            kept = previous.get(change.key)
+            if kept is not None:
+                entries[change.key] = kept
+        elif change.artifact is not None and change.action not in (
+            Action.FORGET,
+            Action.DELETE,
+            Action.REMOVE,
+        ):
+            entries[change.key] = change.artifact.to_entry()
+    return entries
 
 
 def _backup(root: Path, path: Path, backups: Path) -> Path | None:

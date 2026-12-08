@@ -72,6 +72,8 @@ class Action(StrEnum):
     """No longer rendered; the block or owned keys will be removed, the rest of the file untouched."""
     FORGET = "forget"
     """No longer rendered and nothing to remove; only the state entry goes."""
+    KEEP = "keep"
+    """Declined at approval; disk and state are left as they were."""
 
 
 BLOCKING_ACTIONS = frozenset({Action.DRIFT, Action.CONFLICT, Action.MISSING})
