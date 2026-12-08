@@ -265,10 +265,14 @@ class AppConsole:
     def prompt(
         self, msg: str, *, default: str | None = None, password: bool = False
     ) -> str:
-        """Prompt for a line of input. Ignores the current output mode."""
-        return cast(
-            str, Prompt.ask(msg, default=default, password=password, console=self._out)
-        )
+        """Prompt for a line of input. Ignores the current output mode.
+
+        An empty answer returns *default*, or ``""`` when there is none.
+        """
+        if default is None:
+            # Rich returns its ``default`` for an empty answer, even ``None``.
+            return Prompt.ask(msg, password=password, console=self._out)
+        return Prompt.ask(msg, default=default, password=password, console=self._out)
 
     def select(
         self, msg: str, choices: Sequence[Choice], *, default: str | None = None
@@ -304,9 +308,13 @@ class AppConsole:
         if questionary is not None and sys.stdin.isatty() and sys.stdout.isatty():
             items = [questionary.Choice(title=title(c), value=c.value) for c in choices]
             start = next((i for i in items if i.value == default), None)
+            # Reverse video marks the pointed-at row, not only the small pointer.
+            style = questionary.Style([("highlighted", "reverse"), ("pointer", "bold")])
             return cast(
                 str,
-                questionary.select(msg, choices=items, default=start).unsafe_ask(),
+                questionary.select(
+                    msg, choices=items, default=start, style=style
+                ).unsafe_ask(),
             )
 
         for n, c in enumerate(choices, 1):

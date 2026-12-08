@@ -50,12 +50,22 @@ Every feature in scope is closed (2026-12-08) and merged on
 `feature/release-17`; the release is not yet cut. Versions in the tree:
 `rn-forge-commons` 0.10.8 (0.10.7 for F18.8, then 0.10.8 for F43.1, which adds
 the `prompts` extra with `questionary`), `rn-forge-tooling` 0.5.2 and
-`rn-forge-cli` 0.2.6.
+`rn-forge-cli` 0.2.6, and `rn-forge-data` 0.1.8 for the Dependabot update.
 
-Dependabot pull requests open at scoping:
-[#59](https://github.com/rn-forge/pykit/pull/59) (python group; its CI run
-failed, not yet examined) and [#47](https://github.com/rn-forge/pykit/pull/47)
-(`upload-sarif`, deferred until a kiln pin moves it, as in Release 16).
+Dependabot pull requests:
+
+- [#59](https://github.com/rn-forge/pykit/pull/59) (python group) is taken on
+  the release branch: `pydantic>=2.14.4` in commons' `pydantic` extra (within
+  0.10.8), `pandas>=3.1.2` in data's `pandas` extra (0.1.8), and the matching
+  `uv.lock` update. Dependabot closes it once `main` carries them.
+- [#47](https://github.com/rn-forge/pykit/pull/47) (`upload-sarif` 4.39.5) is
+  superseded by the kiln upgrade, which generates the same pin in
+  `scorecard.yml`; Dependabot closes it once `main` carries it.
+
+The owner's terminal check of the approval prompt found that pressing Enter
+raised `AttributeError`: `AppConsole.prompt` returned `None` for an empty answer
+without a default. Commons 0.10.8 fixes it, and `select` now highlights the row
+the arrow keys point at.
 
 ## Commits
 

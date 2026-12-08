@@ -303,6 +303,7 @@ class _FakeQuestionary:
             return types.SimpleNamespace(unsafe_ask=unsafe_ask)
 
         self.module.select = select  # type: ignore[attr-defined]
+        self.module.Style = lambda rules: rules  # type: ignore[attr-defined]
 
 
 _CHOICES = [Choice("alpha", "the first"), Choice("beta")]
@@ -321,6 +322,22 @@ def _answers(monkeypatch: pytest.MonkeyPatch, answers: list[str]) -> Callable[..
 
     monkeypatch.setattr(AppConsole, "prompt", fake_prompt)
     return fake_prompt
+
+
+class TestPrompt:
+    def test_prompt_empty_answer_without_default_is_empty_text(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(sys, "stdin", StringIO("\n"))
+        ac, _ = _console()
+        assert ac.prompt("Name") == ""
+
+    def test_prompt_empty_answer_returns_the_default(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(sys, "stdin", StringIO("\n"))
+        ac, _ = _console()
+        assert ac.prompt("Name", default="anon") == "anon"
 
 
 class TestSelect:
@@ -404,6 +421,7 @@ class TestSelect:
         assert args == ("Pick",)
         assert [c.title for c in kwargs["choices"]] == ["alpha — the first", "beta"]
         assert kwargs["default"] is kwargs["choices"][1]
+        assert ("highlighted", "reverse") in kwargs["style"]
 
     def test_select_arrow_keys_without_default_starts_on_the_first(
         self, monkeypatch: pytest.MonkeyPatch

@@ -14,6 +14,15 @@ Notable changes to `rn-forge-commons`, newest first, in the
   list anywhere else.
 - The `prompts` extra, which installs `questionary` for the arrow-key menu.
 
+### Changed
+
+- The `pydantic` extra requires `pydantic>=2.14.4`.
+
+### Fixed
+
+- `AppConsole.prompt` returns `""` for an empty answer when it has no default,
+  instead of `None`.
+
 ## [0.10.7] - 2026-12-08
 
 ### Added
