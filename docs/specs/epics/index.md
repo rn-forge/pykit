@@ -80,6 +80,6 @@ Jump to:
 | [E42 — Release 16 maintenance](E42-release-16-maintenance/index.md) | Closed | 2 Closed | release-16 |
 | [E43 — Interactive choice](E43-interactive-choice/index.md) | Closed | 1 Closed | release-17 |
 | [E44 — Typer-free command context](E44-typer-free-command-context/index.md) | Closed | 1 Closed | release-17 |
-| [E45 — Console presentation](E45-console-presentation/index.md) | Active | 1 Active | release-17 |
+| [E45 — Console presentation](E45-console-presentation/index.md) | Closed | 1 Closed | release-17 |
 
 <!-- END derived epics -->

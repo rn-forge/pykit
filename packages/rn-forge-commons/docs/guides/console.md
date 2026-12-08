@@ -71,6 +71,21 @@ console.info("Wrote [path]{}[/path]", console.escape(path))
 In `RICH` mode on a UTF-8 terminal, `success`, `warning` and `error` lines start
 with `✓`, `!` and `✗`. In any other mode or encoding the message prints alone.
 
+## Panels and key/value lists
+
+`panel` prints a message inside a box, and `kv` prints a mapping as an aligned
+list:
+
+```python
+console.panel("Deploy [highlight]{}[/highlight] finished", name, title="Done")
+console.kv({"name": "alpha", "status": "ok"}, title="Summary")
+```
+
+`panel` interprets markup like `info`, so pass untrusted text through
+`console.escape`. `kv` prints keys and values as literal text. Like `table`,
+`kv` is silent in `QUIET` mode and, in `JSON` mode, emits the mapping as a JSON
+object (without the title); `panel` prints nothing in either mode.
+
 ## Colour
 
 In `RICH` mode, colour is off when the `NO_COLOR` environment variable is set to

@@ -286,6 +286,60 @@ class TestJson:
         assert json.loads(buf.getvalue()) == {"inner": {"value": 5}}
 
 
+class TestPanel:
+    def test_panel_prints_message_and_title_in_a_box(self) -> None:
+        ac, buf = _console(OutputMode.RICH)
+        ac.panel("hello {}", "world", title="Note")
+        out = _plain(buf.getvalue())
+        assert "hello world" in out
+        assert "Note" in out
+        assert "╭" in out
+
+    def test_panel_interprets_markup(self) -> None:
+        ac, buf = _console(OutputMode.RICH)
+        ac.panel("[bold]x[/bold]")
+        out = _plain(buf.getvalue())
+        assert "x" in out
+        assert "[bold]" not in out
+
+    @pytest.mark.parametrize("mode", [OutputMode.QUIET, OutputMode.JSON])
+    def test_panel_no_op_in_quiet_and_json(self, mode: OutputMode) -> None:
+        ac, buf = _console(mode)
+        ac.panel("hello")
+        assert buf.getvalue() == ""
+
+
+class TestKv:
+    def test_kv_aligns_keys_and_values(self) -> None:
+        ac, buf = _console(OutputMode.RICH)
+        ac.kv({"name": "alpha", "status": "ok"})
+        lines = [ln for ln in _plain(buf.getvalue()).splitlines() if ln.strip()]
+        assert len(lines) == 2
+        assert lines[0].startswith("name") and lines[1].startswith("status")
+        assert lines[0].index("alpha") == lines[1].index("ok")
+
+    def test_kv_prints_title_first(self) -> None:
+        ac, buf = _console(OutputMode.RICH)
+        ac.kv({"a": 1}, title="Summary")
+        lines = [ln for ln in _plain(buf.getvalue()).splitlines() if ln.strip()]
+        assert lines[0].strip() == "Summary"
+
+    def test_kv_values_are_literal(self) -> None:
+        ac, buf = _console(OutputMode.RICH)
+        ac.kv({"k": "[bold]v[/bold]"})
+        assert "[bold]v[/bold]" in _plain(buf.getvalue())
+
+    def test_kv_json_mode_emits_object(self) -> None:
+        ac, buf = _console(OutputMode.JSON)
+        ac.kv({"a": 1, "b": "x"}, title="T")
+        assert json.loads(buf.getvalue()) == {"a": 1, "b": "x"}
+
+    def test_kv_quiet_mode_no_op(self) -> None:
+        ac, buf = _console(OutputMode.QUIET)
+        ac.kv({"a": 1})
+        assert buf.getvalue() == ""
+
+
 class TestTable:
     def test_table_json_mode_emits_array_of_objects(self) -> None:
         ac, buf = _console(OutputMode.JSON)

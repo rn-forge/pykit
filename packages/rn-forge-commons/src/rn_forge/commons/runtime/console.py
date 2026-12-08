@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import os
 import sys
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import dataclass
 from enum import StrEnum
@@ -26,6 +26,7 @@ from typing import Any, NoReturn, Self, cast
 
 from rich.console import Console
 from rich.markup import escape as _escape_markup
+from rich.panel import Panel
 from rich.prompt import Confirm, Prompt
 from rich.syntax import Syntax
 from rich.table import Table
@@ -282,6 +283,40 @@ class AppConsole:
         for row in rows:
             tbl.add_row(*(Text(str(cell)) for cell in row))
         self._out.print(tbl)
+
+    def panel(self, msg: str, *args: Any, title: str | None = None) -> None:
+        """Print *msg*, ``{}``-formatted with *args*, inside a box. No-op in ``QUIET``/``JSON``.
+
+        Markup in *msg* is interpreted, as in :meth:`info`; pass untrusted text
+        through :meth:`escape` as a ``{}`` argument.
+        """
+        if self._mode in (OutputMode.QUIET, OutputMode.JSON):
+            return
+        self._out.print(Panel(_format(msg, args), title=title))
+
+    def kv(self, mapping: Mapping[str, Any], *, title: str | None = None) -> None:
+        """Print *mapping* as an aligned key/value list. No-op in ``QUIET``.
+
+        Values go through ``str()`` and are never interpreted as markup — data
+        values are untrusted. *title*, if given, is printed first in bold as
+        literal text. In ``JSON`` mode, emits the mapping as an object and
+        ignores *title*.
+        """
+        if self._mode is OutputMode.QUIET:
+            return
+        if self._mode is OutputMode.JSON:
+            self.json(dict(mapping))
+            return
+        if title:
+            self._out.print(Text(title, style="bold"))
+        if not mapping:
+            return
+        grid = Table.grid(padding=(0, 2))
+        grid.add_column()
+        grid.add_column()
+        for key, value in mapping.items():
+            grid.add_row(Text(str(key), style="muted"), Text(str(value)))
+        self._out.print(grid)
 
     def diff(self, text: str, *, title: str | None = None) -> None:
         """Print *text* as a syntax-highlighted unified diff. No-op in ``QUIET``/``JSON``.

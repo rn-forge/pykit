@@ -9,6 +9,7 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ### Added
 
+- `AppConsole.panel` and `AppConsole.kv`.
 - `DEFAULT_THEME` and the named styles `success`, `warning`, `error`, `muted`,
   `highlight`, `path` and `cmd`, defined on every `AppConsole`; a `theme`
   argument overlays them.
