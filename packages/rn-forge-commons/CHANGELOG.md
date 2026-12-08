@@ -5,6 +5,15 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ## [Unreleased]
 
+## [0.10.8] - 2026-12-08
+
+### Added
+
+- `Choice` and `AppConsole.select` in `rn_forge.commons.runtime.console`: pick
+  one of several options with arrow keys at a terminal, or from a numbered
+  list anywhere else.
+- The `prompts` extra, which installs `questionary` for the arrow-key menu.
+
 ## [0.10.7] - 2026-12-08
 
 ### Added

@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import json
+import sys
+import types
+from collections.abc import Callable
 from io import StringIO
+from typing import Any
 
 import pytest
 from rich.console import Console
-from rn_forge.commons.runtime.console import AppConsole, OutputMode
+from rn_forge.commons.runtime.console import AppConsole, Choice, OutputMode
 
 
 def _console(mode: OutputMode = OutputMode.RICH) -> tuple[AppConsole, StringIO]:
@@ -274,3 +278,169 @@ class TestEscape:
         from rn_forge.commons import console
 
         assert console.escape("[x]") != "[x]"
+
+
+class _FakeQuestionary:
+    """A stand-in `questionary` module that records its `select` call."""
+
+    def __init__(
+        self, answer: str = "alpha", error: BaseException | None = None
+    ) -> None:
+        self.calls: list[tuple[tuple[Any, ...], dict[str, Any]]] = []
+        self.module = types.ModuleType("questionary")
+        self.module.Choice = lambda title, value: types.SimpleNamespace(  # type: ignore[attr-defined]
+            title=title, value=value
+        )
+
+        def select(*args: Any, **kwargs: Any) -> Any:
+            self.calls.append((args, kwargs))
+
+            def unsafe_ask() -> str:
+                if error is not None:
+                    raise error
+                return answer
+
+            return types.SimpleNamespace(unsafe_ask=unsafe_ask)
+
+        self.module.select = select  # type: ignore[attr-defined]
+
+
+_CHOICES = [Choice("alpha", "the first"), Choice("beta")]
+
+
+def _terminal(monkeypatch: pytest.MonkeyPatch, *, tty: bool) -> None:
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: tty)
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: tty)
+
+
+def _answers(monkeypatch: pytest.MonkeyPatch, answers: list[str]) -> Callable[..., str]:
+    queue = list(answers)
+
+    def fake_prompt(self: AppConsole, msg: str, **kwargs: Any) -> str:
+        return queue.pop(0)
+
+    monkeypatch.setattr(AppConsole, "prompt", fake_prompt)
+    return fake_prompt
+
+
+class TestSelect:
+    def test_select_fallback_by_number(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        _terminal(monkeypatch, tty=False)
+        _answers(monkeypatch, ["2"])
+        ac, _ = _console()
+        assert ac.select("Pick", _CHOICES) == "beta"
+
+    def test_select_fallback_by_value(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        _terminal(monkeypatch, tty=False)
+        _answers(monkeypatch, ["beta"])
+        ac, _ = _console()
+        assert ac.select("Pick", _CHOICES) == "beta"
+
+    def test_select_fallback_asks_again_on_a_bad_answer(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _terminal(monkeypatch, tty=False)
+        _answers(monkeypatch, ["9", "1"])
+        ac, buf = _console()
+        assert ac.select("Pick", _CHOICES) == "alpha"
+        assert "9 is not one of the choices" in buf.getvalue()
+
+    def test_select_fallback_empty_answer_names_it(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _terminal(monkeypatch, tty=False)
+        _answers(monkeypatch, ["", "1"])
+        ac, buf = _console()
+        assert ac.select("Pick", _CHOICES) == "alpha"
+        assert "an empty answer is not one of the choices" in buf.getvalue()
+
+    def test_select_fallback_prints_descriptions_and_the_default(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _terminal(monkeypatch, tty=False)
+        _answers(monkeypatch, ["1"])
+        ac, buf = _console()
+        ac.select("Pick", _CHOICES, default="beta")
+        assert "  1) alpha — the first" in buf.getvalue()
+        assert "  2) beta (default)" in buf.getvalue()
+
+    def test_select_fallback_lists_in_quiet_mode(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _terminal(monkeypatch, tty=False)
+        _answers(monkeypatch, ["1"])
+        ac, buf = _console(OutputMode.QUIET)
+        ac.select("Pick", _CHOICES)
+        assert "  1) alpha — the first" in buf.getvalue()
+        assert "  2) beta" in buf.getvalue()
+
+    def test_select_empty_choices_raises(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        called: list[str] = []
+
+        def fake_prompt(self: AppConsole, msg: str, **kwargs: Any) -> str:
+            called.append(msg)
+            return ""
+
+        monkeypatch.setattr(AppConsole, "prompt", fake_prompt)
+        ac, _ = _console()
+        with pytest.raises(ValueError):
+            ac.select("Pick", [])
+        assert called == []
+
+    def test_select_unknown_default_raises(self) -> None:
+        ac, _ = _console()
+        with pytest.raises(ValueError):
+            ac.select("Pick", _CHOICES, default="gamma")
+
+    def test_select_arrow_keys_calls_questionary(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _terminal(monkeypatch, tty=True)
+        fake = _FakeQuestionary("beta")
+        monkeypatch.setitem(sys.modules, "questionary", fake.module)
+        ac, _ = _console()
+        assert ac.select("Pick", _CHOICES, default="beta") == "beta"
+        args, kwargs = fake.calls[0]
+        assert args == ("Pick",)
+        assert [c.title for c in kwargs["choices"]] == ["alpha — the first", "beta"]
+        assert kwargs["default"] is kwargs["choices"][1]
+
+    def test_select_arrow_keys_without_default_starts_on_the_first(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _terminal(monkeypatch, tty=True)
+        fake = _FakeQuestionary()
+        monkeypatch.setitem(sys.modules, "questionary", fake.module)
+        ac, _ = _console()
+        ac.select("Pick", _CHOICES)
+        assert fake.calls[0][1]["default"] is None
+
+    def test_select_arrow_keys_interrupt_raises_keyboard_interrupt(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _terminal(monkeypatch, tty=True)
+        fake = _FakeQuestionary(error=KeyboardInterrupt())
+        monkeypatch.setitem(sys.modules, "questionary", fake.module)
+        ac, _ = _console()
+        with pytest.raises(KeyboardInterrupt):
+            ac.select("Pick", _CHOICES)
+
+    def test_select_without_questionary_falls_back(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _terminal(monkeypatch, tty=True)
+        monkeypatch.setitem(sys.modules, "questionary", None)
+        _answers(monkeypatch, ["1"])
+        ac, _ = _console()
+        assert ac.select("Pick", _CHOICES) == "alpha"
+
+    def test_select_without_a_terminal_falls_back(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _terminal(monkeypatch, tty=False)
+        fake = _FakeQuestionary()
+        monkeypatch.setitem(sys.modules, "questionary", fake.module)
+        _answers(monkeypatch, ["2"])
+        ac, _ = _console()
+        assert ac.select("Pick", _CHOICES) == "beta"
+        assert fake.calls == []

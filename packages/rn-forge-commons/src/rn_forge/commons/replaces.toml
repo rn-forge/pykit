@@ -151,3 +151,9 @@ name = "pydantic_settings.BaseSettings"
 use = "rn_forge.commons.lang.settings.EnvSettings"
 since = "0.10.2"
 distribution = "pydantic-settings"
+
+[[replace]]
+name = "questionary"
+use = "rn_forge.commons.runtime.console.AppConsole.select"
+since = "0.10.8"
+distribution = "questionary"

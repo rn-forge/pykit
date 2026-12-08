@@ -15,8 +15,10 @@ Typical usage::
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Iterable, Sequence
 from contextlib import AbstractContextManager, contextmanager, nullcontext
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, NoReturn, Self, cast
 
@@ -29,7 +31,17 @@ from rich.text import Text
 from rich.theme import Theme
 from rn_forge.commons.fs.documents import JsonUtils
 
-__all__ = ["AppConsole", "Console", "OutputMode", "console"]
+__all__ = ["AppConsole", "Choice", "Console", "OutputMode", "console"]
+
+
+@dataclass(frozen=True)
+class Choice:
+    """One option offered by :meth:`AppConsole.select`."""
+
+    value: str
+    """The text :meth:`AppConsole.select` returns when this option is chosen."""
+    description: str = ""
+    """Optional text shown beside the value."""
 
 
 class OutputMode(StrEnum):
@@ -257,6 +269,57 @@ class AppConsole:
         return cast(
             str, Prompt.ask(msg, default=default, password=password, console=self._out)
         )
+
+    def select(
+        self, msg: str, choices: Sequence[Choice], *, default: str | None = None
+    ) -> str:
+        """Ask the user to pick one of *choices* and return its ``value``.
+
+        At a terminal with the ``prompts`` extra installed, this is an arrow-key
+        menu; otherwise it is a numbered list answered by number or by value.
+        Ignores the current output mode.
+
+        Args:
+            msg: The question to show.
+            choices: The options, in display order.
+            default: The ``value`` preselected, or ``None`` for the first.
+
+        Raises:
+            ValueError: *choices* is empty, or *default* is not one of the values.
+            KeyboardInterrupt: The user interrupted the arrow-key menu.
+        """
+        if not choices:
+            raise ValueError("choices must not be empty")
+        values = [c.value for c in choices]
+        if default is not None and default not in values:
+            raise ValueError(f"default {default!r} is not one of the choices")
+
+        def title(c: Choice) -> str:
+            return f"{c.value} — {c.description}" if c.description else c.value
+
+        try:
+            import questionary
+        except ImportError:
+            questionary = None
+        if questionary is not None and sys.stdin.isatty() and sys.stdout.isatty():
+            items = [questionary.Choice(title=title(c), value=c.value) for c in choices]
+            start = next((i for i in items if i.value == default), None)
+            return cast(
+                str,
+                questionary.select(msg, choices=items, default=start).unsafe_ask(),
+            )
+
+        for n, c in enumerate(choices, 1):
+            suffix = " (default)" if c.value == default else ""
+            self._out.print(f"  {n}) {title(c)}{suffix}", markup=False)
+        while True:
+            answer = self.prompt(msg, default=default)
+            if answer in values:
+                return answer
+            if answer.isdecimal() and 1 <= int(answer) <= len(choices):
+                return values[int(answer) - 1]
+            shown = answer or "an empty answer"
+            self._out.print(f"{shown} is not one of the choices", markup=False)
 
     def status(self, msg: str) -> AbstractContextManager[None]:
         """Return a spinner context manager in ``RICH`` mode, a no-op otherwise."""

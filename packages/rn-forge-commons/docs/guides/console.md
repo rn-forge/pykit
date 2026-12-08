@@ -67,6 +67,24 @@ console.info("Wrote {}", console.escape(path))
 Keep it out of the message itself: the message goes through `str.format`, so
 only an argument is safe.
 
+## Choosing from a list
+
+`select` asks the user to pick one option and returns its `value`:
+
+```python
+from rn_forge.commons.runtime.console import Choice, console
+
+env = console.select(
+    "Deploy to",
+    [Choice("staging", "the shared test environment"), Choice("production")],
+    default="staging",
+)
+```
+
+At a terminal with the `prompts` extra installed, it is an arrow-key menu;
+otherwise it prints a numbered list and accepts a number or a value. It ignores
+the output mode.
+
 ## Where the mode comes from in a CLI
 
 Nothing in this package sets the mode for you — it is a plain facade, usable

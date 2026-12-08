@@ -2,13 +2,15 @@
 
 |  |  |
 | -- | -- |
-| **State** | New |
+| **State** | Closed |
+| **Start Date** | 2026-12-08 |
+| **Closed Date** | 2026-12-08 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F43.1 — `console.select` picks from a list with the arrow keys](F43.1-console-select.md) | New | release-17 | 1 New |
+| [F43.1 — `console.select` picks from a list with the arrow keys](F43.1-console-select.md) | Closed | release-17 | 1 Closed |
 
 <!-- END derived features -->
 
