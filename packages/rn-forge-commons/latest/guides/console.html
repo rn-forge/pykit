@@ -489,10 +489,54 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#styles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Styles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#panels-and-keyvalue-lists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Panels and key/value lists
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#colour" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Colour
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#printing-untrusted-text" class="md-nav__link">
     <span class="md-ellipsis">
       
         Printing untrusted text
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choosing-from-a-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing from a list
       
     </span>
   </a>
@@ -2179,10 +2223,54 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#styles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Styles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#panels-and-keyvalue-lists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Panels and key/value lists
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#colour" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Colour
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#printing-untrusted-text" class="md-nav__link">
     <span class="md-ellipsis">
       
         Printing untrusted text
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choosing-from-a-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing from a list
       
     </span>
   </a>
@@ -2265,6 +2353,33 @@ from a Typer command. The Typer-specific layer built on top of this one is
 <p>The underlying <code>rich.console.Console</code> is always reachable via <code>console.rich</code> for
 anything this facade doesn't cover — a <code>Progress</code> bar, a <code>Live</code> display, or a
 custom renderable.</p>
+<h2 id="styles">Styles<a class="headerlink" href="#styles" title="Permanent link">&para;</a></h2>
+<p>Every console defines seven named styles, usable in markup and as <code>style=</code>:
+<code>success</code> (bold green), <code>warning</code> (yellow), <code>error</code> (bold red), <code>muted</code> (dim),
+<code>highlight</code> (bold cyan), <code>path</code> (cyan) and <code>cmd</code> (bold). <code>success</code>, <code>detail</code>,
+<code>warning</code> and <code>error</code> use <code>success</code>, <code>muted</code>, <code>warning</code> and <code>error</code>.</p>
+<p><code>AppConsole(theme=Theme({...}))</code> overlays the given styles on these defaults, so
+a theme restyles only the names it defines. <code>DEFAULT_THEME</code> is exported from
+<code>rn_forge.commons.runtime.console</code>.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">console</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Wrote [path]</span><span class="si">{}</span><span class="s2">[/path]&quot;</span><span class="p">,</span> <span class="n">console</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+</code></pre></div>
+
+<p>In <code>RICH</code> mode on a UTF-8 terminal, <code>success</code>, <code>warning</code> and <code>error</code> lines start
+with <code>✓</code>, <code>!</code> and <code>✗</code>. In any other mode or encoding the message prints alone.</p>
+<h2 id="panels-and-keyvalue-lists">Panels and key/value lists<a class="headerlink" href="#panels-and-keyvalue-lists" title="Permanent link">&para;</a></h2>
+<p><code>panel</code> prints a message inside a box, and <code>kv</code> prints a mapping as an aligned
+list:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">console</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="s2">&quot;Deploy [highlight]</span><span class="si">{}</span><span class="s2">[/highlight] finished&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Done&quot;</span><span class="p">)</span>
+<span class="n">console</span><span class="o">.</span><span class="n">kv</span><span class="p">({</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;alpha&quot;</span><span class="p">,</span> <span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="s2">&quot;ok&quot;</span><span class="p">},</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Summary&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>panel</code> interprets markup like <code>info</code>, so pass untrusted text through
+<code>console.escape</code>. <code>kv</code> prints keys and values as literal text. Like <code>table</code>,
+<code>kv</code> is silent in <code>QUIET</code> mode and, in <code>JSON</code> mode, emits the mapping as a JSON
+object (without the title); <code>panel</code> prints nothing in either mode.</p>
+<h2 id="colour">Colour<a class="headerlink" href="#colour" title="Permanent link">&para;</a></h2>
+<p>In <code>RICH</code> mode, colour is off when the <code>NO_COLOR</code> environment variable is set to
+a non-empty value. The mode stays <code>RICH</code>; only colour is dropped.</p>
 <h2 id="printing-untrusted-text">Printing untrusted text<a class="headerlink" href="#printing-untrusted-text" title="Permanent link">&para;</a></h2>
 <p>The message methods (<code>success</code>, <code>info</code>, <code>detail</code>, <code>warning</code>, <code>error</code>) interpret
 Rich markup, so text such as <code>[bold]</code> in a path or in subprocess output is
@@ -2275,6 +2390,20 @@ through <code>console.escape</code> as a <code>{}</code> argument:</p>
 
 <p>Keep it out of the message itself: the message goes through <code>str.format</code>, so
 only an argument is safe.</p>
+<h2 id="choosing-from-a-list">Choosing from a list<a class="headerlink" href="#choosing-from-a-list" title="Permanent link">&para;</a></h2>
+<p><code>select</code> asks the user to pick one option and returns its <code>value</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.commons.runtime.console</span><span class="w"> </span><span class="kn">import</span> <span class="n">Choice</span><span class="p">,</span> <span class="n">console</span>
+
+<span class="n">env</span> <span class="o">=</span> <span class="n">console</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
+    <span class="s2">&quot;Deploy to&quot;</span><span class="p">,</span>
+    <span class="p">[</span><span class="n">Choice</span><span class="p">(</span><span class="s2">&quot;staging&quot;</span><span class="p">,</span> <span class="s2">&quot;the shared test environment&quot;</span><span class="p">),</span> <span class="n">Choice</span><span class="p">(</span><span class="s2">&quot;production&quot;</span><span class="p">)],</span>
+    <span class="n">default</span><span class="o">=</span><span class="s2">&quot;staging&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<p>At a terminal with the <code>prompts</code> extra installed, it is an arrow-key menu;
+otherwise it prints a numbered list and accepts a number or a value. It ignores
+the output mode.</p>
 <h2 id="where-the-mode-comes-from-in-a-cli">Where the mode comes from in a CLI<a class="headerlink" href="#where-the-mode-comes-from-in-a-cli" title="Permanent link">&para;</a></h2>
 <p>Nothing in this package sets the mode for you — it is a plain facade, usable
 from a script, a Django management command, a worker or a test. In an <code>rn-forge</code>

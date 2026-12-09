@@ -634,6 +634,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#approving-blocking-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Approving blocking changes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#previewing-a-plan" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2245,6 +2256,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#approving-blocking-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Approving blocking changes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#previewing-a-plan" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2472,6 +2494,10 @@ is on disk, and what was recorded the last time it was applied:</p>
 <td>no</td>
 </tr>
 <tr>
+<td><code>KEEP</code> (a declined blocking change)</td>
+<td>no</td>
+</tr>
+<tr>
 <td>approved <code>DRIFT</code>, <code>CONFLICT</code>, <code>MISSING</code></td>
 <td>yes</td>
 </tr>
@@ -2501,6 +2527,27 @@ first replacement happens. If a write or <code>verify</code> raises, the working
 the state file are restored and the exception surfaces as an <code>AppException</code>.</p>
 <p>The state file is written last and never records itself — a baseline that hashed
 its own bytes could never be consistent.</p>
+<h2 id="approving-blocking-changes">Approving blocking changes<a class="headerlink" href="#approving-blocking-changes" title="Permanent link">&para;</a></h2>
+<p><code>approve(planned, names=..., every=..., decide=...)</code> returns a new plan with
+blocking changes resolved, without re-classifying or printing anything:</p>
+<ul>
+<li><code>names</code> approves the blocking changes matching each path or key. A name that
+  matches no reported change, or only changes that are not blocking, raises
+  <code>ApprovalError</code>, whose <code>name</code> is the offending value.</li>
+<li><code>every=True</code> approves every blocking change still unapproved.</li>
+<li><code>decide</code> is called once for each blocking change still unapproved, in plan
+  order. Returning <code>True</code> approves it; returning <code>False</code> declines it, and its
+  action becomes <code>KEEP</code>: <code>apply</code> leaves the file and its state entry as they
+  were, and the next <code>plan</code> reports the same blocking change.</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.commons.generation</span><span class="w"> </span><span class="kn">import</span> <span class="n">approve</span>
+
+<span class="n">planned</span> <span class="o">=</span> <span class="n">approve</span><span class="p">(</span><span class="n">planned</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Taskfile.yml&quot;</span><span class="p">],</span> <span class="n">decide</span><span class="o">=</span><span class="n">ask_the_user</span><span class="p">)</span>
+</code></pre></div>
+
+<p>With no inputs, blocking changes stay blocking and <code>Plan.check()</code> refuses.
+Terminal tools use <code>approve_blocking</code> from <code>rn-forge-tooling</code> instead of calling
+<code>approve</code> directly.</p>
 <h2 id="previewing-a-plan">Previewing a plan<a class="headerlink" href="#previewing-a-plan" title="Permanent link">&para;</a></h2>
 <p><code>diff</code> returns the unified diff from what is on disk to what a change would
 write: a block diffs its body, and a missing file diffs from empty. A CLI prints
