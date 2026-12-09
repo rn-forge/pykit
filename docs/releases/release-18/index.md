@@ -2,7 +2,7 @@
 
 |  |  |
 | -- | -- |
-| **Status** | planned |
+| **Status** | in progress |
 
 The Dependabot update deferred from Release 17 is taken
 ([E46](../../specs/epics/E46-release-18-maintenance/index.md)).
@@ -20,7 +20,7 @@ The Dependabot update deferred from Release 17 is taken
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F46.1 — Dependency updates](../../specs/epics/E46-release-18-maintenance/F46.1-dependency-updates.md) | E46 | New |
+| [F46.1 — Dependency updates](../../specs/epics/E46-release-18-maintenance/F46.1-dependency-updates.md) | E46 | Closed |
 
 <!-- END derived scope -->
 
@@ -34,7 +34,7 @@ None.
 
 ## Progress
 
-Not started.
+F46.1 is closed (2026-12-09) and merged on `feature/release-18`.
 
 ## Exit criteria
 

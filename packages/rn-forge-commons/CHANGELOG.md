@@ -5,6 +5,12 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ## [Unreleased]
 
+## [0.10.9] - 2026-12-09
+
+### Changed
+
+- The `markdown` and `all` extras require `markdown>=3.11.4`.
+
 ## [0.10.8] - 2026-12-08
 
 ### Added

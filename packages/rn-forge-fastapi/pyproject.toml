@@ -1,6 +1,6 @@
 [project]
 name = "rn-forge-fastapi"
-version = "0.5.7"
+version = "0.5.8"
 description = "FastAPI adapters over rn-forge-web"
 readme = "README.md"
 authors = [{ name = "Rohit Narayanan", email = "rohit.nn@gmail.com" }]
@@ -97,7 +97,7 @@ markers = [
 dev = [
     "assertpy>=2.36.0",
     "httpx>=0.29.0",
-    "opentelemetry-sdk>=1.44",
+    "opentelemetry-sdk>=1.45.3",
     "pyright>=1.1.411",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
