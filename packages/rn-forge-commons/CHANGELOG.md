@@ -30,6 +30,8 @@ Notable changes to `rn-forge-commons`, newest first, in the
 - `AppConsole` honours `NO_COLOR` in `RICH` mode.
 - `AppConsole.prompt` returns `""` for an empty answer when it has no default,
   instead of `None`.
+- `JsonUtils.load` no longer logs an error with a traceback when the text is not
+  valid JSON; it raises `json.JSONDecodeError` and the caller decides.
 
 ## [0.10.7] - 2026-12-08
 

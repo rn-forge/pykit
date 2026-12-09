@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import platform
 import sys
 import zipfile
@@ -212,6 +213,11 @@ class TestJsonLoad:
     def test_load_invalid_raises(self) -> None:
         with pytest.raises(json.JSONDecodeError):
             JsonUtils.load("not json")
+
+    def test_load_invalid_logs_no_error(self, caplog: pytest.LogCaptureFixture) -> None:
+        with caplog.at_level(logging.DEBUG), pytest.raises(json.JSONDecodeError):
+            JsonUtils.load("not json")
+        assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
 
 
 # -- JsonUtils.serialize ---------------------------------------------------
