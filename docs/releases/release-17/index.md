@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **Status** | in progress |
+| **Status** | shipped |
 | **Start Date** | 2026-12-07 |
+| **Finish Date** | 2026-12-09 |
 
 Tools approve blocking generation changes at a terminal instead of copying paths
 into `--force`
@@ -20,7 +21,8 @@ symbols, and gains `panel` and `kv`
 ([F45.1](../../specs/epics/E45-console-presentation/F45.1-console-styles-and-colour.md)).
 
 [Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md)
+[Release runbook](../../runbooks/releasing-packages.md) ·
+[Security evidence](security.md)
 
 ## Entry criteria
 
@@ -51,22 +53,27 @@ None.
 ## Progress
 
 Every feature in scope is closed (2026-12-08) and merged on
-`feature/release-17`, and the release is cut to `main` on 2026-12-08. F45.1
-joined the scope on 2026-12-08 and ships within the unreleased commons 0.10.8
-and cli 0.2.6. Versions in the tree: `rn-forge-commons` 0.10.8 (0.10.7 for
-F18.8, then 0.10.8 for F43.1, which adds the `prompts` extra with
-`questionary`), `rn-forge-tooling` 0.5.2 and `rn-forge-cli` 0.2.6, and
-`rn-forge-data` 0.1.8 for the Dependabot update.
+`feature/release-17`, the release is cut to `main` on 2026-12-08, and it is
+shipped on 2026-12-09. F45.1 joined the scope on 2026-12-08 and ships within the
+unreleased commons 0.10.8 and cli 0.2.6. Versions in the tree:
+`rn-forge-commons` 0.10.8 (0.10.7 for F18.8, then 0.10.8 for F43.1, which adds
+the `prompts` extra with `questionary`), `rn-forge-tooling` 0.5.2 and
+`rn-forge-cli` 0.2.6, and `rn-forge-data` 0.1.8 for the Dependabot update.
 
 Dependabot pull requests:
 
-- [#59](https://github.com/rn-forge/pykit/pull/59) (python group) is taken on
-  the release branch: `pydantic>=2.14.4` in commons' `pydantic` extra (within
-  0.10.8), `pandas>=3.1.2` in data's `pandas` extra (0.1.8), and the matching
-  `uv.lock` update. Dependabot closes it once `main` carries them.
-- [#47](https://github.com/rn-forge/pykit/pull/47) (`upload-sarif` 4.39.5) is
+- [#59](https://github.com/rn-forge/pykit/pull/59) (python group) was taken on
+  the release branch and is closed: `pydantic>=2.14.4` in commons' `pydantic`
+  extra (within 0.10.8), `pandas>=3.1.2` in data's `pandas` extra (0.1.8), and
+  the matching `uv.lock` update.
+- [#47](https://github.com/rn-forge/pykit/pull/47) (`upload-sarif` 4.39.5) was
   superseded by the kiln upgrade, which generates the same pin in
-  `scorecard.yml`; Dependabot closes it once `main` carries it.
+  `scorecard.yml`, and is closed.
+- [#62](https://github.com/rn-forge/pykit/pull/62) (python group:
+  `opentelemetry-sdk` 1.45.3, `opentelemetry-instrumentation-logging` 0.66b3
+  and `markdown`) opened after the cut merged. It is deferred to the next
+  release: taking it changes the floors in commons, django, fastapi and web,
+  which needs new versions of those packages.
 
 The owner's terminal check of the approval prompt found that pressing Enter
 raised `AttributeError`: `AppConsole.prompt` returned `None` for an empty answer
@@ -116,5 +123,27 @@ afdfc228 2026-12-07 F18.8, F43.1, F15.8
 
 ## Shipped
 
+Shipped 2026-12-09. Every feature in scope is closed. The pull request
+[#61](https://github.com/rn-forge/pykit/pull/61) merged into `main` as
+`bd64f09d`, and
+[run 48239445757](https://github.com/rn-forge/pykit/actions/runs/48239445757) at
+`bd64f09d` passed every job on its first attempt, including `release`,
+`verify-release`, `umbrella`, `sonar` and `docs`. The
+[security evidence](security.md) records each baseline control's result.
+
+PyPI serves these versions, each with a tag at `bd64f09d` and a published GitHub
+release carrying its wheel, sdist and SBOM:
+
 | Deliverable | Version | Tag | Commit | Verification |
 | -- | -- | -- | -- | -- |
+| `rn-forge-commons` | `0.10.8` | `rn-forge-commons-v0.10.8` | `bd64f09d` | Installs from PyPI and imports `rn_forge.commons` on Python 3.14 |
+| `rn-forge-cli` | `0.2.6` | `rn-forge-cli-v0.2.6` | `bd64f09d` | Installs from PyPI and imports `rn_forge.cli` on Python 3.14 |
+| `rn-forge-data` | `0.1.8` | `rn-forge-data-v0.1.8` | `bd64f09d` | Installs from PyPI and imports `rn_forge.data` on Python 3.14 |
+| `rn-forge-tooling` | `0.5.2` | `rn-forge-tooling-v0.5.2` | `bd64f09d` | Installs from PyPI and imports `rn_forge.tooling` on Python 3.14 |
+
+The other packages did not change and keep their earlier versions. The
+`verify-release` job confirmed the remote tags and clean installs. Dependabot
+pull request [#62](https://github.com/rn-forge/pykit/pull/62) is deferred as
+described under Progress. `task kiln:apply` finds nothing stale after commons
+0.10.8 reached PyPI. The `release-17` umbrella tag is created by the first
+`main` run after this page says `shipped`.
