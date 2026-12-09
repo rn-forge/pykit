@@ -23,7 +23,7 @@ the keys a keys artifact drops
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F18.9 — The approval prompt names a removal and diffs dropped keys](../../specs/epics/E18-kiln-extraction/F18.9-approval-prompt-names-a-removal.md) | E18 | Active |
+| [F18.9 — The approval prompt names a removal and diffs dropped keys](../../specs/epics/E18-kiln-extraction/F18.9-approval-prompt-names-a-removal.md) | E18 | Closed |
 | [F46.1 — Dependency updates](../../specs/epics/E46-release-18-maintenance/F46.1-dependency-updates.md) | E46 | Closed |
 
 <!-- END derived scope -->
@@ -39,7 +39,8 @@ None.
 ## Progress
 
 F46.1 is closed (2026-12-09) and merged on `feature/release-18`. F18.9 joined
-the scope on 2026-12-09 and ships `rn-forge-tooling` 0.5.3.
+the scope on 2026-12-09, is closed the same day and ships `rn-forge-tooling`
+0.5.3.
 
 ## Exit criteria
 

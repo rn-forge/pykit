@@ -2972,7 +2972,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-tooling"
-version = "0.5.2"
+version = "0.5.3"
 source = { editable = "packages/rn-forge-tooling" }
 dependencies = [
     { name = "rn-forge-cli" },

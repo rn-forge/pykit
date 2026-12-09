@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-10-25 |
+| **Closed Date** | 2026-12-09 |
 
 <!-- BEGIN derived features -->
 
@@ -17,7 +18,7 @@
 | [F18.6 — Cache Markdown structure by text](F18.6-markdown-parse-cache.md) | Closed | release-8 | 1 Closed |
 | [F18.7 — A managed block's end marker can sit at a different indent](F18.7-managed-block-end-indent.md) | Closed | release-8 | 2 Closed |
 | [F18.8 — Approving blocking changes on a terminal](F18.8-approving-blocking-changes.md) | Closed | release-17 | 3 Closed |
-| [F18.9 — The approval prompt names a removal and diffs dropped keys](F18.9-approval-prompt-names-a-removal.md) | Active | release-18 | 1 New |
+| [F18.9 — The approval prompt names a removal and diffs dropped keys](F18.9-approval-prompt-names-a-removal.md) | Closed | release-18 | 1 Closed |
 
 <!-- END derived features -->
 

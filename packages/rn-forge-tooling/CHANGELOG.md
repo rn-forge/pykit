@@ -5,6 +5,18 @@ Notable changes to `rn-forge-tooling`, newest first, in the
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-09
+
+### Added
+
+- `approve_blocking` takes `entries`, so `d` shows the keys a keys artifact
+  drops.
+
+### Fixed
+
+- The prompt and the `--force-all` line name a deletion or removal instead of
+  `Overwrite`; `d` says when there is no diff to show.
+
 ## [0.5.2] - 2026-12-08
 
 ### Added
