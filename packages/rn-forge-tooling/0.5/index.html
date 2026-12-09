@@ -465,6 +465,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/approval.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Approving blocking changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -723,16 +751,23 @@
 
 
 <h1 id="rn-forge-tooling">rn-forge-tooling<a class="headerlink" href="#rn-forge-tooling" title="Permanent link">&para;</a></h1>
-<p><code>rn-forge-tooling</code> is the lifecycle and install layer of the developer-tooling
-stack: for command-line tools that install themselves and manage their own
-versions. File generation, local state and templates live in <code>rn-forge-commons</code>.</p>
+<p><code>rn-forge-tooling</code> holds the verbs and helpers that two or more rn-forge
+developer tools share, on top of the capabilities in <code>rn-forge-commons</code> and the
+command-line shape in <code>rn-forge-cli</code>. File generation, local state and templates
+live in <code>rn-forge-commons</code>.</p>
 <p>It provides:</p>
 <ul>
 <li>the tool lifecycle: <code>$RNF_HOME</code> layout, release fetching and verification, and
   transactional install/upgrade/uninstall/cleanup/status/doctor verbs</li>
 <li><code>build_tool_app</code>, which builds an <code>rn-forge-cli</code> application from a <code>[cli]</code>
   table and adds the lifecycle verbs declared in a <code>[lifecycle]</code> table</li>
+<li>approval of blocking changes: <code>rn_forge.tooling.cli.approval</code>
+  (<code>approve_blocking</code>), described in <a href="guides/approval.html">Approval</a></li>
 </ul>
+<p>A declared verb behaves the same for every tool: the tool switches it on in its
+<code>[lifecycle]</code> table and <code>build_tool_app</code> adds it. A called verb acts on the
+tool's own subject: the tool writes the command and calls a tooling helper such
+as <code>approve_blocking</code> for the shared part.</p>
 <p>Where <code>rn-forge-commons</code> is runtime-neutral — safe in a web server, a worker or
 a container — and <code>rn-forge-cli</code> is the command-line shape every application
 wants, this package is deliberately workstation-shaped: it assumes a developer's

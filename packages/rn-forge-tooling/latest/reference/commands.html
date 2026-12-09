@@ -409,6 +409,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/approval.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Approving blocking changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -736,6 +764,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#rn_forge.tooling.cli.approval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;approval
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label=" approval">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rn_forge.tooling.cli.approval.approve_blocking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;approve_blocking
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1027,6 +1083,34 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;lifecycle_commands
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rn_forge.tooling.cli.approval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;approval
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label=" approval">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rn_forge.tooling.cli.approval.approve_blocking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;approve_blocking
       
     </span>
   </a>
@@ -2274,6 +2358,223 @@ imported.</p>
               <div class="doc-md-description">
                 <p><em>product</em> is not a :class:<code>ToolProduct</code>, or a verb is
 not one of :data:<code>VERBS</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="rn_forge.tooling.cli.approval" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <code>rn_forge.tooling.cli.approval</code>
+
+
+<a href="#rn_forge.tooling.cli.approval" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Give an apply verb's <code>--force</code> and <code>--force-all</code> flags and the prompt.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="rn_forge.tooling.cli.approval.approve_blocking" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class=" language-python"><span class="n">approve_blocking</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">planned</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">force</span><span class="o">=</span><span class="p">(),</span> <span class="n">force_all</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">ask</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
+
+<a href="#rn_forge.tooling.cli.approval.approve_blocking" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Approve or decline the blocking changes of <em>planned</em> for an apply verb.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>root</code>
+            </td>
+            <td>
+                  <code><span title="pathlib.Path">Path</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The directory the plan's paths are relative to; used to show a diff.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>planned</code>
+            </td>
+            <td>
+                  <code><span title="rn_forge.commons.generation.Plan">Plan</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The plan to resolve.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>force</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Iterable">Iterable</span>[<span title="str">str</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Paths or keys of blocking changes to approve (<code>--force</code>).</p>
+              </div>
+            </td>
+            <td>
+                  <code>()</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>force_all</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Approve every blocking change (<code>--force-all</code>) and print an
+<code>Overwriting &lt;path&gt; (&lt;action&gt;)</code> line for each one approved. Never
+asks, even with <em>ask</em>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>ask</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Ask about each remaining blocking change at the terminal. The
+answers are <code>y</code>, <code>n</code>, <code>a</code> (approve this and every remaining
+change) and <code>d</code> (show the diff, then ask again); an empty answer
+approves a missing file and declines any other change.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="rn_forge.commons.generation.Plan">Plan</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A new plan. Without <em>force</em>, <em>force_all</em> or <em>ask</em>, blocking changes stay</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="rn_forge.commons.generation.Plan">Plan</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>blocking.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="rn_forge.commons.exceptions.AppException">AppException</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A <em>force</em> name does not name a blocking change; the message
+starts with <code>--force</code>.</p>
               </div>
             </td>
           </tr>
