@@ -11,7 +11,7 @@ Backlog sections below are derived from the epic, feature and release pages by
 
 | Release | Status | Features |
 | -- | -- | -- |
-| [Release 18 — Dependency updates](../releases/release-18/index.md) | in progress | 1 Closed |
+| [Release 18 — Dependency updates and approval wording](../releases/release-18/index.md) | in progress | 1 Active · 1 Closed |
 | [Release 17 — Approving changes, menus and Typer-free command context](../releases/release-17/index.md) | shipped (2026-12-09) | 5 Closed |
 | [Release 16 — kiln pin, dependency updates and Sonar debt](../releases/release-16/index.md) | shipped (2026-12-07) | 3 Closed |
 | [Release 15 — Commons seams for consumers](../releases/release-15/index.md) | shipped (2026-12-06) | 8 Closed |

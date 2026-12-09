@@ -201,6 +201,7 @@ nav:
               - F18.6 — Cache Markdown structure by text: specs/epics/E18-kiln-extraction/F18.6-markdown-parse-cache.md
               - F18.7 — A managed block's end marker can sit at a different indent: specs/epics/E18-kiln-extraction/F18.7-managed-block-end-indent.md
               - F18.8 — Approving blocking changes on a terminal: specs/epics/E18-kiln-extraction/F18.8-approving-blocking-changes.md
+              - F18.9 — The approval prompt names a removal and diffs dropped keys: specs/epics/E18-kiln-extraction/F18.9-approval-prompt-names-a-removal.md
           - E19 — Version ranges between packages:
               - specs/epics/E19-version-ranges/index.md
               - F19.1 — How packages find each other by version: specs/epics/E19-version-ranges/F19.1-distribution-decision.md
