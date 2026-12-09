@@ -14,6 +14,10 @@
 
 ::: rn_forge.commons.generation.plan
 
+## Approve
+
+::: rn_forge.commons.generation.approve
+
 ## Apply
 
 ::: rn_forge.commons.generation.apply

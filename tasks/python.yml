@@ -159,15 +159,47 @@ tasks:
         done
 
   version:
-    desc: Print one package's version, or every package's when given no argument.
+    desc: Print one package's version, or every package's when given no argument; or bump a package, stamp its CHANGELOG.md [Unreleased] section and format it (pass -- patch|minor|major|x.y.z <package>).
     internal: true
     silent: true
     cmds:
       - |
-        if [ -n "{{.CLI_ARGS}}" ]; then
-          uv version --short --package "{{.CLI_ARGS}}"
-        else
+        set -- {{.CLI_ARGS}}
+        if [ "$#" -eq 0 ]; then
           for package in {{.PACKAGES}}; do
             printf '%s %s\n' "$package" "$(uv version --short --package "$package")"
           done
+        elif [ "$#" -eq 1 ]; then
+          uv version --short --package "$1"
+        else
+          bump=$1
+          package=$2
+          dir=""
+          set -- {{.PACKAGE_DIRS}}
+          for name in {{.PACKAGES}}; do
+            if [ "$name" = "$package" ]; then dir=$1; fi
+            shift
+          done
+          if [ -z "$dir" ]; then
+            echo "::error::$package is not a package" >&2
+            exit 1
+          fi
+          case "$bump" in
+            patch|minor|major) bumpargs="--bump $bump" ;;
+            *) if printf '%s' "$bump" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then bumpargs="$bump"; else
+              echo "::error::pass patch, minor, major or x.y.z" >&2
+              exit 1
+            fi ;;
+          esac
+          changelog="$dir/CHANGELOG.md"
+          if [ -f "$changelog" ]; then
+            {{.DEVOPS}} notes "$changelog" Unreleased > /dev/null || exit 1
+          fi
+          uv version $bumpargs --package "$package" || exit 1
+          version="$(uv version --short --package "$package")"
+          if [ -f "$changelog" ]; then
+            {{.DEVOPS}} changelog "$changelog" "$version" || exit 1
+          fi
         fi
+      - task: :quality:format:markdown
+        if: '[ "$(printf "%s" "{{.CLI_ARGS}}" | wc -w)" -ge 2 ]'

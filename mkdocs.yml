@@ -90,6 +90,8 @@ nav:
       - Releasing packages: runbooks/releasing-packages.md
       - Adding a package: runbooks/adding-a-package.md
       - Recovering from drift: runbooks/recovering-from-drift.md
+      - Releasing — this repository's steps: runbooks/releasing-repo.md
+      - Releasing: runbooks/releasing.md
   - Releases: releases/index.md
   - Specs:
       - specs/index.md
@@ -169,6 +171,7 @@ nav:
               - F15.5 — Framework-neutral messaging core: specs/epics/E15-package-boundaries/F15.5-neutral-messaging.md
               - F15.6 — Framework-neutral fixtures: specs/epics/E15-package-boundaries/F15.6-neutral-fixtures.md
               - F15.7 — Framework-neutral Celery app factory: specs/epics/E15-package-boundaries/F15.7-neutral-celery.md
+              - F15.8 — `rn-forge-tooling` is the tool blueprint: specs/epics/E15-package-boundaries/F15.8-tooling-is-the-tool-blueprint.md
               - E15 — Package boundaries design: specs/epics/E15-package-boundaries/design.md
           - E16 — kiln adoption:
               - specs/epics/E16-kiln-adoption/index.md
@@ -197,6 +200,7 @@ nav:
               - F18.5 — One pin set on the new tags: specs/epics/E18-kiln-extraction/F18.5-coherent-pins.md
               - F18.6 — Cache Markdown structure by text: specs/epics/E18-kiln-extraction/F18.6-markdown-parse-cache.md
               - F18.7 — A managed block's end marker can sit at a different indent: specs/epics/E18-kiln-extraction/F18.7-managed-block-end-indent.md
+              - F18.8 — Approving blocking changes on a terminal: specs/epics/E18-kiln-extraction/F18.8-approving-blocking-changes.md
           - E19 — Version ranges between packages:
               - specs/epics/E19-version-ranges/index.md
               - F19.1 — How packages find each other by version: specs/epics/E19-version-ranges/F19.1-distribution-decision.md
@@ -308,6 +312,15 @@ nav:
               - specs/epics/E42-release-16-maintenance/index.md
               - F42.1 — Kiln pin and dependency updates: specs/epics/E42-release-16-maintenance/F42.1-dependency-updates.md
               - F42.2 — Sonar debt: specs/epics/E42-release-16-maintenance/F42.2-sonar-debt.md
+          - E43 — Interactive choice:
+              - specs/epics/E43-interactive-choice/index.md
+              - F43.1 — `console.select` picks from a list with the arrow keys: specs/epics/E43-interactive-choice/F43.1-console-select.md
+          - E44 — Typer-free command context:
+              - specs/epics/E44-typer-free-command-context/index.md
+              - F44.1 — Command options and usage errors without `typer`: specs/epics/E44-typer-free-command-context/F44.1-cli-context-without-typer.md
+          - E45 — Console presentation:
+              - specs/epics/E45-console-presentation/index.md
+              - F45.1 — Console styles, symbols and colour control: specs/epics/E45-console-presentation/F45.1-console-styles-and-colour.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md

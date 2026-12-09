@@ -13,6 +13,7 @@ from typing import Annotated, Any, Self, cast
 import typer
 from rn_forge.commons.logging import AppLogger
 from rn_forge.commons.runtime.console import OutputMode, console
+from typer._click.globals import get_current_context
 
 __all__ = [
     "CliOptions",
@@ -21,6 +22,7 @@ __all__ = [
     "LogFileOption",
     "LogLevel",
     "LogLevelOption",
+    "NoColorOption",
     "QuietOption",
     "SetOption",
     "YesOption",
@@ -68,6 +70,9 @@ LogFileOption = Annotated[
 QuietOption = Annotated[
     bool, typer.Option("--quiet", "-q", help="Suppress non-essential output.")
 ]
+NoColorOption = Annotated[
+    bool, typer.Option("--no-color", help="Disable coloured and styled output.")
+]
 JsonOption = Annotated[
     bool, typer.Option("--json", help="Emit machine-readable JSON output.")
 ]
@@ -86,6 +91,12 @@ SetOption = Annotated[
 ]
 
 
+def _current_context() -> typer.Context:
+    # Typer builds every context as typer.Context, but the vendored accessor is
+    # annotated with Click's base class.
+    return cast(typer.Context, get_current_context())
+
+
 @dataclass(frozen=True, slots=True)
 class CliOptions:
     """Resolved standard flags stored on the root ``ctx.obj``."""
@@ -94,6 +105,7 @@ class CliOptions:
     json_output: bool = False
     dry_run: bool = False
     yes: bool = False
+    no_color: bool = False
 
     @classmethod
     def from_context(
@@ -122,15 +134,46 @@ class CliOptions:
             yes=root.yes or yes,
         )
 
-    def apply(self, ctx: typer.Context) -> Self:
+    @classmethod
+    def current(
+        cls,
+        *,
+        quiet: bool = False,
+        json_output: bool = False,
+        dry_run: bool = False,
+        yes: bool = False,
+    ) -> Self:
+        """Return :meth:`from_context` for the context of the running command.
+
+        Raises:
+            RuntimeError: Called outside a running command.
+        """
+        return cls.from_context(
+            _current_context(),
+            quiet=quiet,
+            json_output=json_output,
+            dry_run=dry_run,
+            yes=yes,
+        )
+
+    def apply(self, ctx: typer.Context | None = None) -> Self:
         """Validate this combination, set the console mode, and persist onto *ctx*.
 
+        The mode is ``JSON`` for ``--json``, else ``QUIET`` for ``--quiet``, else
+        ``PLAIN`` for ``--no-color``; otherwise it is left unchanged.
+
+        Args:
+            ctx: The context to persist onto; ``None`` means the context of the
+                running command.
+
         Returns:
-            ``self``, so the call chains off :meth:`from_context`.
+            ``self``, so the call chains off :meth:`from_context` or
+            :meth:`current`.
 
         Raises:
             typer.BadParameter: Both ``--quiet`` and ``--json`` are set, from
                 either level.
+            RuntimeError: *ctx* is ``None`` outside a running command.
         """
         if self.quiet and self.json_output:
             raise typer.BadParameter("--quiet and --json are mutually exclusive")
@@ -138,7 +181,9 @@ class CliOptions:
             console.set_mode(OutputMode.JSON)
         elif self.quiet:
             console.set_mode(OutputMode.QUIET)
-        ctx.find_root().obj = self
+        elif self.no_color:
+            console.set_mode(OutputMode.PLAIN)
+        (ctx or _current_context()).find_root().obj = self
         return self
 
 

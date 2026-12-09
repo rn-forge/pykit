@@ -5,6 +5,44 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ## [Unreleased]
 
+## [0.10.8] - 2026-12-08
+
+### Added
+
+- `AppConsole.panel` and `AppConsole.kv`.
+- `DEFAULT_THEME` and the named styles `success`, `warning`, `error`, `muted`,
+  `highlight`, `path` and `cmd`, defined on every `AppConsole`; a `theme`
+  argument overlays them.
+- `Choice` and `AppConsole.select` in `rn_forge.commons.runtime.console`: pick
+  one of several options with arrow keys at a terminal, or from a numbered
+  list anywhere else.
+- The `prompts` extra, which installs `questionary` for the arrow-key menu.
+
+### Changed
+
+- `AppConsole.success`, `detail`, `warning` and `error` use the named styles,
+  and `success`/`warning`/`error` lines start with a symbol in `RICH` mode on
+  UTF-8.
+- The `pydantic` extra requires `pydantic>=2.14.4`.
+
+### Fixed
+
+- `AppConsole` honours `NO_COLOR` in `RICH` mode.
+- `AppConsole.prompt` returns `""` for an empty answer when it has no default,
+  instead of `None`.
+- `JsonUtils.load` no longer logs an error with a traceback when the text is not
+  valid JSON; it raises `json.JSONDecodeError` and the caller decides.
+
+## [0.10.7] - 2026-12-08
+
+### Added
+
+- `approve` and `ApprovalError` in `rn_forge.commons.generation`: approve or
+  decline blocking changes by name, for every change, or by a decision per
+  change.
+- `Action.KEEP`, the state of a declined blocking change: `apply` writes nothing
+  for it and records no new state for it.
+
 ## [0.10.6] - 2026-12-07
 
 ### Added

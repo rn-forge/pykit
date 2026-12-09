@@ -100,15 +100,9 @@ class JsonUtils:
             root_key,
             len(text),
         )
-        try:
-            obj = json.loads(text)
-        except Exception:
-            _LOGGER.exception(  # noqa: PLE1205  # brace-style log format
-                "JsonUtils.load failed | root_key={} | text_length={}",
-                root_key,
-                len(text),
-            )
-            raise
+        # No error log: callers parse untrusted input and decide what a parse
+        # failure means, such as a 400 response.
+        obj = json.loads(text)
         if root_key is not None:
             _LOGGER.trace("JsonUtils.load selecting root key | root_key={}", root_key)
             return obj[root_key]

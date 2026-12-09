@@ -8,6 +8,7 @@ Typical usage::
     from rn_forge.commons import console, OutputMode
 
     console.info("Starting {}", "job")
+    console.success("Wrote [path]{}[/path]", console.escape(path))
     console.table("name", "status", rows=[("alpha", "ok"), ("beta", "failed")])
     console.set_mode(OutputMode.JSON)
     console.emit({"status": "ok"})
@@ -15,13 +16,17 @@ Typical usage::
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+import os
+import sys
+from collections.abc import Iterable, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager, nullcontext
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, NoReturn, Self, cast
 
 from rich.console import Console
 from rich.markup import escape as _escape_markup
+from rich.panel import Panel
 from rich.prompt import Confirm, Prompt
 from rich.syntax import Syntax
 from rich.table import Table
@@ -29,7 +34,40 @@ from rich.text import Text
 from rich.theme import Theme
 from rn_forge.commons.fs.documents import JsonUtils
 
-__all__ = ["AppConsole", "Console", "OutputMode", "console"]
+__all__ = [
+    "DEFAULT_THEME",
+    "AppConsole",
+    "Choice",
+    "Console",
+    "OutputMode",
+    "console",
+]
+
+DEFAULT_THEME = Theme(
+    {
+        "success": "bold green",
+        "warning": "yellow",
+        "error": "bold red",
+        "muted": "dim",
+        "highlight": "bold cyan",
+        "path": "cyan",
+        "cmd": "bold",
+    },
+    inherit=False,
+)
+"""The named styles every :class:`AppConsole` defines; usable in markup, e.g. ``[path]``."""
+
+_STATUS_SYMBOLS = {"success": "✓ ", "warning": "! ", "error": "✗ "}
+
+
+@dataclass(frozen=True)
+class Choice:
+    """One option offered by :meth:`AppConsole.select`."""
+
+    value: str
+    """The text :meth:`AppConsole.select` returns when this option is chosen."""
+    description: str = ""
+    """Optional text shown beside the value."""
 
 
 class OutputMode(StrEnum):
@@ -73,14 +111,15 @@ class AppConsole:
                 when stdout is a TTY, else :attr:`OutputMode.PLAIN`.
             stderr: When ``True``, the primary console (and therefore
                 :attr:`rich`) writes to stderr instead of stdout.
-            theme: A Rich theme applied to the underlying console(s).
+            theme: Styles overlaid on :data:`DEFAULT_THEME` for the
+                underlying console(s); a name it defines replaces the default.
         """
-        self._theme = theme
+        self._theme = Theme({**DEFAULT_THEME.styles, **(theme.styles if theme else {})})
         # highlight=False: this facade prints curated messages, not values for
         # interactive inspection — Rich's automatic ReprHighlighter would bold
         # numbers/strings/brackets in ordinary log-style text even with colour
         # disabled (bold is not a colour), which looks like a rendering bug.
-        self._out = Console(stderr=stderr, theme=theme, highlight=False)
+        self._out = Console(stderr=stderr, theme=self._theme, highlight=False)
         self._err: Console | None = self._out if stderr else None
         self._mode = mode if mode is not None else self._default_mode()
         self._sync_no_color()
@@ -89,16 +128,24 @@ class AppConsole:
         return OutputMode.RICH if self._out.is_terminal else OutputMode.PLAIN
 
     def _sync_no_color(self) -> None:
-        no_color = self._mode is not OutputMode.RICH
+        no_color = self._no_color()
         self._out.no_color = no_color
         if self._err is not None:
             self._err.no_color = no_color
+
+    def _no_color(self) -> bool:
+        return self._mode is not OutputMode.RICH or os.environ.get("NO_COLOR", "") != ""
+
+    def _symbol(self, console: Console, kind: str) -> str:
+        if self._mode is OutputMode.RICH and console.encoding.lower().startswith("utf"):
+            return _STATUS_SYMBOLS[kind]
+        return ""
 
     @property
     def _stderr(self) -> Console:
         if self._err is None:
             self._err = Console(stderr=True, theme=self._theme, highlight=False)
-            self._err.no_color = self._mode is not OutputMode.RICH
+            self._err.no_color = self._no_color()
         return self._err
 
     # -- mode ---------------------------------------------------------------
@@ -168,28 +215,39 @@ class AppConsole:
         return _escape_markup(text)
 
     def success(self, msg: str, *args: Any) -> None:
-        """Print *msg* in green. No-op in ``QUIET``/``JSON``."""
-        self.print(msg, *args, style="bold green")
+        """Print *msg* in the ``success`` style. No-op in ``QUIET``/``JSON``.
+
+        In ``RICH`` mode on a UTF-8 terminal the line starts with ``✓``.
+        """
+        self.print(self._symbol(self._out, "success") + msg, *args, style="success")
 
     def info(self, msg: str, *args: Any) -> None:
         """Print *msg* unstyled. No-op in ``QUIET``/``JSON``."""
         self.print(msg, *args)
 
     def detail(self, msg: str, *args: Any) -> None:
-        """Print *msg* dimmed. No-op in ``QUIET``/``JSON``."""
-        self.print(msg, *args, style="dim")
+        """Print *msg* in the ``muted`` style. No-op in ``QUIET``/``JSON``."""
+        self.print(msg, *args, style="muted")
 
     def warning(self, msg: str, *args: Any) -> None:
-        """Print *msg* in yellow to stderr. No-op in ``QUIET``/``JSON``."""
+        """Print *msg* in the ``warning`` style to stderr. No-op in ``QUIET``/``JSON``.
+
+        In ``RICH`` mode on a UTF-8 terminal the line starts with ``!``.
+        """
         if self._mode in (OutputMode.QUIET, OutputMode.JSON):
             return
-        self._stderr.print(_format(msg, args), style="yellow")
+        err = self._stderr
+        err.print(self._symbol(err, "warning") + _format(msg, args), style="warning")
 
     def error(self, msg: str, *args: Any) -> None:
-        """Print *msg* in red to stderr. No-op in ``QUIET``/``JSON``."""
+        """Print *msg* in the ``error`` style to stderr. No-op in ``QUIET``/``JSON``.
+
+        In ``RICH`` mode on a UTF-8 terminal the line starts with ``✗``.
+        """
         if self._mode in (OutputMode.QUIET, OutputMode.JSON):
             return
-        self._stderr.print(_format(msg, args), style="bold red")
+        err = self._stderr
+        err.print(self._symbol(err, "error") + _format(msg, args), style="error")
 
     def fail(self, msg: str, *args: Any, code: int = 1) -> NoReturn:
         """Call :meth:`error`, then raise :exc:`SystemExit` with *code*.
@@ -226,6 +284,40 @@ class AppConsole:
             tbl.add_row(*(Text(str(cell)) for cell in row))
         self._out.print(tbl)
 
+    def panel(self, msg: str, *args: Any, title: str | None = None) -> None:
+        """Print *msg*, ``{}``-formatted with *args*, inside a box. No-op in ``QUIET``/``JSON``.
+
+        Markup in *msg* is interpreted, as in :meth:`info`; pass untrusted text
+        through :meth:`escape` as a ``{}`` argument.
+        """
+        if self._mode in (OutputMode.QUIET, OutputMode.JSON):
+            return
+        self._out.print(Panel(_format(msg, args), title=title))
+
+    def kv(self, mapping: Mapping[str, Any], *, title: str | None = None) -> None:
+        """Print *mapping* as an aligned key/value list. No-op in ``QUIET``.
+
+        Values go through ``str()`` and are never interpreted as markup — data
+        values are untrusted. *title*, if given, is printed first in bold as
+        literal text. In ``JSON`` mode, emits the mapping as an object and
+        ignores *title*.
+        """
+        if self._mode is OutputMode.QUIET:
+            return
+        if self._mode is OutputMode.JSON:
+            self.json(dict(mapping))
+            return
+        if title:
+            self._out.print(Text(title, style="bold"))
+        if not mapping:
+            return
+        grid = Table.grid(padding=(0, 2))
+        grid.add_column()
+        grid.add_column()
+        for key, value in mapping.items():
+            grid.add_row(Text(str(key), style="muted"), Text(str(value)))
+        self._out.print(grid)
+
     def diff(self, text: str, *, title: str | None = None) -> None:
         """Print *text* as a syntax-highlighted unified diff. No-op in ``QUIET``/``JSON``.
 
@@ -253,10 +345,69 @@ class AppConsole:
     def prompt(
         self, msg: str, *, default: str | None = None, password: bool = False
     ) -> str:
-        """Prompt for a line of input. Ignores the current output mode."""
-        return cast(
-            str, Prompt.ask(msg, default=default, password=password, console=self._out)
-        )
+        """Prompt for a line of input. Ignores the current output mode.
+
+        An empty answer returns *default*, or ``""`` when there is none.
+        """
+        if default is None:
+            # Rich returns its ``default`` for an empty answer, even ``None``.
+            return Prompt.ask(msg, password=password, console=self._out)
+        return Prompt.ask(msg, default=default, password=password, console=self._out)
+
+    def select(
+        self, msg: str, choices: Sequence[Choice], *, default: str | None = None
+    ) -> str:
+        """Ask the user to pick one of *choices* and return its ``value``.
+
+        At a terminal with the ``prompts`` extra installed, this is an arrow-key
+        menu; otherwise it is a numbered list answered by number or by value.
+        Ignores the current output mode.
+
+        Args:
+            msg: The question to show.
+            choices: The options, in display order.
+            default: The ``value`` preselected, or ``None`` for the first.
+
+        Raises:
+            ValueError: *choices* is empty, or *default* is not one of the values.
+            KeyboardInterrupt: The user interrupted the arrow-key menu.
+        """
+        if not choices:
+            raise ValueError("choices must not be empty")
+        values = [c.value for c in choices]
+        if default is not None and default not in values:
+            raise ValueError(f"default {default!r} is not one of the choices")
+
+        def title(c: Choice) -> str:
+            return f"{c.value} — {c.description}" if c.description else c.value
+
+        try:
+            import questionary
+        except ImportError:
+            questionary = None
+        if questionary is not None and sys.stdin.isatty() and sys.stdout.isatty():
+            items = [questionary.Choice(title=title(c), value=c.value) for c in choices]
+            start = next((i for i in items if i.value == default), None)
+            # Reverse video marks the pointed-at row, not only the small pointer.
+            style = questionary.Style([("highlighted", "reverse"), ("pointer", "bold")])
+            return cast(
+                str,
+                questionary.select(
+                    msg, choices=items, default=start, style=style
+                ).unsafe_ask(),
+            )
+
+        for n, c in enumerate(choices, 1):
+            suffix = " (default)" if c.value == default else ""
+            self._out.print(f"  {n}) {title(c)}{suffix}", markup=False)
+        while True:
+            answer = self.prompt(msg, default=default)
+            if answer in values:
+                return answer
+            if answer.isdecimal() and 1 <= int(answer) <= len(choices):
+                return values[int(answer) - 1]
+            shown = answer or "an empty answer"
+            self._out.print(f"{shown} is not one of the choices", markup=False)
 
     def status(self, msg: str) -> AbstractContextManager[None]:
         """Return a spinner context manager in ``RICH`` mode, a no-op otherwise."""

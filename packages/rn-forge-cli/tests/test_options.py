@@ -71,6 +71,29 @@ class TestCliApp:
         assert "--log-file" in result.output
         assert "--quiet" in result.output
         assert "--json" in result.output
+        assert "--no-color" in result.output
+
+    def test_no_color_selects_plain_mode(self) -> None:
+        app = CliApp("testapp")
+
+        @app.command()
+        def show() -> None:
+            print(console.mode.value)
+
+        result = runner.invoke(app, ["--no-color", "show"])
+        assert result.exit_code == 0
+        assert "plain" in result.output
+
+    def test_json_wins_over_no_color(self) -> None:
+        app = CliApp("testapp")
+
+        @app.command()
+        def show() -> None:
+            print(console.mode.value)
+
+        result = runner.invoke(app, ["--no-color", "--json", "show"])
+        assert result.exit_code == 0
+        assert "json" in result.output
 
     def test_quiet_and_json_together_is_a_usage_error(self) -> None:
         app = CliApp("testapp")
@@ -171,6 +194,46 @@ class TestCliApp:
         result = runner.invoke(app, ["hello", "--quiet"])
         assert result.exit_code == 0
         assert seen["opts"] == CliOptions(quiet=True, json_output=False)
+
+    def test_current_merges_root_and_command_flags(self) -> None:
+        app = CliApp("testapp")
+        seen: dict[str, CliOptions] = {}
+
+        @app.command()
+        def hello() -> None:
+            seen["opts"] = CliOptions.current(dry_run=True)
+
+        result = runner.invoke(app, ["--quiet", "hello"])
+        assert result.exit_code == 0
+        assert seen["opts"] == CliOptions(quiet=True, dry_run=True)
+
+    def test_current_then_apply_refuses_quiet_with_json(self) -> None:
+        app = CliApp("testapp")
+
+        @app.command()
+        def hello() -> None:
+            CliOptions.current(json_output=True).apply()
+
+        result = runner.invoke(app, ["--quiet", "hello"])
+        assert result.exit_code == 2
+        assert "--quiet and --json are mutually exclusive" in result.output
+
+    def test_apply_without_ctx_persists_on_the_current_context(self) -> None:
+        app = CliApp("testapp")
+        seen: dict[str, CliOptions] = {}
+
+        @app.command()
+        def hello() -> None:
+            CliOptions.current(dry_run=True).apply()
+            seen["opts"] = CliOptions.current()
+
+        result = runner.invoke(app, ["hello"])
+        assert result.exit_code == 0
+        assert seen["opts"] == CliOptions(dry_run=True)
+
+    def test_current_outside_a_command_raises(self) -> None:
+        with pytest.raises(RuntimeError):
+            CliOptions.current()
 
 
 # -- parse_overrides ---------------------------------------------------------

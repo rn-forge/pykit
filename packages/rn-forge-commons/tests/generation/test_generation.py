@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 
 import pytest
@@ -14,6 +15,7 @@ from rn_forge.commons.generation import (
     Artifact,
     ArtifactKind,
     Change,
+    Plan,
     StateEntry,
     apply,
     classify,
@@ -70,6 +72,29 @@ def run(tmp_path, artifacts, *, force=(), verify=None, dry_run=False):
         dry_run=dry_run,
     )
     return result, state
+
+
+def run_keep(tmp_path, artifacts, path):
+    state = store(tmp_path)
+    entries = state.load()
+    planned = plan(tmp_path, artifacts, entries)
+    planned = Plan(
+        tuple(
+            dataclasses.replace(change, action=Action.KEEP)
+            if change.path == path
+            else change
+            for change in planned.changes
+        )
+    )
+    result = apply(
+        tmp_path,
+        planned,
+        state,
+        staging_dir=tmp_path / ".rn-forge/rendered",
+        backup_dir=tmp_path / ".rn-forge/backups",
+        entries=entries,
+    )
+    return result, state, planned
 
 
 def actions(result):
@@ -382,6 +407,51 @@ class TestApply:
         assert (tmp_path / "Taskfile.yml").read_text() == "v1\n"
         assert not (tmp_path / "new.yml").exists()
         assert store(tmp_path).load()["Taskfile.yml"].content_hash is not None
+
+    def test_apply_keep_leaves_the_file_untouched(self, tmp_path):
+        run(tmp_path, [managed(content="v1\n")])
+        (tmp_path / "Taskfile.yml").write_text("hand edit\n")
+
+        result, _, planned = run_keep(
+            tmp_path, [managed(content="v2\n")], "Taskfile.yml"
+        )
+
+        assert (tmp_path / "Taskfile.yml").read_text() == "hand edit\n"
+        assert not (result.backup_dir / "Taskfile.yml").exists()
+        planned.check()
+
+    def test_apply_keep_carries_the_previous_entry(self, tmp_path):
+        run(tmp_path, [managed(content="v1\n")])
+        before = store(tmp_path).load()["Taskfile.yml"]
+        (tmp_path / "Taskfile.yml").write_text("hand edit\n")
+
+        _, state, _ = run_keep(tmp_path, [managed(content="v2\n")], "Taskfile.yml")
+
+        assert state.load()["Taskfile.yml"] == before
+
+    def test_apply_keep_without_a_previous_entry_records_none(self, tmp_path):
+        (tmp_path / "Taskfile.yml").write_text("mine\n")
+
+        _, state, _ = run_keep(tmp_path, [managed()], "Taskfile.yml")
+
+        assert "Taskfile.yml" not in state.load()
+        assert (tmp_path / "Taskfile.yml").read_text() == "mine\n"
+
+    def test_plan_after_keep_reports_the_change_again(self, tmp_path):
+        drifted, conflicted = tmp_path / "drifted", tmp_path / "conflicted"
+        drifted.mkdir()
+        conflicted.mkdir()
+        run(drifted, [managed(content="v1\n")])
+        (drifted / "Taskfile.yml").write_text("hand edit\n")
+        (conflicted / "Taskfile.yml").write_text("mine\n")
+
+        _, drift_state, _ = run_keep(drifted, [managed(content="v2\n")], "Taskfile.yml")
+        _, conflict_state, _ = run_keep(conflicted, [managed()], "Taskfile.yml")
+
+        after_drift = plan(drifted, [managed(content="v2\n")], drift_state.load())
+        after_conflict = plan(conflicted, [managed()], conflict_state.load())
+        assert actions(after_drift)["Taskfile.yml"] is Action.DRIFT
+        assert actions(after_conflict)["Taskfile.yml"] is Action.CONFLICT
 
 
 OTHER_BLOCK = ManagedBlock("rn-forge docs")

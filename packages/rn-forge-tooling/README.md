@@ -7,9 +7,10 @@
 [Source](https://github.com/rn-forge/pykit/tree/main/packages/rn-forge-tooling)
 · [All pykit packages](https://rn-forge.github.io/pykit/)
 
-The lifecycle and install layer of the developer-tooling stack: for command-line
-tools that install themselves and manage their own versions. File generation,
-local state and templates live in `rn-forge-commons`.
+The verbs and helpers that two or more rn-forge developer tools share, on top of
+the capabilities in `rn-forge-commons` and the command-line shape in
+`rn-forge-cli`. File generation, local state and templates live in
+`rn-forge-commons`.
 
 Where
 [`rn-forge-commons`](https://github.com/rn-forge/pykit/tree/main/packages/rn-forge-commons)
@@ -26,6 +27,13 @@ files in it. It owns:
 - `cli` — `build_tool_app`, which builds an `rn-forge-cli` application from a
   `[cli]` table and adds the lifecycle verbs declared in a `[lifecycle]`
   table.
+- `cli.approval` — approval of blocking changes: `approve_blocking`, described
+  in the approval guide of the package documentation.
+
+A declared verb behaves the same for every tool: the tool switches it on in its
+`[lifecycle]` table and `build_tool_app` adds it. A called verb acts on the
+tool's own subject: the tool writes the command and calls a tooling helper such
+as `approve_blocking` for the shared part.
 
 A repository that only needs a command line takes `rn-forge-cli` and stops
 there. A package that ships into a deployed runtime (`rn-forge-django`,

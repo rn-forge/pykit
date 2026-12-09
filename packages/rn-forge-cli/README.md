@@ -15,7 +15,7 @@ is runtime-neutral — safe in a web server, a worker or a container — this
 package is the *command-line shape*. An ordinary batch application wants it just
 as much as a developer tool does, which is why it is separate from
 [`rn-forge-tooling`](https://github.com/rn-forge/pykit/tree/main/packages/rn-forge-tooling),
-the package that owns files, installs and rendering. It owns:
+the package holding what developer tools share. It owns:
 
 - `app` — `CliApp`, a `typer.Typer` subclass wiring the standard options into
   logging and the console; `ExitCode`; and `run`, which applies the mapping to
@@ -26,6 +26,9 @@ the package that owns files, installs and rendering. It owns:
 - `surface` — `CliSurface`/`CommandSurface`, the records behind a `[cli]` table
   in a config file, from which `CliApp.from_config` builds the app. Validated
   on load: a wrong type names the offending key.
+
+This package names no verb; a verb that several tools share belongs in
+`rn-forge-tooling`.
 
 Console output is **not** here — `AppConsole` lives in `rn-forge-commons`,
 because it is a property of the process rather than of the command-line parser,

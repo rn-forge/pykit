@@ -133,6 +133,7 @@ is on disk, and what was recorded the last time it was applied:
 | -- | -- |
 | `CREATE`, `INSERT`, `UPDATE`, `DELETE`, `REMOVE` | yes |
 | `UNCHANGED`, `SKIP`, `FORGET` | no |
+| `KEEP` (a declined blocking change) | no |
 | approved `DRIFT`, `CONFLICT`, `MISSING` | yes |
 
 Each path appears once, at its first position in plan order. Dry runs report
@@ -163,6 +164,30 @@ the state file are restored and the exception surfaces as an `AppException`.
 
 The state file is written last and never records itself — a baseline that hashed
 its own bytes could never be consistent.
+
+## Approving blocking changes
+
+`approve(planned, names=..., every=..., decide=...)` returns a new plan with
+blocking changes resolved, without re-classifying or printing anything:
+
+- `names` approves the blocking changes matching each path or key. A name that
+  matches no reported change, or only changes that are not blocking, raises
+  `ApprovalError`, whose `name` is the offending value.
+- `every=True` approves every blocking change still unapproved.
+- `decide` is called once for each blocking change still unapproved, in plan
+  order. Returning `True` approves it; returning `False` declines it, and its
+  action becomes `KEEP`: `apply` leaves the file and its state entry as they
+  were, and the next `plan` reports the same blocking change.
+
+```python
+from rn_forge.commons.generation import approve
+
+planned = approve(planned, names=["Taskfile.yml"], decide=ask_the_user)
+```
+
+With no inputs, blocking changes stay blocking and `Plan.check()` refuses.
+Terminal tools use `approve_blocking` from `rn-forge-tooling` instead of calling
+`approve` directly.
 
 ## Previewing a plan
 

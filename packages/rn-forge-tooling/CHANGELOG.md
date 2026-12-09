@@ -5,6 +5,15 @@ Notable changes to `rn-forge-tooling`, newest first, in the
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-08
+
+### Added
+
+- `rn_forge.tooling.cli.approval.approve_blocking`, the shared half of a tool's
+  apply verb: it gives `--force <name>` and `--force-all` their meaning and
+  wording and asks about each blocking change at a terminal. It requires
+  `rn-forge-commons` 0.10.7.
+
 ## [0.5.1] - 2026-12-06
 
 ### Added

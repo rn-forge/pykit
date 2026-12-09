@@ -25,7 +25,7 @@ updates:
       - dependency-name: actions/upload-pages-artifact
       - dependency-name: arduino/setup-task
       - dependency-name: astral-sh/setup-uv
-      - dependency-name: github/codeql-action
+      - dependency-name: github/codeql-action/upload-sarif
       - dependency-name: nrwl/nx-set-shas
       - dependency-name: ossf/scorecard-action
       - dependency-name: pnpm/action-setup

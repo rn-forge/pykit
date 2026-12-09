@@ -53,6 +53,44 @@ The underlying `rich.console.Console` is always reachable via `console.rich` for
 anything this facade doesn't cover — a `Progress` bar, a `Live` display, or a
 custom renderable.
 
+## Styles
+
+Every console defines seven named styles, usable in markup and as `style=`:
+`success` (bold green), `warning` (yellow), `error` (bold red), `muted` (dim),
+`highlight` (bold cyan), `path` (cyan) and `cmd` (bold). `success`, `detail`,
+`warning` and `error` use `success`, `muted`, `warning` and `error`.
+
+`AppConsole(theme=Theme({...}))` overlays the given styles on these defaults, so
+a theme restyles only the names it defines. `DEFAULT_THEME` is exported from
+`rn_forge.commons.runtime.console`.
+
+```python
+console.info("Wrote [path]{}[/path]", console.escape(path))
+```
+
+In `RICH` mode on a UTF-8 terminal, `success`, `warning` and `error` lines start
+with `✓`, `!` and `✗`. In any other mode or encoding the message prints alone.
+
+## Panels and key/value lists
+
+`panel` prints a message inside a box, and `kv` prints a mapping as an aligned
+list:
+
+```python
+console.panel("Deploy [highlight]{}[/highlight] finished", name, title="Done")
+console.kv({"name": "alpha", "status": "ok"}, title="Summary")
+```
+
+`panel` interprets markup like `info`, so pass untrusted text through
+`console.escape`. `kv` prints keys and values as literal text. Like `table`,
+`kv` is silent in `QUIET` mode and, in `JSON` mode, emits the mapping as a JSON
+object (without the title); `panel` prints nothing in either mode.
+
+## Colour
+
+In `RICH` mode, colour is off when the `NO_COLOR` environment variable is set to
+a non-empty value. The mode stays `RICH`; only colour is dropped.
+
 ## Printing untrusted text
 
 The message methods (`success`, `info`, `detail`, `warning`, `error`) interpret
@@ -66,6 +104,24 @@ console.info("Wrote {}", console.escape(path))
 
 Keep it out of the message itself: the message goes through `str.format`, so
 only an argument is safe.
+
+## Choosing from a list
+
+`select` asks the user to pick one option and returns its `value`:
+
+```python
+from rn_forge.commons.runtime.console import Choice, console
+
+env = console.select(
+    "Deploy to",
+    [Choice("staging", "the shared test environment"), Choice("production")],
+    default="staging",
+)
+```
+
+At a terminal with the `prompts` extra installed, it is an arrow-key menu;
+otherwise it prints a numbered list and accepts a number or a value. It ignores
+the output mode.
 
 ## Where the mode comes from in a CLI
 

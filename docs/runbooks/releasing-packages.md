@@ -167,8 +167,6 @@ fixed forward:
 1. Check each tagged package's docs at
    `https://rn-forge.github.io/pykit/packages/<package>/latest/` show the new
    version ([F9.9](../specs/epics/E9-release-readiness/F9.9-package-docs.md)).
-1. Once the `docs` job has deployed, install the released packages by name from
-   PyPI, as the `external-install` job does.
 1. Fill the release's `security.md` with each control's result and evidence.
 1. Record each package's version, tag, commit and install result on the release
    page, and set it to `shipped` with the date once its exit criteria hold.
