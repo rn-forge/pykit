@@ -494,6 +494,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#refusing-a-flag-combination" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refusing a flag combination
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-whole-of-clipy" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -845,6 +856,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#refusing-a-flag-combination" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refusing a flag combination
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-whole-of-clipy" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1019,6 +1041,25 @@ options a second time.</p>
 
 <p>The root's options and exit codes apply to the group's commands, and <code>Option</code>
 and <code>Argument</code> markers work on them.</p>
+<h2 id="refusing-a-flag-combination">Refusing a flag combination<a class="headerlink" href="#refusing-a-flag-combination" title="Permanent link">&para;</a></h2>
+<p>A command reads the standard flags and refuses a combination without a <code>Context</code>
+or an import from <code>typer</code>. <code>UsageError</code> exits with code 2 and prints the
+command's usage line before the message.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.cli</span><span class="w"> </span><span class="kn">import</span> <span class="n">CliGroup</span><span class="p">,</span> <span class="n">CliOptions</span><span class="p">,</span> <span class="n">JsonOption</span><span class="p">,</span> <span class="n">UsageError</span>
+
+<span class="n">repo_app</span> <span class="o">=</span> <span class="n">CliGroup</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">&quot;Act on a git repository.&quot;</span><span class="p">)</span>
+
+
+<span class="nd">@repo_app</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="s2">&quot;sync&quot;</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">repo_sync</span><span class="p">(</span>
+    <span class="n">json</span><span class="p">:</span> <span class="n">JsonOption</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">force</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">reset</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">CliOptions</span><span class="o">.</span><span class="n">current</span><span class="p">(</span><span class="n">json_output</span><span class="o">=</span><span class="n">json</span><span class="p">)</span><span class="o">.</span><span class="n">apply</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">force</span> <span class="ow">and</span> <span class="n">reset</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">UsageError</span><span class="p">(</span><span class="s2">&quot;--force and --reset are mutually exclusive&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>CliOptions.apply</code> itself refuses <code>--quiet</code> together with <code>--json</code>.</p>
 <h2 id="the-whole-of-clipy">The whole of <code>cli.py</code><a class="headerlink" href="#the-whole-of-clipy" title="Permanent link">&para;</a></h2>
 <div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 

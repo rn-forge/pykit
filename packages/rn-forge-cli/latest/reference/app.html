@@ -755,6 +755,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rn_forge.cli.app.UsageError" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;UsageError
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rn_forge.cli.app.run" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1119,6 +1130,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rn_forge.cli.app.UsageError" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;UsageError
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rn_forge.cli.app.run" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1214,8 +1236,8 @@ app = CliApp.from_config(Path(__file__).parent / &quot;config.toml&quot;)
 </code></pre></div>
 
 <p>Either way the root callback already takes <code>--log-level</code>/<code>--log-file</code>
-and <code>--quiet</code>/<code>--json</code>, and :meth:<code>__call__</code> returns a mapped exit code
-— so <code>[project.scripts]</code> needs nothing but <code>mypkg.cli:app</code>, with no
+and <code>--quiet</code>/<code>--json</code>/<code>--no-color</code>, and :meth:<code>__call__</code> returns a
+mapped exit code — so <code>[project.scripts]</code> needs nothing but <code>mypkg.cli:app</code>, with no
 <code>main()</code>.</p>
 <p>Typer is inherited rather than wrapped, so <code>@app.command()</code>,
 <code>add_typer</code> and the full constructor keyword set remain available.</p>
@@ -1941,6 +1963,55 @@ represented by :class:<code>ExitCode</code>.</p>
     </div>
 
 </div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="rn_forge.cli.app.UsageError" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>              <code class=" language-python"><span class="n">UsageError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span></code>
+
+<a href="#rn_forge.cli.app.UsageError" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typer._click.exceptions.UsageError">UsageError</span></code></p>
+
+
+
+        <p>A refused flag combination or argument; exits with :attr:<code>ExitCode.USAGE</code>.</p>
+<p>Click prints the running command's usage line before the message. Outside a
+running command the error carries no context.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
 
 
 
