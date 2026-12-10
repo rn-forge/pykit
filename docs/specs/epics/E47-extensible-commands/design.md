@@ -156,8 +156,9 @@ the mechanism `translate` already uses (ADR-0001, rule 2).
 - An option the library later adds to a verb fails the build of any tool whose
   extension already uses that name or flag. Failing at build is intended; such
   an addition is recorded as breaking in the release notes.
-- No tool whose declaration is generated can declare an extension until its
-  generator emits the new keys; that work is outside this repository.
+- A tool whose declaration is generated can declare an extension once its
+  generator carries the new keys through and pins the releases that read them;
+  that work is outside this repository.
 
 ## Declaration
 
