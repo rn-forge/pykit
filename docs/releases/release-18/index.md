@@ -11,7 +11,11 @@ the keys a keys artifact drops
 ([F18.9](../../specs/epics/E18-kiln-extraction/F18.9-approval-prompt-names-a-removal.md)).
 A tool adds its own flags and behaviour to any command the libraries give it,
 including the lifecycle verbs
-([E47](../../specs/epics/E47-extensible-commands/index.md)).
+([E47](../../specs/epics/E47-extensible-commands/index.md)). pykit stops
+publishing `rn-forge-devops`, whose work kiln's release tool already does in CI
+([E48](../../specs/epics/E48-retire-rn-forge-devops/index.md)), and `rnf_home`
+resolves against an environment the caller passes
+([E49](../../specs/epics/E49-home-resolver-takes-the-environment/index.md)).
 
 [Back to releases](../index.md) ·
 [Release runbook](../../runbooks/releasing-packages.md)
@@ -30,6 +34,8 @@ including the lifecycle verbs
 | [F46.1 — Dependency updates](../../specs/epics/E46-release-18-maintenance/F46.1-dependency-updates.md) | E46 | Closed |
 | [F47.1 — Command extensions in `rn-forge-cli`](../../specs/epics/E47-extensible-commands/F47.1-command-extensions.md) | E47 | Closed |
 | [F47.2 — Lifecycle verbs a tool can extend](../../specs/epics/E47-extensible-commands/F47.2-extensible-lifecycle-verbs.md) | E47 | Closed |
+| [F48.1 — Retire `rn-forge-devops`](../../specs/epics/E48-retire-rn-forge-devops/F48.1-retire-rn-forge-devops.md) | E48 | Active |
+| [F49.1 — One home resolver that takes the environment](../../specs/epics/E49-home-resolver-takes-the-environment/F49.1-home-resolver-takes-the-environment.md) | E49 | New |
 
 <!-- END derived scope -->
 
@@ -47,7 +53,8 @@ F46.1 is closed (2026-12-09) and merged on `feature/release-18`. F18.9 joined
 the scope on 2026-12-09, is closed the same day and ships `rn-forge-tooling`
 0.5.3. E47 (F47.1, F47.2) joined the scope on 2026-12-10 and closed the same
 day; it ships `rn-forge-cli` 0.2.7 and adds to the unreleased `rn-forge-tooling`
-0.5.3.
+0.5.3. E48 (F48.1) and E49 (F49.1) joined the scope on 2026-12-10; E49 adds to
+the unreleased `rn-forge-tooling` 0.5.3.
 
 ## Exit criteria
 
