@@ -59,8 +59,10 @@ def isolated(monkeypatch, tmp_path):
     console.set_mode(mode)
 
 
-def app(verbs=None, namespace=None, commands=None):
+def app(verbs=None, namespace=None, commands=None, extend=None):
     declared = {"product": f"{HERE}:PRODUCT"}
+    if extend is not None:
+        declared["extend"] = extend
     if commands is not None:
         declared["commands"] = commands
     if verbs is not None:
@@ -502,3 +504,30 @@ def test_a_doctor_extension_adds_a_finding_and_fails_the_command(capsys):
     commands = {"doctor": {"extend": f"{HERE}:broken_doctor"}}
     assert app(commands=commands).run(["self", "doctor"]) == 1
     assert capsys.readouterr().out.count("tool.broken") == 1
+
+
+def note_before_verb(
+    flag: Annotated[str | None, Option("--flag", help="A group option.")] = None,
+) -> None:
+    SEEN.append(("group", flag))
+
+
+def note_around_group(base: BaseCommand) -> None:
+    SEEN.append("around")
+
+
+def test_a_group_extension_adds_its_option_and_runs_before_the_verb(capsys):
+    code = app(extend=f"{HERE}:note_before_verb").run(["self", "--flag", "v", "status"])
+    assert code == ExitCode.OK
+    assert SEEN == [("group", "v")]
+    assert "golden-tool" in capsys.readouterr().out
+
+
+def test_a_group_extension_taking_the_base_command_is_rejected():
+    with pytest.raises(AppException, match=r"\[lifecycle\] extend.*BaseCommand"):
+        app(extend=f"{HERE}:note_around_group")
+
+
+def test_an_unimportable_group_extension_names_the_entry_and_the_path():
+    with pytest.raises(AppException, match=rf"\[lifecycle\] extend.*{HERE}:missing"):
+        app(extend=f"{HERE}:missing")

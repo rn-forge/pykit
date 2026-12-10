@@ -11,6 +11,7 @@ Notable changes to `rn-forge-tooling`, newest first, in the
 
 - `[lifecycle.commands]`, which adds a tool's options to a lifecycle verb or a
   command of its own beside the verbs.
+- `[lifecycle] extend`, which adds a tool's options to the lifecycle group.
 - `ToolProduct.teardown`, which `uninstall` calls before it removes anything,
   for what a tool keeps outside its home.
 - `approve_blocking` takes `entries`, so `d` shows the keys a keys artifact

@@ -252,6 +252,7 @@ app = build_tool_app(Path(__file__).parent / "cli.toml")
 | `verbs` | any of `install`, `upgrade`, `uninstall`, `cleanup`, `status`, `doctor` |
 | `namespace` | optional sub-command group the verbs are mounted under; default `self` |
 | `commands` | optional `[lifecycle.commands.<name>]` tables that extend a verb or add a command; see below |
+| `extend` | optional import path of a function whose options go on the lifecycle group and which runs before any verb; see below |
 
 `build_tool_app` always mounts the verbs as a group under the namespace, `self`
 unless declared: `golden-tool self doctor`, the same shape as `uv self update`
@@ -323,6 +324,32 @@ The build raises, naming `[lifecycle.commands.<name>]`, when:
 - an entry holds both keys, or neither;
 - an entry extends a verb that `verbs` leaves out;
 - a path cannot be imported, or does not name a callable.
+
+`[lifecycle] extend` does the same for the group itself: a plain function whose
+options become options of `self`, run before the verb, as in
+`golden-tool self --flag v status`. It imports nothing from `typer` and cannot
+take a `BaseCommand`, since the group has nothing to run. To hand a value to a
+verb, store it with `rn_forge.cli.CliState`.
+
+```toml
+[lifecycle]
+product = "golden_tool.product:PRODUCT"
+extend = "golden_tool.lifecycle:group"
+```
+
+```python
+from typing import Annotated
+
+from rn_forge.cli import Option
+
+
+def group(
+    flag: Annotated[str | None, Option("--flag", help="A group option.")] = None,
+) -> None:
+    """Record the flag before any verb runs."""
+    if flag:
+        record_flag(flag)
+```
 
 A step that belongs inside `uninstall`, between its confirmation and the
 removal, is the product's `teardown`, not an extension.

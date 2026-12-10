@@ -29,7 +29,7 @@ including the lifecycle verbs
 | [F18.9 — The approval prompt names a removal and diffs dropped keys](../../specs/epics/E18-kiln-extraction/F18.9-approval-prompt-names-a-removal.md) | E18 | Closed |
 | [F46.1 — Dependency updates](../../specs/epics/E46-release-18-maintenance/F46.1-dependency-updates.md) | E46 | Closed |
 | [F47.1 — Command extensions in `rn-forge-cli`](../../specs/epics/E47-extensible-commands/F47.1-command-extensions.md) | E47 | Closed |
-| [F47.2 — Lifecycle verbs a tool can extend](../../specs/epics/E47-extensible-commands/F47.2-extensible-lifecycle-verbs.md) | E47 | Active |
+| [F47.2 — Lifecycle verbs a tool can extend](../../specs/epics/E47-extensible-commands/F47.2-extensible-lifecycle-verbs.md) | E47 | Closed |
 
 <!-- END derived scope -->
 
@@ -45,7 +45,9 @@ None.
 
 F46.1 is closed (2026-12-09) and merged on `feature/release-18`. F18.9 joined
 the scope on 2026-12-09, is closed the same day and ships `rn-forge-tooling`
-0.5.3. E47's F47.1 and F47.2 joined the scope on 2026-12-10.
+0.5.3. E47 (F47.1, F47.2) joined the scope on 2026-12-10 and closed the same
+day; it ships `rn-forge-cli` 0.2.7 and adds to the unreleased `rn-forge-tooling`
+0.5.3.
 
 ## Exit criteria
 

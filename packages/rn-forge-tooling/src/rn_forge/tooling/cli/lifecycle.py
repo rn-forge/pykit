@@ -22,6 +22,7 @@ from rn_forge.cli import (
     extend,
     renders,
 )
+from rn_forge.cli.extend import takes_base_command
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.findings import Finding
 from rn_forge.commons.fs.documents import DocumentUtils
@@ -75,12 +76,15 @@ class LifecycleSurface(DataclassMixin):
             mounted at the root.
         commands: Entries from ``[lifecycle.commands.<name>]``, in
             declaration order. Default: none.
+        extend: Import path of a function whose options go on the group
+            itself and which runs before any verb. Default: none.
     """
 
     product: str
     verbs: tuple[str, ...] = field(default_factory=lambda: VERBS)
     namespace: str = "self"
     commands: tuple[LifecycleCommand, ...] = ()
+    extend: str | None = None
 
     def __post_init__(self) -> None:
         unknown = [verb for verb in self.verbs if verb not in VERBS]
@@ -205,13 +209,26 @@ def build_tool_app(
     for entry in declared.commands:
         if entry.extend is not None:
             extensions[entry.name] = _import_callable(
-                entry.name, "extend", entry.extend
+                f"[lifecycle.commands.{entry.name}] extend", entry.extend
             )
         elif entry.target is not None:
             targets.append(
-                (entry.name, _import_callable(entry.name, "target", entry.target))
+                (
+                    entry.name,
+                    _import_callable(
+                        f"[lifecycle.commands.{entry.name}] target", entry.target
+                    ),
+                )
             )
     commands = lifecycle_commands(product, declared.verbs, extensions=extensions)
+    if declared.extend is not None:
+        group_extension = _import_callable("[lifecycle] extend", declared.extend)
+        if takes_base_command(group_extension):
+            raise AppException(
+                "[lifecycle] extend {!r} cannot take a BaseCommand parameter",
+                declared.extend,
+            )
+        commands.callback()(group_extension)
     for name, target in targets:
         commands.command(name, help=_help_text(target))(target)
     app.add_typer(
@@ -242,18 +259,14 @@ def _load_commands(value: Any, key: str) -> tuple[LifecycleCommand, ...]:
     return tuple(entries)
 
 
-def _import_callable(name: str, key: str, path: str) -> Callable[..., Any]:
-    """Import the callable a ``[lifecycle.commands.<name>]`` entry names."""
+def _import_callable(entry: str, path: str) -> Callable[..., Any]:
+    """Import the callable the lifecycle table entry *entry* names."""
     try:
         target = AppUtils.import_string(path)
     except Exception as error:
-        raise AppException(
-            "Cannot import [lifecycle.commands.{}] {} {!r}: {}", name, key, path, error
-        ) from error
+        raise AppException("Cannot import {} {!r}: {}", entry, path, error) from error
     if not callable(target):
-        raise AppException(
-            "[lifecycle.commands.{}] {} {!r} is not callable", name, key, path
-        )
+        raise AppException("{} {!r} is not callable", entry, path)
     return cast(Callable[..., Any], target)
 
 
