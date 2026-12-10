@@ -35,7 +35,7 @@ resolves against an environment the caller passes
 | [F47.1 — Command extensions in `rn-forge-cli`](../../specs/epics/E47-extensible-commands/F47.1-command-extensions.md) | E47 | Closed |
 | [F47.2 — Lifecycle verbs a tool can extend](../../specs/epics/E47-extensible-commands/F47.2-extensible-lifecycle-verbs.md) | E47 | Closed |
 | [F48.1 — Retire `rn-forge-devops`](../../specs/epics/E48-retire-rn-forge-devops/F48.1-retire-rn-forge-devops.md) | E48 | Active |
-| [F49.1 — One home resolver that takes the environment](../../specs/epics/E49-home-resolver-takes-the-environment/F49.1-home-resolver-takes-the-environment.md) | E49 | New |
+| [F49.1 — One home resolver that takes the environment](../../specs/epics/E49-home-resolver-takes-the-environment/F49.1-home-resolver-takes-the-environment.md) | E49 | Closed |
 
 <!-- END derived scope -->
 

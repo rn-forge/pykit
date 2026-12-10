@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+from collections.abc import Mapping
 from enum import StrEnum
 from pathlib import Path
 
@@ -55,9 +56,21 @@ _SEGMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
 """A product name or version: one path segment that cannot climb out of its parent."""
 
 
-def rnf_home() -> Path:
-    """Return ``$RNF_HOME``, or ``~/.rn-forge`` when it is unset or empty."""
-    return Path(os.environ.get(RNF_HOME_ENV) or DEFAULT_RNF_HOME).expanduser()
+def rnf_home(env: Mapping[str, str] | None = None) -> Path:
+    """Return the rn-forge home: ``RNF_HOME``, or ``~/.rn-forge`` when it is unset or empty.
+
+    Args:
+        env: The environment to resolve against; defaults to ``os.environ``.
+
+    Returns:
+        An absolute path. A leading ``~`` expands to that environment's
+        ``HOME``, or to the process's home when ``HOME`` is unset or empty.
+    """
+    env = os.environ if env is None else env
+    raw = env.get(RNF_HOME_ENV) or DEFAULT_RNF_HOME
+    if raw == "~" or raw.startswith("~/"):
+        raw = (env.get("HOME") or str(Path.home())) + raw[1:]
+    return Path(raw).expanduser().absolute()
 
 
 class EnvWrite(StrEnum):

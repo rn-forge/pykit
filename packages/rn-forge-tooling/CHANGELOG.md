@@ -9,6 +9,8 @@ Notable changes to `rn-forge-tooling`, newest first, in the
 
 ### Added
 
+- `rnf_home` takes the environment mapping it resolves against, expanding a
+  leading `~` with that mapping's `HOME`.
 - `[lifecycle.commands]`, which adds a tool's options to a lifecycle verb or a
   command of its own beside the verbs.
 - `[lifecycle] extend`, which adds a tool's options to the lifecycle group.

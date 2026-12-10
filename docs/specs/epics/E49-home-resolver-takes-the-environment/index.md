@@ -2,13 +2,15 @@
 
 |  |  |
 | -- | -- |
-| **State** | New |
+| **State** | Closed |
+| **Start Date** | 2026-12-10 |
+| **Closed Date** | 2026-12-10 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F49.1 — One home resolver that takes the environment](F49.1-home-resolver-takes-the-environment.md) | New | release-18 | 1 New |
+| [F49.1 — One home resolver that takes the environment](F49.1-home-resolver-takes-the-environment.md) | Closed | release-18 | 1 Closed |
 
 <!-- END derived features -->
 

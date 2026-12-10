@@ -18,6 +18,7 @@ from rn_forge.tooling.install.home import (
     env_hint,
     env_schema,
     render_env,
+    rnf_home,
     write_env,
 )
 
@@ -128,3 +129,32 @@ def test_env_schema_reads_the_first_line(tmp_path, content, expected):
     if content is not None:
         (tmp_path / "env.sh").write_text(content)
     assert env_schema(tmp_path) == expected
+
+
+@pytest.mark.parametrize(
+    ("extra", "expected"),
+    [
+        ({}, ".rn-forge"),
+        ({"RNF_HOME": ""}, ".rn-forge"),
+        ({"RNF_HOME": "~/forge"}, "forge"),
+    ],
+)
+def test_rnf_home_expands_tilde_with_the_injected_home(tmp_path, extra, expected):
+    assert rnf_home({"HOME": str(tmp_path), **extra}) == tmp_path / expected
+
+
+def test_rnf_home_keeps_an_absolute_value():
+    assert rnf_home({"HOME": "/h", "RNF_HOME": "/opt/forge"}) == Path("/opt/forge")
+
+
+def test_rnf_home_without_home_falls_back_to_the_process_home():
+    assert rnf_home({"RNF_HOME": "~/forge"}) == Path.home() / "forge"
+
+
+def test_rnf_home_makes_a_relative_value_absolute(tmp_path):
+    assert rnf_home({"HOME": str(tmp_path), "RNF_HOME": "forge"}).is_absolute()
+
+
+def test_rnf_home_defaults_to_the_process_environment(monkeypatch, tmp_path):
+    monkeypatch.setenv("RNF_HOME", str(tmp_path / "x"))
+    assert rnf_home() == tmp_path / "x"
