@@ -12,6 +12,9 @@ Notable changes to `rn-forge-cli`, newest first, in the
 - `extend`, `BaseCommand` and `renders`, which let a tool add options and
   behaviour to a command it did not write, and let a library command return
   its result and print it through a renderer.
+- The `extend` key in `[cli]` and in `[[cli.commands]]`, `CliApp`'s `extend`
+  argument, and `Option` and `Argument` markers on `CliGroup.callback`, which
+  add options to the root, a group or a declared command.
 
 ## [0.2.6] - 2026-12-08
 

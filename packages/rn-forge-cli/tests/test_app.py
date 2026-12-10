@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import importlib.metadata
+import sys
 from typing import Annotated
 
 import pytest
 import typer
 from rn_forge.cli import (
     Argument,
+    BaseCommand,
     CliApp,
     CliGroup,
+    CliOptions,
     CliSurface,
     ExitCode,
     Option,
@@ -192,3 +195,98 @@ class TestCliAppIsAGroup:
     def test_command_is_inherited_from_cli_group(self):
         assert issubclass(CliApp, CliGroup)
         assert "command" not in CliApp.__dict__
+
+
+ext_log: list[tuple[str, bool, str | None]] = []
+
+
+def _record_root(
+    profile: Annotated[str | None, Option("--profile")] = None,
+) -> None:
+    ext_log.append(("root", CliOptions.current().json_output, profile))
+
+
+def _root_with_base(
+    base: BaseCommand, profile: Annotated[str | None, Option("--profile")] = None
+) -> None:
+    pass
+
+
+def _hello() -> None:
+    """Say hello."""
+    print("hello")
+
+
+def _note(note: Annotated[str, Option("--note")] = "") -> None:
+    print(f"note {note}")
+
+
+def _noop(base: BaseCommand) -> None:
+    pass
+
+
+_NOT_CALLABLE = 5
+
+sys.modules.setdefault("rn_forge_cli_test_app", sys.modules[__name__])
+_MOD = "rn_forge_cli_test_app"
+
+
+def _declared(root_extend: str | None = None, **command: str) -> CliApp:
+    """Build an app with root *extend* and the command entry's extra keys."""
+    surface: dict[str, object] = {
+        "name": "demo",
+        "commands": [{"name": "hello", "target": f"{_MOD}:_hello", **command}],
+    }
+    if root_extend:
+        surface["extend"] = root_extend
+    return CliApp.from_config(surface)
+
+
+class TestExtendAtTheRoot:
+    @pytest.fixture(autouse=True)
+    def clear(self):
+        ext_log.clear()
+
+    def test_a_declared_root_extension_runs_on_every_invocation(self, capsys):
+        app = _declared(root_extend=f"{_MOD}:_record_root")
+        assert app.run(["--json", "--profile", "p", "hello"]) == ExitCode.OK
+        assert app.run(["--json", "--profile", "q", "hello"]) == ExitCode.OK
+        assert ext_log == [("root", True, "p"), ("root", True, "q")]
+        assert "hello" in capsys.readouterr().out
+
+    def test_the_app_argument_builds_the_same_root(self):
+        app = CliApp("demo", extend=_record_root)
+        app.command("hello")(_hello)
+        assert app.run(["--profile", "p", "hello"]) == ExitCode.OK
+        assert ext_log == [("root", False, "p")]
+
+    def test_the_version_flag_still_works(self, capsys):
+        app = CliApp("demo", version="1.2.3", extend=_record_root)
+        app.command("hello")(_hello)
+        assert app.run(["--version"]) == ExitCode.OK
+        assert capsys.readouterr().out == "demo 1.2.3\n"
+        assert app.run(["--profile", "p", "hello"]) == ExitCode.OK
+        assert ext_log == [("root", False, "p")]
+
+    def test_a_base_command_parameter_is_refused(self):
+        with pytest.raises(AppException, match=r"\[cli\] extend"):
+            _declared(root_extend=f"{_MOD}:_root_with_base")
+        with pytest.raises(AppException, match="extend"):
+            CliApp("demo", extend=_root_with_base)
+
+
+class TestExtendOnACommand:
+    def test_a_callable_target_gains_the_flag(self, capsys):
+        app = _declared(extend=f"{_MOD}:_note")
+        assert app.run(["hello", "--note", "x"]) == ExitCode.OK
+        assert capsys.readouterr().out.splitlines() == ["hello", "note x"]
+
+    @pytest.mark.parametrize("path", [f"{_MOD}:_missing", f"{_MOD}:_NOT_CALLABLE"])
+    def test_a_bad_command_extension_is_refused(self, path):
+        with pytest.raises(AppException, match=r"\[\[cli.commands\]\] hello extend"):
+            _declared(extend=path)
+
+    @pytest.mark.parametrize("path", [f"{_MOD}:_missing", f"{_MOD}:_NOT_CALLABLE"])
+    def test_a_bad_root_extension_is_refused(self, path):
+        with pytest.raises(AppException, match=r"\[cli\] extend"):
+            _declared(root_extend=path)

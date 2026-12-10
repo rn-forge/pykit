@@ -28,9 +28,11 @@ target = "golden_app.commands.db:app"
 | `help` | the application's `--help` text |
 | `default_log_level` | default value of `--log-level` (default `verbose`) |
 | `distribution` | the installed distribution whose version `--version` prints; without it, no `--version` |
+| `extend` | import path of a function that adds options to the root and runs after the standard root setup on every invocation; see [Extending a command](#extending-a-command) |
 | `commands[].name` | the name the command is invoked by |
 | `commands[].target` | import path, as `module:attribute` or a dotted path |
 | `commands[].help` | help text, used as written; defaults to the target's docstring, cut before its first section |
+| `commands[].extend` | import path of a function that adds options to the command, or to the group when the target is a `Typer` |
 
 A `target` that is a `typer.Typer` becomes a subcommand group (build one with
 `CliGroup` when `typer` is off limits); a target that is a function becomes a
@@ -95,7 +97,8 @@ target = "agentkit.commands:repo_app"
 ```
 
 The root's options and exit codes apply to the group's commands, and `Option`
-and `Argument` markers work on them.
+and `Argument` markers work on them. A `CliGroup` may also have a callback,
+registered with `@repo_app.callback()`, whose parameters take the same markers.
 
 ## Extending a command
 
@@ -164,6 +167,56 @@ the last `base()` result.
 An extension cannot remove or change the base's options, take an `Argument`,
 reuse a base parameter's name or flag, or print another kind of result; `extend`
 raises `AppException` naming the parameter at registration.
+
+### At the root, on a group, on a library command
+
+Each level takes an extension declared in the TOML. The functions are plain and
+import nothing from `typer`:
+
+```python
+from typing import Annotated
+
+from rn_forge.cli import CliOptions, Option
+
+
+def root(profile: Annotated[str | None, Option("--profile")] = None) -> None:
+    """Runs after the standard root setup, on every invocation."""
+    print(CliOptions.current().json_output, profile)
+
+
+def repo_flag(flag: Annotated[str | None, Option("--flag")] = None) -> None:
+    """Runs before any command of the group."""
+
+
+def report_note(note: Annotated[str, Option("--note")] = "") -> None:
+    """Runs after a command another package provides."""
+```
+
+```toml
+[cli]
+name = "demo"
+extend = "demo.cli:root"                   # demo --profile p ...
+
+[[cli.commands]]
+name = "repo"
+target = "demo.commands:repo_app"
+extend = "demo.cli:repo_flag"              # demo repo --flag v sync
+
+[[cli.commands]]
+name = "report"
+target = "some_library.cli:report"         # a command another package provides
+extend = "demo.cli:report_note"            # demo report --note x
+```
+
+The root extension runs after the standard setup, so `CliOptions.current()`
+already holds the root flags. A group extension runs after the group's own
+callback, when it has one, and before the group's commands. Root and group
+extensions cannot take a `BaseCommand` parameter; the build fails with an
+`AppException` naming the key. An extension that cannot be imported or is not
+callable fails the build the same way.
+
+In code, `CliApp("demo", extend=fn)` does the same for the root, `extend` does
+it for a command, and `CliGroup.callback` with markers does it for a group.
 
 ## Refusing a flag combination
 

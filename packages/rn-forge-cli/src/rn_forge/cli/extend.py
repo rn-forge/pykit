@@ -130,6 +130,12 @@ def _is_argument(hint: Any) -> bool:
     )
 
 
+def takes_base_command(func: Callable[..., Any]) -> bool:
+    """Return whether a parameter of *func* is annotated ``BaseCommand``."""
+    hints = get_type_hints(func, include_extras=True)
+    return any(hint is BaseCommand for hint in hints.values())
+
+
 def extend(
     base: Callable[..., Any], extension: Callable[..., Any]
 ) -> Callable[..., Any]:

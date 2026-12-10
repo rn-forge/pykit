@@ -33,11 +33,15 @@ class CommandSurface(StrictDataclassMixin):
             callable becomes a single command.
         help: Help text, used as written. Defaults to the target's
             docstring up to its first section (``Args:``, ``Raises:``, ...).
+        extend: Import path of an extension function, in the form *target*
+            uses. On a callable target it adds options to the command; on a
+            :class:`typer.Typer` target it adds options to the group.
     """
 
     name: str
     target: str
     help: str | None = None
+    extend: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,6 +55,9 @@ class CliSurface(StrictDataclassMixin):
         commands: The commands and namespaces the app exposes.
         distribution: The installed distribution whose version ``--version``
             prints. Without one the app has no ``--version``.
+        extend: Import path of an extension function, in the form a command's
+            ``target`` uses, that adds options to the root and runs after the
+            standard root setup on every invocation.
     """
 
     name: str
@@ -60,6 +67,7 @@ class CliSurface(StrictDataclassMixin):
         default_factory=tuple[CommandSurface, ...]
     )
     distribution: str | None = None
+    extend: str | None = None
 
     def __post_init__(self) -> None:
         if not self.name.strip():
