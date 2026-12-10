@@ -6,7 +6,15 @@ from dataclasses import dataclass
 from typing import Annotated
 
 import pytest
-from rn_forge.cli import BaseCommand, CliApp, CliOptions, CliState, Option, extend
+from rn_forge.cli import (
+    BaseCommand,
+    CliApp,
+    CliGroup,
+    CliOptions,
+    CliState,
+    Option,
+    extend,
+)
 
 
 @dataclass(frozen=True)
@@ -29,6 +37,17 @@ def test_root_extension_value_reaches_command():
     app.command("cmd")(lambda: seen.append(CliState.get(Settings)))
 
     assert _run(app, "--source", "x", "cmd") == 0
+    assert seen == [Settings("x")]
+
+
+def test_root_extension_value_reaches_command_in_a_mounted_group():
+    app = CliApp("demo", extend=_put_source)
+    group = CliGroup(help="A group.")
+    seen: list[Settings | None] = []
+    group.command("cmd")(lambda: seen.append(CliState.get(Settings)))
+    app.add_typer(group, name="grp")
+
+    assert _run(app, "--source", "x", "grp", "cmd") == 0
     assert seen == [Settings("x")]
 
 
