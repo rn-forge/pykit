@@ -218,6 +218,36 @@ callable fails the build the same way.
 In code, `CliApp("demo", extend=fn)` does the same for the root, `extend` does
 it for a command, and `CliGroup.callback` with markers does it for a group.
 
+### Values across levels
+
+`CliState` hands a value of the tool's own type from the root or a group to the
+commands below it, or from a command extension to the base it calls:
+
+```python
+from dataclasses import dataclass
+from typing import Annotated
+
+from rn_forge.cli import CliState, Option
+
+
+@dataclass(frozen=True)
+class Settings:
+    profile: str | None
+
+
+def root(profile: Annotated[str | None, Option("--profile")] = None) -> None:
+    CliState.put(Settings(profile=profile))
+
+
+def sync() -> None:
+    settings = CliState.get(Settings)
+    print(settings.profile if settings else None)
+```
+
+`get` returns `None` when nothing of that exact type was put, and a second `put`
+of the same type replaces the first. Both raise `RuntimeError` outside a running
+command. `CliOptions` keeps the standard flags; `CliState` holds the tool's own.
+
 ## Refusing a flag combination
 
 A command reads the standard flags and refuses a combination without a `Context`

@@ -15,6 +15,8 @@ Notable changes to `rn-forge-cli`, newest first, in the
 - The `extend` key in `[cli]` and in `[[cli.commands]]`, `CliApp`'s `extend`
   argument, and `Option` and `Argument` markers on `CliGroup.callback`, which
   add options to the root, a group or a declared command.
+- `CliState`, which carries a tool's own values from the root or a group to the
+  commands below it.
 
 ## [0.2.6] - 2026-12-08
 

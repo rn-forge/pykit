@@ -16,6 +16,7 @@ from rn_forge.cli.options import (
     parse_overrides,
 )
 from rn_forge.cli.params import Argument, Option
+from rn_forge.cli.state import CliState
 from rn_forge.cli.surface import CliSurface, CommandSurface
 
 __all__ = [
@@ -24,6 +25,7 @@ __all__ = [
     "CliApp",
     "CliGroup",
     "CliOptions",
+    "CliState",
     "CliSurface",
     "CommandSurface",
     "DryRunOption",
