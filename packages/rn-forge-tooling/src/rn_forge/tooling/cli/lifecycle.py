@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import inspect
+import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import partial
@@ -17,6 +19,7 @@ from rn_forge.cli import (
     Option,
     UsageError,
     YesOption,
+    extend,
     renders,
 )
 from rn_forge.commons.exceptions import AppException
@@ -30,10 +33,34 @@ from rn_forge.tooling.install.home import ToolHome
 from rn_forge.tooling.install.product import ToolProduct
 from rn_forge.tooling.install.release import LocalArchive
 
-__all__ = ["VERBS", "LifecycleSurface", "build_tool_app", "lifecycle_commands"]
+__all__ = [
+    "VERBS",
+    "LifecycleCommand",
+    "LifecycleSurface",
+    "build_tool_app",
+    "lifecycle_commands",
+]
 
 LIFECYCLE_KEY = "lifecycle"
 """The table :meth:`LifecycleSurface.load` reads by default."""
+
+
+@dataclass(frozen=True, slots=True)
+class LifecycleCommand(DataclassMixin):
+    """A declared ``[lifecycle.commands.<name>]`` entry.
+
+    Exactly one of *extend* and *target* is set: *extend* names a lifecycle
+    verb and adds to it, *target* names a command of the tool's own.
+
+    Args:
+        name: The verb extended, or the name of the added command.
+        extend: Import path of the extension function for the verb *name*.
+        target: Import path of the command function added under the name.
+    """
+
+    name: str
+    extend: str | None = None
+    target: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,11 +73,14 @@ class LifecycleSurface(DataclassMixin):
         namespace: Sub-command group the verbs are mounted under. Default:
             ``"self"``, giving ``<tool> self status``. The verbs cannot be
             mounted at the root.
+        commands: Entries from ``[lifecycle.commands.<name>]``, in
+            declaration order. Default: none.
     """
 
     product: str
     verbs: tuple[str, ...] = field(default_factory=lambda: VERBS)
     namespace: str = "self"
+    commands: tuple[LifecycleCommand, ...] = ()
 
     def __post_init__(self) -> None:
         unknown = [verb for verb in self.verbs if verb not in VERBS]
@@ -65,6 +95,22 @@ class LifecycleSurface(DataclassMixin):
             raise AppException("Duplicate lifecycle verb(s): {}", ", ".join(duplicates))
         if not self.namespace.strip() or any(char.isspace() for char in self.namespace):
             raise AppException("Invalid lifecycle namespace: {!r}", self.namespace)
+        for command in self.commands:
+            self._check_command(command)
+
+    def _check_command(self, command: LifecycleCommand) -> None:
+        entry = f"[lifecycle.commands.{command.name}]"
+        if (command.extend is None) == (command.target is None):
+            raise AppException("{} needs exactly one of extend and target", entry)
+        if command.target is not None and command.name in VERBS:
+            raise AppException(
+                "{} target cannot replace a lifecycle verb; use extend", entry
+            )
+        if command.extend is not None:
+            if command.name not in VERBS:
+                raise AppException("{} extend names no lifecycle verb", entry)
+            if command.name not in self.verbs:
+                raise AppException("{} extends a verb not in verbs", entry)
 
     @classmethod
     def load(
@@ -99,6 +145,8 @@ class LifecycleSurface(DataclassMixin):
                 isinstance(verb, str) for verb in cast(list[object], verbs)
             ):
                 raise AppException("Lifecycle verbs must be a list of strings")
+        if "commands" in data:
+            data["commands"] = _load_commands(data["commands"], key)
         return cls.from_dict(dict(data))
 
 
@@ -152,13 +200,73 @@ def build_tool_app(
         raise AppException(
             "Cannot import lifecycle product {!r}: {}", declared.product, error
         ) from error
-    commands = lifecycle_commands(product, declared.verbs)
+    extensions: dict[str, Callable[..., Any]] = {}
+    targets: list[tuple[str, Callable[..., Any]]] = []
+    for entry in declared.commands:
+        if entry.extend is not None:
+            extensions[entry.name] = _import_callable(
+                entry.name, "extend", entry.extend
+            )
+        elif entry.target is not None:
+            targets.append(
+                (entry.name, _import_callable(entry.name, "target", entry.target))
+            )
+    commands = lifecycle_commands(product, declared.verbs, extensions=extensions)
+    for name, target in targets:
+        commands.command(name, help=_help_text(target))(target)
     app.add_typer(
         commands,
         name=declared.namespace,
         help="Install, upgrade and check this tool itself.",
     )
     return app
+
+
+def _load_commands(value: Any, key: str) -> tuple[LifecycleCommand, ...]:
+    """Turn a ``commands`` table of tables into entries, in declaration order."""
+    if not isinstance(value, Mapping):
+        raise AppException("[{}.commands] must be a table of tables", key)
+    entries: list[LifecycleCommand] = []
+    for name, entry in cast(Mapping[str, Any], value).items():
+        if not isinstance(entry, Mapping):
+            raise AppException("[{}.commands.{}] must be a table", key, name)
+        fields = cast(Mapping[str, Any], entry)
+        unknown = sorted(set(fields) - {"extend", "target"})
+        if unknown or not all(isinstance(item, str) for item in fields.values()):
+            raise AppException(
+                "[{}.commands.{}] may hold only extend and target, as strings",
+                key,
+                name,
+            )
+        entries.append(LifecycleCommand(name=name, **fields))
+    return tuple(entries)
+
+
+def _import_callable(name: str, key: str, path: str) -> Callable[..., Any]:
+    """Import the callable a ``[lifecycle.commands.<name>]`` entry names."""
+    try:
+        target = AppUtils.import_string(path)
+    except Exception as error:
+        raise AppException(
+            "Cannot import [lifecycle.commands.{}] {} {!r}: {}", name, key, path, error
+        ) from error
+    if not callable(target):
+        raise AppException(
+            "[lifecycle.commands.{}] {} {!r} is not callable", name, key, path
+        )
+    return cast(Callable[..., Any], target)
+
+
+_SECTION = re.compile(
+    r"^(?:Args|Arguments|Returns|Raises|Yields|Examples|Note):\s*$", re.MULTILINE
+)
+
+
+def _help_text(target: Callable[..., Any]) -> str | None:
+    """The docstring of *target* up to its first section header."""
+    doc = inspect.getdoc(target) or ""
+    header = _SECTION.search(doc)
+    return (doc[: header.start()] if header else doc).rstrip() or None
 
 
 def _duplicates(names: Iterable[str]) -> list[str]:
@@ -356,16 +464,23 @@ VERBS = tuple(_COMMANDS)
 """Every verb this module can mount, in ``--help`` order."""
 
 
-def lifecycle_commands(product: ToolProduct, verbs: Sequence[str] = VERBS) -> CliGroup:
+def lifecycle_commands(
+    product: ToolProduct,
+    verbs: Sequence[str] = VERBS,
+    *,
+    extensions: Mapping[str, Callable[..., Any]] | None = None,
+) -> CliGroup:
     """Return a command group holding *verbs* as commands over *product*.
 
     Args:
         product: The product the commands act on.
         verbs: Which of :data:`VERBS` to include.
+        extensions: Extension functions by verb, each composed with its verb
+            through :func:`rn_forge.cli.extend`.
 
     Raises:
-        AppException: *product* is not a :class:`ToolProduct`, or a verb is
-            not one of :data:`VERBS`.
+        AppException: *product* is not a :class:`ToolProduct`, a verb is not
+            one of :data:`VERBS`, or an extension names a verb not in *verbs*.
     """
     if not isinstance(product, ToolProduct):  # pyright: ignore[reportUnnecessaryIsInstance] - named by a config string
         raise AppException("{!r} is not a ToolProduct", product)
@@ -373,8 +488,18 @@ def lifecycle_commands(product: ToolProduct, verbs: Sequence[str] = VERBS) -> Cl
     if unknown:
         raise AppException("Unknown lifecycle verb(s): {}", ", ".join(unknown))
 
+    extensions = extensions or {}
+    unselected = sorted(set(extensions) - set(verbs))
+    if unselected:
+        raise AppException(
+            "Extension(s) for verb(s) not selected: {}", ", ".join(unselected)
+        )
+
     app = CliGroup(no_args_is_help=False)
     for verb, build in _COMMANDS.items():
         if verb in verbs:
-            app.command(verb)(build(product))
+            command = build(product)
+            if verb in extensions:
+                command = extend(command, extensions[verb])
+            app.command(verb)(command)
     return app

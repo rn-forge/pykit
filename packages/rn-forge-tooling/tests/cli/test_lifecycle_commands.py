@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import dataclasses
 import importlib.metadata
 import io
 import json
+import os
 import sys
 import tarfile
 from pathlib import Path
+from typing import Annotated
 
 import pytest
-from rn_forge.cli import ExitCode
+from rn_forge.cli import BaseCommand, ExitCode, Option
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.findings import Finding, Severity
 from rn_forge.commons.runtime.console import console
@@ -56,8 +59,10 @@ def isolated(monkeypatch, tmp_path):
     console.set_mode(mode)
 
 
-def app(verbs=None, namespace=None):
+def app(verbs=None, namespace=None, commands=None):
     declared = {"product": f"{HERE}:PRODUCT"}
+    if commands is not None:
+        declared["commands"] = commands
     if verbs is not None:
         declared["verbs"] = verbs
     if namespace is not None:
@@ -361,3 +366,139 @@ def test_build_tool_app_answers_version(capsys):
     assert versioned.run(["--version"]) == ExitCode.OK
     expected = importlib.metadata.version("rn-forge-tooling")
     assert capsys.readouterr().out == f"golden-tool {expected}\n"
+
+
+SEEN: list = []
+
+
+@pytest.fixture(autouse=True)
+def reset_seen():
+    SEEN.clear()
+    yield
+    SEEN.clear()
+
+
+def installed_now() -> bool:
+    return (Path(os.environ["RNF_HOME"]) / "bin/golden-tool").is_symlink()
+
+
+def note_after_install(
+    note: Annotated[str | None, Option("--note", help="A note.")] = None,
+) -> None:
+    SEEN.append((installed_now(), note))
+
+
+def note_around_install(
+    base: BaseCommand,
+    note: Annotated[str | None, Option("--note", help="A note.")] = None,
+) -> object:
+    result = base()
+    SEEN.append(type(result).__name__)
+    return dataclasses.replace(result, hint="x")
+
+
+def broken_doctor(base: BaseCommand) -> list[Finding]:
+    findings = base()
+    findings.append(Finding("tool.broken", Severity.ERROR, "broken"))
+    return findings
+
+
+def repair() -> None:
+    """Repair the install.
+
+    Args:
+        none: unused.
+    """
+    SEEN.append("repair")
+
+
+def install_args(tmp_path):
+    return [
+        "self",
+        "install",
+        "--archive",
+        str(archive(tmp_path, "1.0.0")),
+        "--version",
+        "1.0.0",
+    ]
+
+
+def test_an_install_extension_adds_its_option_and_runs_after_the_install(tmp_path):
+    commands = {"install": {"extend": f"{HERE}:note_after_install"}}
+    code = app(commands=commands).run([*install_args(tmp_path), "--note", "n"])
+    assert code == ExitCode.OK
+    assert SEEN == [(True, "n")]
+
+
+def test_an_install_extension_keeps_json_output_to_the_install_record(tmp_path, capsys):
+    commands = {"install": {"extend": f"{HERE}:note_after_install"}}
+    args = install_args(tmp_path)
+    code = app(commands=commands).run(["--json", *args, "--note", "n"])
+    assert code == ExitCode.OK
+    assert json.loads(capsys.readouterr().out)["outcome"] == "installed"
+
+
+def test_an_install_extension_taking_the_base_command_can_replace_the_result(
+    tmp_path, capsys
+):
+    commands = {"install": {"extend": f"{HERE}:note_around_install"}}
+    code = app(commands=commands).run(["--json", *install_args(tmp_path)])
+    assert code == ExitCode.OK
+    assert SEEN == ["InstallResult"]
+    assert json.loads(capsys.readouterr().out)["hint"] == "x"
+
+
+def test_a_failing_base_does_not_run_the_extension():
+    commands = {"install": {"extend": f"{HERE}:note_after_install"}}
+    code = app(commands=commands).run(
+        ["self", "install", "--ref", "main", "--version", "1.0.0"]
+    )
+    assert code == ExitCode.USAGE
+    assert SEEN == []
+
+
+def test_a_target_adds_a_command_after_the_verbs(capsys):
+    commands = {"repair": {"target": f"{HERE}:repair"}}
+    assert app(commands=commands).run(["self", "repair"]) == ExitCode.OK
+    assert SEEN == ["repair"]
+    app(commands=commands).run(["self", "--help"])
+    out = capsys.readouterr().out
+    assert out.index("doctor") < out.index("repair")
+    assert "Repair the install." in out
+    assert "unused" not in out
+
+
+@pytest.mark.parametrize(
+    ("commands", "verbs", "name"),
+    [
+        ({"install": {"target": f"{HERE}:repair"}}, None, "install"),
+        ({"repair": {"extend": f"{HERE}:note_after_install"}}, None, "repair"),
+        (
+            {
+                "repair": {
+                    "extend": f"{HERE}:note_after_install",
+                    "target": f"{HERE}:repair",
+                }
+            },
+            None,
+            "repair",
+        ),
+        ({"repair": {}}, None, "repair"),
+        ({"install": {"extend": f"{HERE}:note_after_install"}}, ["status"], "install"),
+    ],
+)
+def test_an_invalid_command_declaration_names_the_entry(commands, verbs, name):
+    with pytest.raises(AppException, match=rf"\[lifecycle\.commands\.{name}\]"):
+        app(verbs=verbs, commands=commands)
+
+
+def test_an_unimportable_extension_names_the_entry_and_the_path():
+    commands = {"install": {"extend": f"{HERE}:missing"}}
+    with pytest.raises(AppException, match=rf"commands\.install\].*{HERE}:missing"):
+        app(commands=commands)
+
+
+def test_a_doctor_extension_adds_a_finding_and_fails_the_command(capsys):
+    commands = {"doctor": {"extend": f"{HERE}:broken_doctor"}}
+    assert app(commands=commands).run(["self", "doctor"]) == 1
+    assert capsys.readouterr().out.count("tool.broken") == 1

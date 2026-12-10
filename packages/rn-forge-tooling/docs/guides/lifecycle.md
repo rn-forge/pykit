@@ -251,6 +251,7 @@ app = build_tool_app(Path(__file__).parent / "cli.toml")
 | `product` | import path of the `ToolProduct` |
 | `verbs` | any of `install`, `upgrade`, `uninstall`, `cleanup`, `status`, `doctor` |
 | `namespace` | optional sub-command group the verbs are mounted under; default `self` |
+| `commands` | optional `[lifecycle.commands.<name>]` tables that extend a verb or add a command; see below |
 
 `build_tool_app` always mounts the verbs as a group under the namespace, `self`
 unless declared: `golden-tool self doctor`, the same shape as `uv self update`
@@ -265,3 +266,63 @@ namespace, or an unimportable product raises before the application is built.
 `CliApp.from_surface`, then adds the verbs with `CliApp.add_typer`. A repository
 that declares `[lifecycle]` depends on `rn-forge-tooling`; one that only needs
 `[cli]` uses `CliApp.from_config` and does not.
+
+## Extending a verb
+
+A tool adds its own options to a verb, or a command of its own beside the verbs,
+with a `[lifecycle.commands.<name>]` table. Each entry holds exactly one of
+`extend` and `target`, an import path to a function:
+
+```toml
+[lifecycle.commands.install]
+extend = "golden_tool.lifecycle:install"
+
+[lifecycle.commands.repair]
+target = "golden_tool.lifecycle:repair"
+```
+
+An `extend` function adds options to `self install` and runs after the install
+has run and printed its record. It imports nothing from `typer`:
+
+```python
+from typing import Annotated
+
+from rn_forge.cli import Option
+
+
+def install(
+    source: Annotated[str | None, Option("--source", help="Where from.")] = None,
+) -> None:
+    """Record where the tool's files came from."""
+    if source:
+        record_source(source)
+```
+
+To act around the install, take a `BaseCommand`. Calling it runs the install and
+returns its `InstallResult`; what the function returns is printed instead:
+
+```python
+import dataclasses
+
+from rn_forge.cli import BaseCommand
+from rn_forge.tooling.install.lifecycle import InstallResult
+
+
+def install(base: BaseCommand) -> InstallResult:
+    """Install, then add a hint."""
+    result = base()
+    return dataclasses.replace(result, hint="Run golden-tool self doctor.")
+```
+
+A `target` function becomes `self repair`, listed after the verbs, with its
+docstring (up to the first `Args:` or `Returns:` line) as its help.
+
+The build raises, naming `[lifecycle.commands.<name>]`, when:
+
+- `target` names a verb, or `extend` names something that is not a verb;
+- an entry holds both keys, or neither;
+- an entry extends a verb that `verbs` leaves out;
+- a path cannot be imported, or does not name a callable.
+
+A step that belongs inside `uninstall`, between its confirmation and the
+removal, is the product's `teardown`, not an extension.
