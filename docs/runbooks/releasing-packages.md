@@ -134,10 +134,13 @@ fixed forward:
    for a breaking change and patch otherwise.
 1. Move each package's `[Unreleased]` changelog entries under a heading for the
    version being tagged, dated with the merge day.
-1. Run `rn-forge-devops requirements`. A package's ceiling must admit each
-   dependency version this release tags. A breaking release of a dependency
-   needs each dependent to widen its ceiling, after its tests pass on the new
-   version, and to be released with it.
+1. Run `task ci:internal-ranges`. It reads each member's published dependencies
+   (`dependencies` and `optional-dependencies`, never dependency groups) and
+   requires each internal range's floor to admit the member's current version.
+   A ceiling is the member's own choice under [ADR-0004](../adr/ADR-0004.md)
+   and no tool enforces it: a breaking release of a dependency needs each
+   dependent to widen its ceiling, after its tests pass on the new version,
+   and to be released with it.
 1. List the open Dependabot pull requests
    (`gh pr list --author app/dependabot`). Take each update on the release
    branch: apply its requirement floors and its `uv.lock` change there,

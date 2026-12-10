@@ -9,7 +9,7 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F48.1 — Retire `rn-forge-devops`](F48.1-retire-rn-forge-devops.md) | Active | release-18 | 2 New · 1 Closed |
+| [F48.1 — Retire `rn-forge-devops`](F48.1-retire-rn-forge-devops.md) | Active | release-18 | 1 New · 2 Closed |
 
 <!-- END derived features -->
 
