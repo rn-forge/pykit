@@ -82,7 +82,6 @@ nav:
       - rn-forge-sqlalchemy: '!include packages/rn-forge-sqlalchemy/mkdocs.yml'
       - rn-forge-tooling: '!include packages/rn-forge-tooling/mkdocs.yml'
       - rn-forge-web: '!include packages/rn-forge-web/mkdocs.yml'
-      - rn-forge-devops: '!include packages/rn-forge-devops/mkdocs.yml'
       - rn-forge-data: '!include packages/rn-forge-data/mkdocs.yml'
       - rn-forge-auth: '!include packages/rn-forge-auth/mkdocs.yml'
   - Runbooks:

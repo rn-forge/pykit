@@ -5,7 +5,7 @@ repository root unless a command says otherwise.
 
 ## Setup
 
-The repository is a uv workspace with ten packages. Install every package with
+The repository is a uv workspace with nine packages. Install every package with
 its `dev` and `docs` dependency groups, which bring each package's optional
 extras, with:
 

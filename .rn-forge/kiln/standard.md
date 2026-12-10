@@ -11,9 +11,9 @@ is a kiln ADR; this file states the rule.
   (`packages/rn-forge-commons`, `packages/rn-forge-cli`,
   `packages/rn-forge-django`, `packages/rn-forge-fastapi`,
   `packages/rn-forge-sqlalchemy`, `packages/rn-forge-tooling`,
-  `packages/rn-forge-web`, `packages/rn-forge-devops`,
-  `packages/rn-forge-data`, `packages/rn-forge-auth`), each with its own
-  `src/` layout, per-package test, and a `<package>-v<version>` release tag.
+  `packages/rn-forge-web`, `packages/rn-forge-data`,
+  `packages/rn-forge-auth`), each with its own `src/` layout, per-package
+  test, and a `<package>-v<version>` release tag.
 - **Docs profile:** `mkdocs` — the full area model, a derived nav, and a strict
   site build inside `task validate`.
 - **CI:** GitHub Actions, Sonar on, release to PyPI by trusted publishing, per

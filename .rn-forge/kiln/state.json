@@ -90,7 +90,7 @@
     },
     ".importlinter#rn-forge kiln": {
       "begin_marker": "# BEGIN rn-forge kiln",
-      "content_hash": "31f5d1e11426ed4a338cc16b5b360ff362285180e90d88c6217054e17603d060",
+      "content_hash": "60e9a27d90cc4c12659bb9c7a878bd2f1296abf561962d4b765071a287464a43",
       "end_marker": "# END rn-forge kiln",
       "key_paths": null,
       "kind": "block",
@@ -106,7 +106,7 @@
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "e437aecd5e71e7ddb1306ba01ab3950bb4a00dfe9143f6b3a9e01c406cf79a9f",
+      "content_hash": "340e1071ed42e71b062792a6d1481c490c76b9f2cffeab61d391577e620374cc",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -354,7 +354,7 @@
     },
     "sonar-project.properties": {
       "begin_marker": null,
-      "content_hash": "d86527d1e34225b809c1a26921318edea6f6dc3e8a9d22ef6d4fa6d7f3ecf3d8",
+      "content_hash": "eb00b8b81af86c7e56ef5fa8d7fd507131aa5d3e2c6dfab6d1f2f22fc9ed59bc",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -370,7 +370,7 @@
     },
     "tasks/docs.yml": {
       "begin_marker": null,
-      "content_hash": "7bc5f92fc238ad0ee501b5f70cd745bb282fd6a86c9a1d6b585cb2945ab67685",
+      "content_hash": "0079cce85c911328bb68dc009b56eaa9595f51157d18fcbc5f40dfce94e3c052",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -386,7 +386,7 @@
     },
     "tasks/python.yml": {
       "begin_marker": null,
-      "content_hash": "cbfd61ae42fa8b99cc974b998b2c158b4d4ab95cf22fecbfa52cddc8469d6d79",
+      "content_hash": "31a07efb445329d5a1ef97c912131838aca4b11fb365c4730911cd24b3f93b9d",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -418,7 +418,7 @@
     }
   },
   "metadata": {
-    "config_hash": "c15075addfa4a3b45abd19c4c27847ea67c2ad3e3d8dedb367697e4f5c04756c",
+    "config_hash": "614ff9df62317961000c29880bbe188aea2e33c46805e4056adcf0749e5e2bcd",
     "config_provenance": {
       "archetype.python-lib.import_contracts": {
         "layer": "repo",
@@ -474,16 +474,13 @@
           "packages/rn-forge-sqlalchemy",
           "packages/rn-forge-tooling",
           "packages/rn-forge-web",
-          "packages/rn-forge-devops",
           "packages/rn-forge-data",
           "packages/rn-forge-auth"
         ]
       },
       "archetype.python-lib.raw_imports": {
         "layer": "repo",
-        "value": [
-          "packages/rn-forge-devops/src/rn_forge/devops/requirements.py"
-        ]
+        "value": []
       },
       "ci.checks.scorecard": {
         "layer": "repo",

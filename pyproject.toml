@@ -19,7 +19,6 @@ members = [
     "packages/rn-forge-sqlalchemy",
     "packages/rn-forge-tooling",
     "packages/rn-forge-web",
-    "packages/rn-forge-devops",
     "packages/rn-forge-data",
     "packages/rn-forge-auth",
 ]
@@ -43,9 +42,6 @@ workspace = true
 workspace = true
 
 [tool.uv.sources.rn-forge-web]
-workspace = true
-
-[tool.uv.sources.rn-forge-devops]
 workspace = true
 
 [tool.uv.sources.rn-forge-data]
@@ -126,7 +122,6 @@ extend-immutable-calls = [
 "packages/rn-forge-cli/src/**" = ["TID251"]
 "packages/rn-forge-commons/src/**" = ["TID251"]
 "packages/rn-forge-tooling/src/**" = ["TID251"]
-"packages/rn-forge-devops/src/rn_forge/devops/requirements.py" = ["TID251"]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api."shutil.rmtree"]
 msg = "use rn_forge.commons.fs.paths.PathUtils.delete (rn-forge-commons >= 0.1.0)"
@@ -263,7 +258,6 @@ workspace = [
     "rn-forge-auth[oidc]",
     "rn-forge-cli",
     "rn-forge-commons[all]",
-    "rn-forge-devops",
     "rn-forge-django[all]",
     "rn-forge-fastapi[sse,transfer]",
     "rn-forge-sqlalchemy",

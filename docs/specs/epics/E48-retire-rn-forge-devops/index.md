@@ -2,14 +2,15 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-10 |
+| **Closed Date** | 2026-12-10 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F48.1 — Retire `rn-forge-devops`](F48.1-retire-rn-forge-devops.md) | Active | release-18 | 1 New · 2 Closed |
+| [F48.1 — Retire `rn-forge-devops`](F48.1-retire-rn-forge-devops.md) | Closed | release-18 | 3 Closed |
 
 <!-- END derived features -->
 

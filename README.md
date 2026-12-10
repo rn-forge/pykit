@@ -17,7 +17,6 @@ Docs: [rn-forge.github.io/pykit](https://rn-forge.github.io/pykit/)
 | [`rn-forge-auth`](packages/rn-forge-auth) | Authentication and authorization primitives; OIDC and Redis behind extras. |
 | [`rn-forge-django`](packages/rn-forge-django) | Django and DRF adapters over the web and auth contracts. |
 | [`rn-forge-fastapi`](packages/rn-forge-fastapi) | FastAPI adapters over the web and auth contracts. |
-| [`rn-forge-devops`](packages/rn-forge-devops) | Release commands for the pykit workspace; a CI tool, not an application dependency. |
 | [`rn-forge-data`](packages/rn-forge-data) | Excel and tabular data helpers; a pandas adapter behind an extra. |
 | [`rn-forge-sqlalchemy`](packages/rn-forge-sqlalchemy) | Async SQLAlchemy models, upsert and keyset pagination. |
 

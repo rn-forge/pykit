@@ -83,7 +83,7 @@ Jump to:
 | [E45 — Console presentation](E45-console-presentation/index.md) | Closed | 1 Closed | release-17 |
 | [E46 — Release 18 maintenance](E46-release-18-maintenance/index.md) | Closed | 1 Closed | release-18 |
 | [E47 — Commands a tool can extend at every level](E47-extensible-commands/index.md) | Closed | 2 Closed | release-18 |
-| [E48 — Retire `rn-forge-devops`](E48-retire-rn-forge-devops/index.md) | Active | 1 Active | release-18 |
+| [E48 — Retire `rn-forge-devops`](E48-retire-rn-forge-devops/index.md) | Closed | 1 Closed | release-18 |
 | [E49 — One home resolver that takes the environment](E49-home-resolver-takes-the-environment/index.md) | Closed | 1 Closed | release-18 |
 
 <!-- END derived epics -->
