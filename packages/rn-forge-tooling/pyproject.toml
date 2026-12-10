@@ -17,7 +17,7 @@ classifiers = [
 ]
 requires-python = ">=3.14"
 # Internal requirements are version ranges (ADR-0004).
-dependencies = ["rn-forge-commons>=0.10.7,<0.11", "rn-forge-cli>=0.1.1,<0.3"]
+dependencies = ["rn-forge-commons>=0.10.7,<0.11", "rn-forge-cli>=0.2.7,<0.3"]
 
 [project.optional-dependencies]
 testing = ["assertpy>=2.36.0", "pytest>=9.1.1"]

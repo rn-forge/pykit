@@ -14,6 +14,11 @@ Notable changes to `rn-forge-tooling`, newest first, in the
 - `approve_blocking` takes `entries`, so `d` shows the keys a keys artifact
   drops.
 
+### Changed
+
+- The lifecycle verbs return their results and print them through renderers.
+  `rn-forge-tooling` needs `rn-forge-cli` 0.2.7.
+
 ### Fixed
 
 - The prompt and the `--force-all` line name a deletion or removal instead of

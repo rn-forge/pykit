@@ -208,6 +208,16 @@ msg = "use rn_forge.commons.integration.resilience.ResilientAsyncHttpClient (rn-
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api."pydantic_settings.BaseSettings"]
 msg = "use rn_forge.commons.lang.settings.EnvSettings (rn-forge-commons >= 0.10.2)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."typer.Option"]
+msg = "use rn_forge.cli.params.Option (rn-forge-cli >= 0.2.3)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."typer.Argument"]
+msg = "use rn_forge.cli.params.Argument (rn-forge-cli >= 0.2.3)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."typer.Typer"]
+msg = "use rn_forge.cli.app.CliGroup (rn-forge-cli >= 0.2.3)"
+
 [dependency-groups]
 dev = [
     { include-group = "workspace" },

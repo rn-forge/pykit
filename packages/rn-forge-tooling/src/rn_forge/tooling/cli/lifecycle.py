@@ -2,14 +2,25 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
 from typing import Annotated, Any, Self, cast
 
 import typer
-from rn_forge.cli import CliApp, CliOptions, CliSurface, YesOption
+from rn_forge.cli import (
+    CliApp,
+    CliGroup,
+    CliOptions,
+    CliSurface,
+    Option,
+    UsageError,
+    YesOption,
+    renders,
+)
 from rn_forge.commons.exceptions import AppException
+from rn_forge.commons.findings import Finding
 from rn_forge.commons.fs.documents import DocumentUtils
 from rn_forge.commons.lang.dataclasses import DataclassMixin
 from rn_forge.commons.lang.utils import AppUtils
@@ -188,66 +199,58 @@ def _emit_install(result: lifecycle.InstallResult, product: ToolProduct) -> None
         console.info("{}", result.hint)
 
 
-def _add_install(app: typer.Typer, product: ToolProduct) -> None:
-    @app.command("install")
+def _install_command(product: ToolProduct) -> Callable[..., Any]:
+    @renders(partial(_emit_install, product=product))
     def install(
         version: Annotated[
             str | None,
-            typer.Option("--version", help="Version to install. Default: latest."),
+            Option("--version", help="Version to install. Default: latest."),
         ] = None,
         archive: Annotated[
             Path | None,
-            typer.Option("--archive", help="Install from a local archive instead."),
+            Option("--archive", help="Install from a local archive instead."),
         ] = None,
         force: Annotated[
             bool,
-            typer.Option(
+            Option(
                 "--force",
                 help="Reinstall the active version; not the one this command runs from.",
             ),
         ] = False,
         ref: Annotated[
             str | None,
-            typer.Option(
+            Option(
                 "--ref",
                 help="Install a branch, tag or commit of the product's GitHub repository.",
             ),
         ] = None,
-    ) -> None:
+    ) -> lifecycle.InstallResult:
         """Install a release and make it the active version."""
         if ref is not None and (version is not None or archive is not None):
-            raise typer.BadParameter(
-                "--ref cannot be combined with --version or --archive"
-            )
+            raise UsageError("--ref cannot be combined with --version or --archive")
         source = None
         if archive is not None:
             if version is None:
-                raise typer.BadParameter("--archive needs --version")
+                raise UsageError("--archive needs --version")
             source = LocalArchive(archive, version)
-        result = lifecycle.install(
+        return lifecycle.install(
             product, version=version, source=source, force=force, ref=ref
         )
-        _emit_install(result, product)
+
+    return install
 
 
-def _add_upgrade(app: typer.Typer, product: ToolProduct) -> None:
-    @app.command("upgrade")
-    def upgrade() -> None:
+def _upgrade_command(product: ToolProduct) -> Callable[..., Any]:
+    @renders(partial(_emit_install, product=product))
+    def upgrade() -> lifecycle.InstallResult:
         """Install the latest release, or the recorded ref's current commit, over the current install."""
-        result = lifecycle.upgrade(product)
-        _emit_install(result, product)
+        return lifecycle.upgrade(product)
+
+    return upgrade
 
 
-def _add_uninstall(app: typer.Typer, product: ToolProduct) -> None:
-    @app.command("uninstall")
-    def uninstall(ctx: typer.Context, yes: YesOption = False) -> None:
-        """Remove every installed version and everything the install put in place."""
-        if not CliOptions.from_context(ctx, yes=yes).yes and not console.confirm(
-            f"Remove {product.name} and every installed version?"
-        ):
-            raise typer.Abort()
-        _load_emit_path()
-        result = lifecycle.uninstall(product)
+def _uninstall_command(product: ToolProduct) -> Callable[..., Any]:
+    def render(result: lifecycle.InstallResult) -> None:
         _emit(
             result,
             f"{product.name} removed"
@@ -255,58 +258,80 @@ def _add_uninstall(app: typer.Typer, product: ToolProduct) -> None:
             else f"{product.name} is not installed",
         )
 
+    @renders(render)
+    def uninstall(yes: YesOption = False) -> lifecycle.InstallResult:
+        """Remove every installed version and everything the install put in place."""
+        if not CliOptions.current(yes=yes).yes and not console.confirm(
+            f"Remove {product.name} and every installed version?"
+        ):
+            raise typer.Abort()
+        _load_emit_path()
+        return lifecycle.uninstall(product)
 
-def _add_cleanup(app: typer.Typer, product: ToolProduct) -> None:
-    @app.command("cleanup")
-    def cleanup(ctx: typer.Context, yes: YesOption = False) -> None:
+    return uninstall
+
+
+def _render_cleanup(result: lifecycle.CleanupResult) -> None:
+    _emit(result, f"removed {len(result.removed)} version(s), kept {result.kept}")
+
+
+def _cleanup_command(product: ToolProduct) -> Callable[..., Any]:
+    @renders(_render_cleanup)
+    def cleanup(yes: YesOption = False) -> lifecycle.CleanupResult:
         """Remove every installed version except the active one."""
         planned = lifecycle.cleanup(product, dry_run=True)
         if planned.removed and not (
-            CliOptions.from_context(ctx, yes=yes).yes
+            CliOptions.current(yes=yes).yes
             or console.confirm(
                 f"Remove {', '.join(planned.removed)} (keeping {planned.kept})?"
             )
         ):
             raise typer.Abort()
-        result = lifecycle.cleanup(product)
-        _emit(
-            result,
-            f"removed {len(result.removed)} version(s), kept {result.kept}",
+        return lifecycle.cleanup(product)
+
+    return cleanup
+
+
+def _render_status(result: lifecycle.InstallStatus) -> None:
+    installed = result.installed or "none"
+    if result.commit is not None:
+        installed = (
+            f"{result.package_version or installed} "
+            f"({result.ref} @ {result.commit[:12]})"
         )
+    _emit(
+        result,
+        f"{result.product} {result.version} — installed: {installed} ({result.home})",
+    )
 
 
-def _add_status(app: typer.Typer, product: ToolProduct) -> None:
-    @app.command("status")
-    def status() -> None:
+def _status_command(product: ToolProduct) -> Callable[..., Any]:
+    @renders(_render_status)
+    def status() -> lifecycle.InstallStatus:
         """Show the running version and what is installed."""
-        result = lifecycle.status(product)
-        installed = result.installed or "none"
-        if result.commit is not None:
-            installed = (
-                f"{result.package_version or installed} "
-                f"({result.ref} @ {result.commit[:12]})"
-            )
-        _emit(
-            result,
-            f"{result.product} {result.version} — installed: "
-            f"{installed} ({result.home})",
-        )
+        return lifecycle.status(product)
+
+    return status
 
 
-def _add_doctor(app: typer.Typer, product: ToolProduct) -> None:
-    @app.command("doctor")
-    def doctor() -> None:
+def _render_doctor(findings: list[Finding]) -> int | None:
+    if console.mode is OutputMode.JSON:
+        console.emit({"findings": [finding.as_dict() for finding in findings]})
+    else:
+        for finding in findings:
+            # `markup=False`: a finding's `[code]` is not Rich markup, and
+            # the code is the part a reader searches for.
+            console.print(f"{finding.severity}: {finding}", markup=False)
+    return 1 if any(finding.is_error for finding in findings) else None
+
+
+def _doctor_command(product: ToolProduct) -> Callable[..., Any]:
+    @renders(_render_doctor)
+    def doctor() -> list[Finding]:
         """Check the install and the product's own health."""
-        findings = lifecycle.doctor(product)
-        if console.mode is OutputMode.JSON:
-            console.emit({"findings": [finding.as_dict() for finding in findings]})
-        else:
-            for finding in findings:
-                # `markup=False`: a finding's `[code]` is not Rich markup, and
-                # the code is the part a reader searches for.
-                console.print(f"{finding.severity}: {finding}", markup=False)
-        if any(finding.is_error for finding in findings):
-            raise typer.Exit(1)
+        return lifecycle.doctor(product)
+
+    return doctor
 
 
 def _install_text(result: lifecycle.InstallResult) -> str:
@@ -317,24 +342,22 @@ def _install_text(result: lifecycle.InstallResult) -> str:
     )
 
 
-_COMMANDS = {
-    "install": _add_install,
-    "upgrade": _add_upgrade,
-    "uninstall": _add_uninstall,
-    "cleanup": _add_cleanup,
-    "status": _add_status,
-    "doctor": _add_doctor,
+_COMMANDS: dict[str, Callable[[ToolProduct], Callable[..., Any]]] = {
+    "install": _install_command,
+    "upgrade": _upgrade_command,
+    "uninstall": _uninstall_command,
+    "cleanup": _cleanup_command,
+    "status": _status_command,
+    "doctor": _doctor_command,
 }
-"""Command adders in ``--help`` order."""
+"""Command builders in ``--help`` order."""
 
 VERBS = tuple(_COMMANDS)
 """Every verb this module can mount, in ``--help`` order."""
 
 
-def lifecycle_commands(
-    product: ToolProduct, verbs: Sequence[str] = VERBS
-) -> typer.Typer:
-    """Return a Typer app holding *verbs* as commands over *product*.
+def lifecycle_commands(product: ToolProduct, verbs: Sequence[str] = VERBS) -> CliGroup:
+    """Return a command group holding *verbs* as commands over *product*.
 
     Args:
         product: The product the commands act on.
@@ -350,8 +373,8 @@ def lifecycle_commands(
     if unknown:
         raise AppException("Unknown lifecycle verb(s): {}", ", ".join(unknown))
 
-    app = typer.Typer()
-    for verb, add_command in _COMMANDS.items():
+    app = CliGroup(no_args_is_help=False)
+    for verb, build in _COMMANDS.items():
         if verb in verbs:
-            add_command(app, product)
+            app.command(verb)(build(product))
     return app

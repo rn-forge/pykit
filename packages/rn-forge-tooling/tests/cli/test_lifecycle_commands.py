@@ -31,7 +31,18 @@ class GoldenTool(ToolProduct):
         return (lambda home: [Finding("golden.config", Severity.INFO, "config ok")],)
 
 
+class BrokenTool(GoldenTool):
+    def checks(self):
+        return (
+            lambda home: [
+                Finding("broken.config", Severity.ERROR, "config bad"),
+                Finding("broken.note", Severity.INFO, "note ok"),
+            ],
+        )
+
+
 PRODUCT = GoldenTool(name="golden-tool", version="1.0.0", repo="rn-forge/golden-tool")
+BROKEN = BrokenTool(name="golden-tool", version="1.0.0", repo="rn-forge/golden-tool")
 
 sys.modules.setdefault("rn_forge_tooling_test_lifecycle", sys.modules[__name__])
 HERE = "rn_forge_tooling_test_lifecycle"
@@ -67,6 +78,26 @@ def archive(tmp_path: Path, version: str) -> Path:
 def test_doctor_on_a_dev_checkout_exits_zero_and_shows_the_product_check(capsys):
     assert app().run(["self", "doctor"]) == ExitCode.OK
     assert "golden.config" in capsys.readouterr().out
+
+
+def broken_app():
+    return build_tool_app(
+        {"cli": {"name": "golden-tool"}, "lifecycle": {"product": f"{HERE}:BROKEN"}}
+    )
+
+
+def test_doctor_exits_one_on_an_error_finding_and_prints_every_finding(capsys):
+    assert broken_app().run(["self", "doctor"]) == 1
+    out = capsys.readouterr().out
+    assert "broken.config" in out
+    assert "broken.note" in out
+
+
+def test_doctor_json_exits_one_with_every_finding_in_one_document(capsys):
+    assert broken_app().run(["--json", "self", "doctor"]) == 1
+    payload = json.loads(capsys.readouterr().out)
+    codes = {finding["code"] for finding in payload["findings"]}
+    assert {"broken.config", "broken.note"} <= codes
 
 
 def test_status_json_has_a_version(capsys):
