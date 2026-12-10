@@ -65,6 +65,21 @@ PRODUCT = GoldenTool(name="golden-tool", version=__version__, repo="rn-forge/gol
 | `preflight()` | nothing | refuse an install before it writes anything |
 | `build(release_root, version_dir)` | copy the tree | build an environment in place |
 | `migrate(frm, to)` | nothing | move state between versions |
+| `teardown()` | nothing | remove what the tool keeps outside its home |
+
+`uninstall` calls `teardown()` after the confirmation and before it removes any
+link or directory. Raise `AppException` from it to refuse the uninstall; nothing
+is removed. For example, a tool that keeps a file under `~/.config/golden-tool`:
+
+```python
+class GoldenTool(ToolProduct):
+    def teardown(self) -> None:
+        (Path.home() / ".config" / "golden-tool" / "token").unlink(missing_ok=True)
+```
+
+This is a hook and not an extension because an extension runs before the verb's
+confirmation or after its action, never between, and after `uninstall` the
+tool's own environment is gone.
 
 Return an `info` finding from a passing check rather than nothing, so `doctor`
 shows that the check ran.

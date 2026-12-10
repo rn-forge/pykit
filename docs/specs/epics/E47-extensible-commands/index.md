@@ -10,7 +10,7 @@
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
 | [F47.1 — Command extensions in `rn-forge-cli`](F47.1-command-extensions.md) | Active | release-18 | 2 New · 1 Closed |
-| [F47.2 — Lifecycle verbs a tool can extend](F47.2-extensible-lifecycle-verbs.md) | Active | release-18 | 4 New |
+| [F47.2 — Lifecycle verbs a tool can extend](F47.2-extensible-lifecycle-verbs.md) | Active | release-18 | 3 New · 1 Closed |
 
 <!-- END derived features -->
 

@@ -118,3 +118,12 @@ class ToolProduct:
         Runs after the new version is built and before it is activated. Raise
         to abandon the install; the previous version stays active.
         """
+
+    def teardown(self) -> None:
+        """Called by ``uninstall`` before any link or directory is removed. Default: nothing.
+
+        Override it to remove what the tool keeps outside its home.
+
+        Raises:
+            AppException: To refuse the uninstall; nothing is removed.
+        """

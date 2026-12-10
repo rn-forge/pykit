@@ -226,12 +226,16 @@ def uninstall(product: ToolProduct, *, home: ToolHome | None = None) -> InstallR
     ``current`` or ``state.json`` exists. A link is removed only when it still
     points where this product put it — a path someone has since replaced with
     their own file or link is left alone.
+
+    Raises:
+        AppException: The product's ``teardown`` refused; nothing was removed.
     """
     home = home or ToolHome(product.name)
     if not home.product_dir.exists():
         return InstallResult(product.name, "not-installed")
     previous = home.current_version()
     with home.lock():
+        product.teardown()
         for link in product.artifacts():
             path = home.root / link.path
             if path.is_symlink() and os.readlink(path) == _link_target(home, link):

@@ -9,6 +9,8 @@ Notable changes to `rn-forge-tooling`, newest first, in the
 
 ### Added
 
+- `ToolProduct.teardown`, which `uninstall` calls before it removes anything,
+  for what a tool keeps outside its home.
 - `approve_blocking` takes `entries`, so `d` shows the keys a keys artifact
   drops.
 

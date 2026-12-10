@@ -72,6 +72,18 @@ class Tool(ToolProduct):
     migrations: list[tuple[str, str]] = field(default_factory=list)
     fail_migration: bool = False
     fail_build: bool = False
+    teardowns: list[tuple[bool, bool]] = field(default_factory=list)
+    teardown_home: ToolHome | None = None
+    refuse_teardown: bool = False
+
+    def teardown(self) -> None:
+        if self.refuse_teardown:
+            raise AppException("cannot remove")
+        if self.teardown_home is not None:
+            seen = self.teardown_home
+            self.teardowns.append(
+                (seen.product_dir.exists(), (seen.root / "bin/tool").is_symlink())
+            )
 
     def build(self, release_root: Path, version_dir: Path) -> None:
         if self.fail_build:
@@ -666,6 +678,28 @@ class TestUninstallAndCleanup:
 
     def test_uninstall_of_nothing(self, home, source):
         assert uninstall(product(source), home=home).outcome == "not-installed"
+
+    def test_uninstall_calls_teardown_once_before_removing_anything(self, home, source):
+        tool = product(source, teardown_home=home)
+        install(tool, home=home)
+        uninstall(tool, home=home)
+        assert tool.teardowns == [(True, True)]
+        assert not home.product_dir.exists()
+
+    def test_uninstall_of_nothing_does_not_call_teardown(self, home, source):
+        tool = product(source, teardown_home=home)
+        assert uninstall(tool, home=home).outcome == "not-installed"
+        assert tool.teardowns == []
+
+    def test_a_refusing_teardown_removes_nothing(self, home, source):
+        install(product(source), home=home)
+        with pytest.raises(AppException, match="cannot remove"):
+            uninstall(product(source, refuse_teardown=True), home=home)
+        assert home.product_dir.exists()
+        assert (home.root / "bin/tool").is_symlink()
+
+    def test_the_default_teardown_does_nothing(self, home, source):
+        assert ToolProduct(name="tool", version="1.0.0").teardown() is None
 
     def test_cleanup_keeps_only_the_active_version(self, home, source):
         install(product(source), home=home)
