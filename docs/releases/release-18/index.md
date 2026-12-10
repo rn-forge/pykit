@@ -1,4 +1,4 @@
-# Release 18 — Dependency updates and approval wording
+# Release 18 — Dependency updates, approval wording and extensible commands
 
 |  |  |
 | -- | -- |
@@ -9,6 +9,9 @@ The Dependabot update deferred from Release 17 is taken
 `approve_blocking` names a deletion or removal in its prompt, and its diff shows
 the keys a keys artifact drops
 ([F18.9](../../specs/epics/E18-kiln-extraction/F18.9-approval-prompt-names-a-removal.md)).
+A tool adds its own flags and behaviour to any command the libraries give it,
+including the lifecycle verbs
+([E47](../../specs/epics/E47-extensible-commands/index.md)).
 
 [Back to releases](../index.md) ·
 [Release runbook](../../runbooks/releasing-packages.md)
@@ -25,6 +28,8 @@ the keys a keys artifact drops
 | -- | -- | -- |
 | [F18.9 — The approval prompt names a removal and diffs dropped keys](../../specs/epics/E18-kiln-extraction/F18.9-approval-prompt-names-a-removal.md) | E18 | Closed |
 | [F46.1 — Dependency updates](../../specs/epics/E46-release-18-maintenance/F46.1-dependency-updates.md) | E46 | Closed |
+| [F47.1 — Command extensions in `rn-forge-cli`](../../specs/epics/E47-extensible-commands/F47.1-command-extensions.md) | E47 | Active |
+| [F47.2 — Lifecycle verbs a tool can extend](../../specs/epics/E47-extensible-commands/F47.2-extensible-lifecycle-verbs.md) | E47 | Active |
 
 <!-- END derived scope -->
 
@@ -40,7 +45,7 @@ None.
 
 F46.1 is closed (2026-12-09) and merged on `feature/release-18`. F18.9 joined
 the scope on 2026-12-09, is closed the same day and ships `rn-forge-tooling`
-0.5.3.
+0.5.3. E47's F47.1 and F47.2 joined the scope on 2026-12-10.
 
 ## Exit criteria
 

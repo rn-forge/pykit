@@ -11,7 +11,7 @@ Backlog sections below are derived from the epic, feature and release pages by
 
 | Release | Status | Features |
 | -- | -- | -- |
-| [Release 18 — Dependency updates and approval wording](../releases/release-18/index.md) | in progress | 2 Closed |
+| [Release 18 — Dependency updates, approval wording and extensible commands](../releases/release-18/index.md) | in progress | 2 Active · 2 Closed |
 | [Release 17 — Approving changes, menus and Typer-free command context](../releases/release-17/index.md) | shipped (2026-12-09) | 5 Closed |
 | [Release 16 — kiln pin, dependency updates and Sonar debt](../releases/release-16/index.md) | shipped (2026-12-07) | 3 Closed |
 | [Release 15 — Commons seams for consumers](../releases/release-15/index.md) | shipped (2026-12-06) | 8 Closed |
@@ -33,12 +33,6 @@ Backlog sections below are derived from the epic, feature and release pages by
 ## Backlog
 
 Features with no Iteration, by State and epic.
-
-### New
-
-| Epic | Features |
-| -- | -- |
-| [E47 — Commands a tool can extend at every level](epics/E47-extensible-commands/index.md) | [F47.1](epics/E47-extensible-commands/F47.1-command-extensions.md), [F47.2](epics/E47-extensible-commands/F47.2-extensible-lifecycle-verbs.md) |
 
 ### Deferred
 
