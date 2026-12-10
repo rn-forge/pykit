@@ -97,6 +97,74 @@ target = "agentkit.commands:repo_app"
 The root's options and exit codes apply to the group's commands, and `Option`
 and `Argument` markers work on them.
 
+## Extending a command
+
+A tool adds options and behaviour to a command it did not write with
+`extend(base, extension)`. The extension is a plain function whose keyword
+parameters, declared with `Option`, become extra options after the base's own.
+The base's name and help text are kept.
+
+```python
+from typing import Annotated
+
+from rn_forge.cli import CliApp, Option, extend
+
+app = CliApp("demo", "A demo.")
+
+
+def note(text: Annotated[str, Option("--note", help="A note.")] = "") -> None:
+    print(f"note: {text}")
+
+
+app.command("x")(extend(base, note))
+```
+
+Without a `BaseCommand` parameter the base runs first, its result is rendered,
+and then the extension runs. The extension does not run when the base raises or
+its renderer returns a non-zero exit code.
+
+An extension that takes a parameter annotated `BaseCommand` decides when the
+base runs:
+
+```python
+from rn_forge.cli import BaseCommand
+
+
+def note_after(base: BaseCommand, text: Annotated[str, Option("--note")] = "") -> None:
+    base(force=True)  # run the base with one input changed
+    print(f"note: {text} for {base.params['name']}")
+```
+
+`base()` returns the base's result unrendered, `base(name=value)` replaces one
+of the base's parameters and `base.params` is a read-only mapping of the parsed
+base values. A name that is not a base parameter raises `AppException`. An
+extension may leave `base()` uncalled; the base's options are still accepted.
+
+A library command separates its result from its output with `@renders(render)`:
+the function returns a result and `render(result)` prints it, as text or JSON. A
+non-zero `int` from `render` becomes the exit code after it printed.
+
+```python
+from rn_forge.cli import renders
+
+
+def show(report: Report) -> None:
+    print(report.name)
+
+
+@renders(show)
+def report_command(name: str = "n") -> Report:
+    return Report(name)
+```
+
+Under a `BaseCommand` extension the result is rendered once, after the extension
+returns: its returned value, which must be of the type the base returns, or else
+the last `base()` result.
+
+An extension cannot remove or change the base's options, take an `Argument`,
+reuse a base parameter's name or flag, or print another kind of result; `extend`
+raises `AppException` naming the parameter at registration.
+
 ## Refusing a flag combination
 
 A command reads the standard flags and refuses a combination without a `Context`

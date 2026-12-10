@@ -5,6 +5,14 @@ Notable changes to `rn-forge-cli`, newest first, in the
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-10
+
+### Added
+
+- `extend`, `BaseCommand` and `renders`, which let a tool add options and
+  behaviour to a command it did not write, and let a library command return
+  its result and print it through a renderer.
+
 ## [0.2.6] - 2026-12-08
 
 ### Added
