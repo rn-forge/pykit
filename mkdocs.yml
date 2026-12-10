@@ -325,6 +325,11 @@ nav:
           - E46 — Release 18 maintenance:
               - specs/epics/E46-release-18-maintenance/index.md
               - F46.1 — Dependency updates: specs/epics/E46-release-18-maintenance/F46.1-dependency-updates.md
+          - E47 — Commands a tool can extend at every level:
+              - specs/epics/E47-extensible-commands/index.md
+              - F47.1 — Command extensions in `rn-forge-cli`: specs/epics/E47-extensible-commands/F47.1-command-extensions.md
+              - F47.2 — Lifecycle verbs a tool can extend: specs/epics/E47-extensible-commands/F47.2-extensible-lifecycle-verbs.md
+              - E47 — Command extension design: specs/epics/E47-extensible-commands/design.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md

@@ -34,6 +34,12 @@ Backlog sections below are derived from the epic, feature and release pages by
 
 Features with no Iteration, by State and epic.
 
+### New
+
+| Epic | Features |
+| -- | -- |
+| [E47 — Commands a tool can extend at every level](epics/E47-extensible-commands/index.md) | [F47.1](epics/E47-extensible-commands/F47.1-command-extensions.md), [F47.2](epics/E47-extensible-commands/F47.2-extensible-lifecycle-verbs.md) |
+
 ### Deferred
 
 | Epic | Features | Entry criteria |

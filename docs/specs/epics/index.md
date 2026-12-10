@@ -82,5 +82,6 @@ Jump to:
 | [E44 — Typer-free command context](E44-typer-free-command-context/index.md) | Closed | 1 Closed | release-17 |
 | [E45 — Console presentation](E45-console-presentation/index.md) | Closed | 1 Closed | release-17 |
 | [E46 — Release 18 maintenance](E46-release-18-maintenance/index.md) | Closed | 1 Closed | release-18 |
+| [E47 — Commands a tool can extend at every level](E47-extensible-commands/index.md) | New | 2 New | — |
 
 <!-- END derived epics -->
