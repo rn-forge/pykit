@@ -10,6 +10,7 @@ import textwrap
 from pathlib import Path
 
 import pytest
+from rn_forge.commons.exceptions import AppException
 from rn_forge.tooling.install.home import (
     ENV_SCHEMA,
     ENV_TEMPLATE,
@@ -158,3 +159,18 @@ def test_rnf_home_makes_a_relative_value_absolute(tmp_path):
 def test_rnf_home_defaults_to_the_process_environment(monkeypatch, tmp_path):
     monkeypatch.setenv("RNF_HOME", str(tmp_path / "x"))
     assert rnf_home() == tmp_path / "x"
+
+
+@pytest.mark.parametrize("name", ["bin", "completions", "env.sh", "Bin"])
+def test_tool_home_refuses_a_reserved_product_name(tmp_path, name):
+    with pytest.raises(AppException) as raised:
+        ToolHome(name, tmp_path)
+
+    assert name in str(raised.value)
+    assert "reserved" in str(raised.value)
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("name", ["bins", "kiln"])
+def test_tool_home_accepts_a_name_that_only_resembles_a_reserved_one(tmp_path, name):
+    assert ToolHome(name, tmp_path).name == name

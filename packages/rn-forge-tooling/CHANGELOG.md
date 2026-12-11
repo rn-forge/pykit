@@ -5,6 +5,11 @@ Notable changes to `rn-forge-tooling`, newest first, in the
 
 ## [Unreleased]
 
+### Changed
+
+- `ToolHome` refuses the product names `bin`, `completions` and `env.sh`, which
+  the home uses itself.
+
 ## [0.5.3] - 2026-12-09
 
 ### Added

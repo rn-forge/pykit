@@ -52,6 +52,9 @@ fi
 _SCHEMA_LINE = re.compile(r"^# rn-forge home environment, schema (\d+)\.")
 _ENV_FILE = "env.sh"
 
+_RESERVED = frozenset({"bin", "completions", _ENV_FILE})
+"""Names the home uses at its top level, so no product can take them."""
+
 _SEGMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
 """A product name or version: one path segment that cannot climb out of its parent."""
 
@@ -164,9 +167,14 @@ class ToolHome:
                 change to the environment.
 
         Raises:
-            AppException: *name* is not a single path segment.
+            AppException: *name* is not a single path segment, or is a name the
+                home reserves, compared without regard to case.
         """
         self.name = _segment(name, "product name")
+        if self.name.casefold() in _RESERVED:
+            raise AppException(
+                "Invalid product name {!r}: reserved by the rn-forge home", name
+            )
         self.root = Path(root).expanduser() if root is not None else rnf_home()
 
     @property
