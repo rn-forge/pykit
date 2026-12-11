@@ -5,13 +5,6 @@ Notable changes to `rn-forge-tooling`, newest first, in the
 
 ## [Unreleased]
 
-### Changed
-
-- `uninstall` keeps a product's own files under its directory in the home and
-  reports their path; it removes only what the installer put there.
-- `ToolHome` refuses the product names `bin`, `completions` and `env.sh`, which
-  the home uses itself.
-
 ## [0.5.3] - 2026-12-09
 
 ### Added
@@ -30,6 +23,10 @@ Notable changes to `rn-forge-tooling`, newest first, in the
 
 - The lifecycle verbs return their results and print them through renderers.
   `rn-forge-tooling` needs `rn-forge-cli` 0.2.7.
+- `uninstall` keeps a product's own files under its directory in the home and
+  reports their path; it removes only what the installer put there.
+- `ToolHome` refuses the product names `bin`, `completions` and `env.sh`, which
+  the home uses itself.
 
 ### Fixed
 

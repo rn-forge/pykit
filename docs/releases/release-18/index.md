@@ -3,6 +3,7 @@
 |  |  |
 | -- | -- |
 | **Status** | in progress |
+| **Start Date** | 2026-12-09 |
 
 The Dependabot update deferred from Release 17 is taken
 ([E46](../../specs/epics/E46-release-18-maintenance/index.md)).
@@ -56,12 +57,63 @@ None yet.
 
 ## Progress
 
-F46.1 is closed (2026-12-09) and merged on `feature/release-18`. F18.9 joined
-the scope on 2026-12-09, is closed the same day and ships `rn-forge-tooling`
-0.5.3. E47 (F47.1, F47.2) joined the scope on 2026-12-10 and closed the same
-day; it ships `rn-forge-cli` 0.2.7 and adds to the unreleased `rn-forge-tooling`
-0.5.3. E48 (F48.1) and E49 (F49.1) joined the scope on 2026-12-10 and closed the
-same day; E49 adds to the unreleased `rn-forge-tooling` 0.5.3.
+Every feature in scope is closed and merged on `feature/release-18`, and the
+release is cut to `main` on 2026-12-11. F46.1 closed on 2026-12-09, and F18.9
+joined the scope and closed the same day. E47 (F47.1, F47.2), E48 (F48.1), E49
+(F49.1) and E50 (F50.1) joined the scope on 2026-12-10 and closed the same day.
+Versions in the tree: `rn-forge-commons` 0.10.9, `rn-forge-django` 0.7.6,
+`rn-forge-fastapi` 0.5.8 and `rn-forge-web` 0.5.2 for the Dependabot update,
+`rn-forge-cli` 0.2.7 for E47, and `rn-forge-tooling` 0.5.3 for F18.9, E47, E49
+and E50.
+
+Dependabot pull requests:
+
+- [#62](https://github.com/rn-forge/pykit/pull/62) (python group), deferred from
+  Release 17, is taken on the release branch
+  ([F46.1](../../specs/epics/E46-release-18-maintenance/F46.1-dependency-updates.md)).
+  Dependabot closes it once `main` carries it.
+
+## Commits
+
+Commits whose subject names a scope ID, newest first:
+
+```bash
+git log --format='%h %ad %s' --date=short -E --grep='[EFS](18\.9|4[6-9]|50)'
+```
+
+```text
+ffb78bb8 2026-12-10 F50.1, E50 close
+3a5bd16a 2026-12-10 S50.1.3
+d888ee5f 2026-12-10 S50.1.2
+74bcf4fd 2026-12-10 S50.1.1
+d9e1e592 2026-12-10 E50, ADR-0019, S50.1.1–S50.1.3 briefs
+83a82d40 2026-12-10 S48.1.3, F48.1, E48 close
+f599dd4c 2026-12-10 S48.1.3 brief
+eaf33650 2026-12-10 S48.1.2
+e04e99c7 2026-12-10 S49.1.1, F49.1, E49 close
+20014d7b 2026-12-10 S48.1.2, S49.1.1 briefs
+bfe67b80 2026-12-10 E48, E49 specs, Release 18 scope
+a99d7930 2026-12-10 S47.2.3, F47.2, E47 close
+ec0e88ad 2026-12-10 S47.2.3 brief
+26384914 2026-12-10 S47.2.2
+a717e37b 2026-12-10 S47.1.3, F47.1 close
+0ce9d038 2026-12-10 S47.2.2 brief
+864e3a56 2026-12-10 S47.2.1
+fb3574c7 2026-12-10 S47.1.3 brief
+4581b0b8 2026-12-10 S47.1.2
+6eb825dc 2026-12-10 S47.2.1 brief
+eda47fdc 2026-12-10 S47.2.4
+819837c3 2026-12-10 S47.1.2 brief
+559d84a7 2026-12-10 S47.1.1
+8f6887ac 2026-12-10 E47 into Release 18, S47.1.1 and S47.2.4 briefs
+27d34c72 2026-12-09 E47 spec: generated declarations carry the keys
+ff5c8c5b 2026-12-09 E47 spec
+a36b9c32 2026-12-09 S18.9.1, F18.9, E18 close
+cf3e8385 2026-12-09 F18.9 spec, S18.9.1 brief
+37974f8c 2026-12-09 S46.1.1, F46.1, E46 close
+c2a7bb86 2026-12-09 S46.1.1 brief
+bd8f7953 2026-12-09 Release 18 scope: E46, F46.1
+```
 
 ## Exit criteria
 
