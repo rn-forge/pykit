@@ -10,7 +10,9 @@ from rn_forge.auth.conformance import CASES, case_by_id, tagged_tests
 
 pytestmark = pytest.mark.unit
 
-DESIGN = Path(__file__).resolve().parents[3] / "docs/specs/epics/E13-auth/design.md"
+DESIGN = (
+    Path(__file__).resolve().parents[3] / "docs/specs/epics/E11-E20/E13-auth/design.md"
+)
 
 
 def _rows() -> list[str]:

@@ -7,10 +7,10 @@
 | **Finish Date** | 2026-12-07 |
 
 The kiln pin moves to kiln's current head, and the open Dependabot updates are
-taken ([E42](../../specs/epics/E42-release-16-maintenance/index.md)). The open
-Sonar issues on `main` are fixed or given a recorded reason. For kiln, the
-replacement map bans the five document parsers as whole modules
-([F40.4](../../specs/epics/E40-replacement-map-and-opportunity-skill/F40.4-document-parser-module-bans.md)).
+taken ([E42](../../specs/epics/E41-E50/E42-release-16-maintenance/index.md)).
+The open Sonar issues on `main` are fixed or given a recorded reason. For kiln,
+the replacement map bans the five document parsers as whole modules
+([F40.4](../../specs/epics/E31-E40/E40-replacement-map-and-opportunity-skill/F40.4-document-parser-module-bans.md)).
 
 [Back to releases](../index.md) ·
 [Release runbook](../../runbooks/releasing-packages.md) ·
@@ -27,9 +27,9 @@ replacement map bans the five document parsers as whole modules
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F40.4 — The document parsers are banned as whole modules](../../specs/epics/E40-replacement-map-and-opportunity-skill/F40.4-document-parser-module-bans.md) | E40 | Closed |
-| [F42.1 — Kiln pin and dependency updates](../../specs/epics/E42-release-16-maintenance/F42.1-dependency-updates.md) | E42 | Closed |
-| [F42.2 — Sonar debt](../../specs/epics/E42-release-16-maintenance/F42.2-sonar-debt.md) | E42 | Closed |
+| [F40.4 — The document parsers are banned as whole modules](../../specs/epics/E31-E40/E40-replacement-map-and-opportunity-skill/F40.4-document-parser-module-bans.md) | E40 | Closed |
+| [F42.1 — Kiln pin and dependency updates](../../specs/epics/E41-E50/E42-release-16-maintenance/F42.1-dependency-updates.md) | E42 | Closed |
+| [F42.2 — Sonar debt](../../specs/epics/E41-E50/E42-release-16-maintenance/F42.2-sonar-debt.md) | E42 | Closed |
 
 <!-- END derived scope -->
 

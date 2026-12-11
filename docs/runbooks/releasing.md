@@ -16,6 +16,42 @@ The tag is `<package>-v<version>`.
 - `verify-release` then installs what was published, from PyPI.
 - CI never commits: the version is bumped in a pull request.
 
+## Dependabot updates
+
+Dependabot pull requests open against `main`, which publishes, so they are never
+merged there. The release branch absorbs them before the cut, and the release
+pull request is opened only once each one is absorbed or deferred.
+
+1. List the open ones:
+
+    ```bash
+    gh pr list --author app/dependabot --state open
+    ```
+
+1. For each, merge its branch into the release branch, add the fix its failing
+   checks need in a commit of its own, and run `task validate`:
+
+    ```bash
+    git fetch origin pull/<number>/head:dependabot-<number>
+    git merge --no-ff dependabot-<number>
+    ```
+
+    A conflicted lock file is not merged by hand: take the release branch's side
+    of `uv.lock`, apply the pull request's changes to `pyproject.toml`, and run
+    `task setup`, which re-locks.
+
+1. A pull request not absorbed, such as a major update that needs work of its
+   own, is listed on the release page under
+   `## Deferred Dependabot pull requests`, with its reason.
+
+1. Cut the release as below. Once the release pull request merges, Dependabot
+   closes each absorbed pull request, because `main` has its versions; close
+   any it leaves open.
+
+A security update is the exception: it ships as soon as it can, in a patch
+release of its own, cut as below from a branch that carries only it, and is not
+held for the next release.
+
 ## Cutting a release
 
 1. Bump the version on a branch. The bump applies as given, also below `1.0.0`;
@@ -25,7 +61,8 @@ The tag is `<package>-v<version>`.
     task version -- <patch|minor|major|x.y.z> <package>
     ```
 
-1. Check the `CHANGELOG.md` section the bump stamped.
+1. Check the `CHANGELOG.md` section the bump stamped, under
+   `## [x.y.z] - YYYY-MM-DD`.
 
 1. Open the pull request.
 
@@ -60,4 +97,5 @@ version. Never delete or move a published tag.
 - The release page under `docs/releases/` is set to `shipped`.
 - The `umbrella` job creates the release page's GitHub Release; check it exists.
 
-Run only `task` verbs; the steps above never need another tool.
+Apart from `git` and `gh`, run only `task` verbs; the steps above never need
+another tool.

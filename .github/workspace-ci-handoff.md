@@ -10,7 +10,7 @@ uv workspace and plans every job, so the workflow can be copied unchanged into
 any uv monorepo whose packages are released separately. This note is for
 bringing it into kiln's golden templates. The design and its reasons are in
 pykit's
-`docs/specs/epics/E14-workspace-automation/F14.1-discovered-pipeline.md`.
+`docs/specs/epics/E11-E20/E14-workspace-automation/F14.1-discovered-pipeline.md`.
 
 ## Files to copy verbatim
 

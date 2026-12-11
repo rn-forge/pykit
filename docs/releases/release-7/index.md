@@ -7,16 +7,17 @@
 | **Finish Date** | 2026-10-30 |
 
 pykit gains standards-based authentication and authorization for its web
-applications ([E13](../../specs/epics/E13-auth/index.md)): settle and record the
-design (F13.1), create the `rn-forge-auth` package and move the existing auth
-code into it (F13.2), then the features the design produces — the login
-adapters, the session and HTTP surface for Django and FastAPI, authorization
-context and resource policy, and the removal of the locally issued JWT flows.
-The package and the framework adapters ship together. It also sets a security
-baseline with per-release evidence
-([E20](../../specs/epics/E20-security-baseline/index.md)), and every package is
-published to PyPI ([E21](../../specs/epics/E21-pypi-distribution/index.md)).
-pykit's cutover onto kiln is [Release 8](../release-8/index.md).
+applications ([E13](../../specs/epics/E11-E20/E13-auth/index.md)): settle and
+record the design (F13.1), create the `rn-forge-auth` package and move the
+existing auth code into it (F13.2), then the features the design produces — the
+login adapters, the session and HTTP surface for Django and FastAPI,
+authorization context and resource policy, and the removal of the locally issued
+JWT flows. The package and the framework adapters ship together. It also sets a
+security baseline with per-release evidence
+([E20](../../specs/epics/E11-E20/E20-security-baseline/index.md)), and every
+package is published to PyPI
+([E21](../../specs/epics/E21-E30/E21-pypi-distribution/index.md)). pykit's
+cutover onto kiln is [Release 8](../release-8/index.md).
 
 [Back to releases](../index.md) ·
 [Release runbook](../../runbooks/releasing-packages.md) ·
@@ -32,22 +33,22 @@ pykit's cutover onto kiln is [Release 8](../release-8/index.md).
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F13.1 — Auth design](../../specs/epics/E13-auth/F13.1-auth-design.md) | E13 | Closed |
-| [F13.2 — rn-forge-auth package](../../specs/epics/E13-auth/F13.2-auth-package.md) | E13 | Closed |
-| [F13.3 — Core contracts and token profiles](../../specs/epics/E13-auth/F13.3-core-contracts.md) | E13 | Closed |
-| [F13.4 — Protocol adapters](../../specs/epics/E13-auth/F13.4-protocol-adapters.md) | E13 | Closed |
-| [F13.5 — Django binding](../../specs/epics/E13-auth/F13.5-django-binding.md) | E13 | Closed |
-| [F13.6 — FastAPI binding](../../specs/epics/E13-auth/F13.6-fastapi-binding.md) | E13 | Closed |
-| [F13.7 — Remove the legacy auth flows](../../specs/epics/E13-auth/F13.7-legacy-removal.md) | E13 | Closed |
-| [F20.1 — Baseline decision](../../specs/epics/E20-security-baseline/F20.1-baseline-decision.md) | E20 | Closed |
-| [F20.2 — Dependency risk](../../specs/epics/E20-security-baseline/F20.2-dependency-risk.md) | E20 | Closed |
-| [F20.3 — Source and secret scanning](../../specs/epics/E20-security-baseline/F20.3-source-and-secret-scanning.md) | E20 | Closed |
-| [F20.4 — Release provenance](../../specs/epics/E20-security-baseline/F20.4-release-provenance.md) | E20 | Closed |
-| [F20.5 — Disclosure and posture](../../specs/epics/E20-security-baseline/F20.5-disclosure-and-posture.md) | E20 | Closed |
-| [F21.1 — PyPI as the index](../../specs/epics/E21-pypi-distribution/F21.1-pypi-decision.md) | E21 | Closed |
-| [F21.2 — Package metadata for PyPI](../../specs/epics/E21-pypi-distribution/F21.2-package-metadata.md) | E21 | Closed |
-| [F21.3 — Publish from the release job](../../specs/epics/E21-pypi-distribution/F21.3-publish-from-release.md) | E21 | Closed |
-| [F21.4 — Consumers install from PyPI](../../specs/epics/E21-pypi-distribution/F21.4-consumer-docs.md) | E21 | Closed |
+| [F13.1 — Auth design](../../specs/epics/E11-E20/E13-auth/F13.1-auth-design.md) | E13 | Closed |
+| [F13.2 — rn-forge-auth package](../../specs/epics/E11-E20/E13-auth/F13.2-auth-package.md) | E13 | Closed |
+| [F13.3 — Core contracts and token profiles](../../specs/epics/E11-E20/E13-auth/F13.3-core-contracts.md) | E13 | Closed |
+| [F13.4 — Protocol adapters](../../specs/epics/E11-E20/E13-auth/F13.4-protocol-adapters.md) | E13 | Closed |
+| [F13.5 — Django binding](../../specs/epics/E11-E20/E13-auth/F13.5-django-binding.md) | E13 | Closed |
+| [F13.6 — FastAPI binding](../../specs/epics/E11-E20/E13-auth/F13.6-fastapi-binding.md) | E13 | Closed |
+| [F13.7 — Remove the legacy auth flows](../../specs/epics/E11-E20/E13-auth/F13.7-legacy-removal.md) | E13 | Closed |
+| [F20.1 — Baseline decision](../../specs/epics/E11-E20/E20-security-baseline/F20.1-baseline-decision.md) | E20 | Closed |
+| [F20.2 — Dependency risk](../../specs/epics/E11-E20/E20-security-baseline/F20.2-dependency-risk.md) | E20 | Closed |
+| [F20.3 — Source and secret scanning](../../specs/epics/E11-E20/E20-security-baseline/F20.3-source-and-secret-scanning.md) | E20 | Closed |
+| [F20.4 — Release provenance](../../specs/epics/E11-E20/E20-security-baseline/F20.4-release-provenance.md) | E20 | Closed |
+| [F20.5 — Disclosure and posture](../../specs/epics/E11-E20/E20-security-baseline/F20.5-disclosure-and-posture.md) | E20 | Closed |
+| [F21.1 — PyPI as the index](../../specs/epics/E21-E30/E21-pypi-distribution/F21.1-pypi-decision.md) | E21 | Closed |
+| [F21.2 — Package metadata for PyPI](../../specs/epics/E21-E30/E21-pypi-distribution/F21.2-package-metadata.md) | E21 | Closed |
+| [F21.3 — Publish from the release job](../../specs/epics/E21-E30/E21-pypi-distribution/F21.3-publish-from-release.md) | E21 | Closed |
+| [F21.4 — Consumers install from PyPI](../../specs/epics/E21-E30/E21-pypi-distribution/F21.4-consumer-docs.md) | E21 | Closed |
 
 <!-- END derived scope -->
 
@@ -80,7 +81,7 @@ pykit's cutover onto kiln is [Release 8](../release-8/index.md).
 - Owner decision, 2026-10-26: E21's F21.1 to F21.4 join this release. Every
   package takes at least a patch bump so it is published to PyPI with complete
   metadata, and publishing is built in `main.yml` before the cutover
-  ([E21](../../specs/epics/E21-pypi-distribution/index.md#context)).
+  ([E21](../../specs/epics/E21-E30/E21-pypi-distribution/index.md#context)).
 - Owner decision, 2026-10-27: F13.2 does not wait for the kiln cutover (F16.3).
 - Owner decision, 2026-10-27: pykit drops direct SAML; a SAML IdP federates
   through a broker (S13.1.5).
@@ -97,7 +98,7 @@ pykit's cutover onto kiln is [Release 8](../release-8/index.md).
 - `rn-forge-web` loses the auth types it holds, `rn_forge.web.oidc` and its
   `auth` extra, and keeps the wire contract (F13.2). It gains the
   `csrf-failed` problem type (F13.3). This follows E13's
-  [package placement](../../specs/epics/E13-auth/design.md#package-placement).
+  [package placement](../../specs/epics/E11-E20/E13-auth/design.md#package-placement).
 - `rn-forge-auth`'s `Principal` and `Requirement` change before its first
   release: permission clauses replace role clauses, and bearer principals
   carry effective permissions limited by scopes (F13.3).

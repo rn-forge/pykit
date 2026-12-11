@@ -7,12 +7,12 @@
 | **Finish Date** | 2026-12-03 |
 
 `rn-forge-web` stops turning built-in exceptions into client errors
-([E34](../../specs/epics/E34-explicit-client-errors/index.md)). Three kit
-exceptions, `BadRequest`, `NotFound` and `ValidationFailed`, answer 400, 404 and
-422, and a `ValueError` or `LookupError` falls back to 500. The packages that
-use `rn-forge-web` take the new floor. The release also moves the kiln pin and
-clears the open Sonar issues
-([E35](../../specs/epics/E35-release-13-maintenance/index.md)).
+([E34](../../specs/epics/E31-E40/E34-explicit-client-errors/index.md)). Three
+kit exceptions, `BadRequest`, `NotFound` and `ValidationFailed`, answer 400, 404
+and 422, and a `ValueError` or `LookupError` falls back to 500. The packages
+that use `rn-forge-web` take the new floor. The release also moves the kiln pin
+and clears the open Sonar issues
+([E35](../../specs/epics/E31-E40/E35-release-13-maintenance/index.md)).
 
 [Back to releases](../index.md) ·
 [Release runbook](../../runbooks/releasing-packages.md) ·
@@ -28,9 +28,9 @@ clears the open Sonar issues
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F34.1 — Explicit client errors](../../specs/epics/E34-explicit-client-errors/F34.1-explicit-client-errors.md) | E34 | Closed |
-| [F35.1 — kiln pin to 9f1a6036](../../specs/epics/E35-release-13-maintenance/F35.1-kiln-pin.md) | E35 | Closed |
-| [F35.2 — Sonar debt](../../specs/epics/E35-release-13-maintenance/F35.2-sonar-debt.md) | E35 | Closed |
+| [F34.1 — Explicit client errors](../../specs/epics/E31-E40/E34-explicit-client-errors/F34.1-explicit-client-errors.md) | E34 | Closed |
+| [F35.1 — kiln pin to 9f1a6036](../../specs/epics/E31-E40/E35-release-13-maintenance/F35.1-kiln-pin.md) | E35 | Closed |
+| [F35.2 — Sonar debt](../../specs/epics/E31-E40/E35-release-13-maintenance/F35.2-sonar-debt.md) | E35 | Closed |
 
 <!-- END derived scope -->
 

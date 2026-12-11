@@ -7,12 +7,13 @@
 | **Finish Date** | 2026-11-14 |
 
 pykit cuts over onto kiln's `python-lib` archetype (F16.3,
-[E16](../../specs/epics/E16-kiln-adoption/index.md)), with every package already
-published to PyPI by [Release 7](../release-7/index.md). It also moves Apollo's
-generic plumbing into the packages that own its neighbours (F17.1 to F17.5,
-[E17](../../specs/epics/E17-local-first-web-app-extraction/index.md)), and adds
-log redaction and server-sent events (F6.1 and F6.2,
-[E6](../../specs/epics/E6-consumer-reuse/index.md)).
+[E16](../../specs/epics/E11-E20/E16-kiln-adoption/index.md)), with every package
+already published to PyPI by [Release 7](../release-7/index.md). It also moves
+Apollo's generic plumbing into the packages that own its neighbours (F17.1 to
+F17.5,
+[E17](../../specs/epics/E11-E20/E17-local-first-web-app-extraction/index.md)),
+and adds log redaction and server-sent events (F6.1 and F6.2,
+[E6](../../specs/epics/E1-E10/E6-consumer-reuse/index.md)).
 
 [Back to releases](../index.md) ·
 [Release runbook](../../runbooks/releasing-packages.md)
@@ -31,18 +32,18 @@ log redaction and server-sent events (F6.1 and F6.2,
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F6.1 — Structured-log secret redaction](../../specs/epics/E6-consumer-reuse/F6.1-log-redaction.md) | E6 | Closed |
-| [F6.2 — Server-sent events](../../specs/epics/E6-consumer-reuse/F6.2-sse.md) | E6 | Closed |
-| [F16.3 — Cut over onto kiln](../../specs/epics/E16-kiln-adoption/F16.3-cutover.md) | E16 | Closed |
-| [F16.7 — Instruction files follow kiln's standard](../../specs/epics/E16-kiln-adoption/F16.7-instructions-follow-kiln-standard.md) | E16 | Closed |
-| [F17.1 — Problem rows from an exception hierarchy](../../specs/epics/E17-local-first-web-app-extraction/F17.1-problem-rows-from-exceptions.md) | E17 | Closed |
-| [F17.2 — Single-owner thread actor](../../specs/epics/E17-local-first-web-app-extraction/F17.2-thread-actor.md) | E17 | Closed |
-| [F17.3 — `TaskPool.map_settled`](../../specs/epics/E17-local-first-web-app-extraction/F17.3-taskpool-map.md) | E17 | Closed |
-| [F17.4 — SQLite engine and embedded migrations](../../specs/epics/E17-local-first-web-app-extraction/F17.4-sqlite-engine-migrations.md) | E17 | Closed |
-| [F17.5 — Safe filesystem mutation](../../specs/epics/E17-local-first-web-app-extraction/F17.5-safe-fs-and-tool-probe.md) | E17 | Closed |
-| [F18.6 — Cache Markdown structure by text](../../specs/epics/E18-kiln-extraction/F18.6-markdown-parse-cache.md) | E18 | Closed |
-| [F18.7 — A managed block's end marker can sit at a different indent](../../specs/epics/E18-kiln-extraction/F18.7-managed-block-end-indent.md) | E18 | Closed |
-| [F21.5 — Retire the self-hosted index](../../specs/epics/E21-pypi-distribution/F21.5-retire-index.md) | E21 | Closed |
+| [F6.1 — Structured-log secret redaction](../../specs/epics/E1-E10/E6-consumer-reuse/F6.1-log-redaction.md) | E6 | Closed |
+| [F6.2 — Server-sent events](../../specs/epics/E1-E10/E6-consumer-reuse/F6.2-sse.md) | E6 | Closed |
+| [F16.3 — Cut over onto kiln](../../specs/epics/E11-E20/E16-kiln-adoption/F16.3-cutover.md) | E16 | Closed |
+| [F16.7 — Instruction files follow kiln's standard](../../specs/epics/E11-E20/E16-kiln-adoption/F16.7-instructions-follow-kiln-standard.md) | E16 | Closed |
+| [F17.1 — Problem rows from an exception hierarchy](../../specs/epics/E11-E20/E17-local-first-web-app-extraction/F17.1-problem-rows-from-exceptions.md) | E17 | Closed |
+| [F17.2 — Single-owner thread actor](../../specs/epics/E11-E20/E17-local-first-web-app-extraction/F17.2-thread-actor.md) | E17 | Closed |
+| [F17.3 — `TaskPool.map_settled`](../../specs/epics/E11-E20/E17-local-first-web-app-extraction/F17.3-taskpool-map.md) | E17 | Closed |
+| [F17.4 — SQLite engine and embedded migrations](../../specs/epics/E11-E20/E17-local-first-web-app-extraction/F17.4-sqlite-engine-migrations.md) | E17 | Closed |
+| [F17.5 — Safe filesystem mutation](../../specs/epics/E11-E20/E17-local-first-web-app-extraction/F17.5-safe-fs-and-tool-probe.md) | E17 | Closed |
+| [F18.6 — Cache Markdown structure by text](../../specs/epics/E11-E20/E18-kiln-extraction/F18.6-markdown-parse-cache.md) | E18 | Closed |
+| [F18.7 — A managed block's end marker can sit at a different indent](../../specs/epics/E11-E20/E18-kiln-extraction/F18.7-managed-block-end-indent.md) | E18 | Closed |
+| [F21.5 — Retire the self-hosted index](../../specs/epics/E21-E30/E21-pypi-distribution/F21.5-retire-index.md) | E21 | Closed |
 
 <!-- END derived scope -->
 

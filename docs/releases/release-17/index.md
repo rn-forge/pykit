@@ -8,17 +8,18 @@
 
 Tools approve blocking generation changes at a terminal instead of copying paths
 into `--force`
-([F18.8](../../specs/epics/E18-kiln-extraction/F18.8-approving-blocking-changes.md)),
+([F18.8](../../specs/epics/E11-E20/E18-kiln-extraction/F18.8-approving-blocking-changes.md)),
 and `rn-forge-tooling` is stated as the blueprint every rn-forge developer tool
 shares
-([F15.8](../../specs/epics/E15-package-boundaries/F15.8-tooling-is-the-tool-blueprint.md)).
+([F15.8](../../specs/epics/E11-E20/E15-package-boundaries/F15.8-tooling-is-the-tool-blueprint.md)).
 The console gains an arrow-key menu
-([F43.1](../../specs/epics/E43-interactive-choice/F43.1-console-select.md)), and
-a command reads its options and raises a usage error without importing `typer`
-([F44.1](../../specs/epics/E44-typer-free-command-context/F44.1-cli-context-without-typer.md)).
+([F43.1](../../specs/epics/E41-E50/E43-interactive-choice/F43.1-console-select.md)),
+and a command reads its options and raises a usage error without importing
+`typer`
+([F44.1](../../specs/epics/E41-E50/E44-typer-free-command-context/F44.1-cli-context-without-typer.md)).
 Console output honours `NO_COLOR` and `--no-color`, uses named styles and status
 symbols, and gains `panel` and `kv`
-([F45.1](../../specs/epics/E45-console-presentation/F45.1-console-styles-and-colour.md)).
+([F45.1](../../specs/epics/E41-E50/E45-console-presentation/F45.1-console-styles-and-colour.md)).
 
 [Back to releases](../index.md) ·
 [Release runbook](../../runbooks/releasing-packages.md) ·
@@ -34,11 +35,11 @@ symbols, and gains `panel` and `kv`
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F15.8 — `rn-forge-tooling` is the tool blueprint](../../specs/epics/E15-package-boundaries/F15.8-tooling-is-the-tool-blueprint.md) | E15 | Closed |
-| [F18.8 — Approving blocking changes on a terminal](../../specs/epics/E18-kiln-extraction/F18.8-approving-blocking-changes.md) | E18 | Closed |
-| [F43.1 — `console.select` picks from a list with the arrow keys](../../specs/epics/E43-interactive-choice/F43.1-console-select.md) | E43 | Closed |
-| [F44.1 — Command options and usage errors without `typer`](../../specs/epics/E44-typer-free-command-context/F44.1-cli-context-without-typer.md) | E44 | Closed |
-| [F45.1 — Console styles, symbols and colour control](../../specs/epics/E45-console-presentation/F45.1-console-styles-and-colour.md) | E45 | Closed |
+| [F15.8 — `rn-forge-tooling` is the tool blueprint](../../specs/epics/E11-E20/E15-package-boundaries/F15.8-tooling-is-the-tool-blueprint.md) | E15 | Closed |
+| [F18.8 — Approving blocking changes on a terminal](../../specs/epics/E11-E20/E18-kiln-extraction/F18.8-approving-blocking-changes.md) | E18 | Closed |
+| [F43.1 — `console.select` picks from a list with the arrow keys](../../specs/epics/E41-E50/E43-interactive-choice/F43.1-console-select.md) | E43 | Closed |
+| [F44.1 — Command options and usage errors without `typer`](../../specs/epics/E41-E50/E44-typer-free-command-context/F44.1-cli-context-without-typer.md) | E44 | Closed |
+| [F45.1 — Console styles, symbols and colour control](../../specs/epics/E41-E50/E45-console-presentation/F45.1-console-styles-and-colour.md) | E45 | Closed |
 
 <!-- END derived scope -->
 

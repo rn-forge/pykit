@@ -7,16 +7,16 @@
 | **Finish Date** | 2026-10-16 |
 
 Make pykit ready for kiln to render
-([E16](../../specs/epics/E16-kiln-adoption/index.md)). The workspace CI planner
-moves into a new `rn-forge-devops` package that kiln's generated CI can reach
-(F16.1), and pykit passes the shared standard on current lint and type tools,
-mdformat and Keep a Changelog (F16.2).
+([E16](../../specs/epics/E11-E20/E16-kiln-adoption/index.md)). The workspace CI
+planner moves into a new `rn-forge-devops` package that kiln's generated CI can
+reach (F16.1), and pykit passes the shared standard on current lint and type
+tools, mdformat and Keep a Changelog (F16.2).
 
 The package boundaries kiln renders are settled too
-([E15](../../specs/epics/E15-package-boundaries/index.md)): the rule for when a
-part of commons becomes a package (F15.1), and the `rn-forge-data` package for
-the Excel and pandas helpers (F15.3). The cutover onto kiln (F16.3) and
-authentication ([E13](../../specs/epics/E13-auth/index.md)) are in
+([E15](../../specs/epics/E11-E20/E15-package-boundaries/index.md)): the rule for
+when a part of commons becomes a package (F15.1), and the `rn-forge-data`
+package for the Excel and pandas helpers (F15.3). The cutover onto kiln (F16.3)
+and authentication ([E13](../../specs/epics/E11-E20/E13-auth/index.md)) are in
 [Release 7](../release-7/index.md).
 
 [Back to releases](../index.md) ·
@@ -32,10 +32,10 @@ authentication ([E13](../../specs/epics/E13-auth/index.md)) are in
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F15.1 — Package boundary rule](../../specs/epics/E15-package-boundaries/F15.1-package-boundary-rule.md) | E15 | Closed |
-| [F15.3 — rn-forge-data package](../../specs/epics/E15-package-boundaries/F15.3-data-package.md) | E15 | Closed |
-| [F16.1 — The workspace planner ships in rn-forge-devops](../../specs/epics/E16-kiln-adoption/F16.1-devops-package.md) | E16 | Closed |
-| [F16.2 — pykit passes the shared standard](../../specs/epics/E16-kiln-adoption/F16.2-conform-to-the-standard.md) | E16 | Closed |
+| [F15.1 — Package boundary rule](../../specs/epics/E11-E20/E15-package-boundaries/F15.1-package-boundary-rule.md) | E15 | Closed |
+| [F15.3 — rn-forge-data package](../../specs/epics/E11-E20/E15-package-boundaries/F15.3-data-package.md) | E15 | Closed |
+| [F16.1 — The workspace planner ships in rn-forge-devops](../../specs/epics/E11-E20/E16-kiln-adoption/F16.1-devops-package.md) | E16 | Closed |
+| [F16.2 — pykit passes the shared standard](../../specs/epics/E11-E20/E16-kiln-adoption/F16.2-conform-to-the-standard.md) | E16 | Closed |
 
 <!-- END derived scope -->
 

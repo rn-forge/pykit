@@ -264,12 +264,13 @@ jobs:
         run: task ci:suites
 
   sonar:
-    needs: [validate, test, integration, smoke, suites]
+    needs: [validate, plan, test, integration, smoke, suites]
     # The scan runs on a same-repository pull request and on main, nowhere else.
     # A fork's pull request cannot see SONAR_TOKEN, and SonarQube Cloud's free
     # plan keeps no readable result for any other branch, so the quality-gate
-    # wait fails there. Validation stays required; the scan is skipped.
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && github.actor != 'dependabot[bot]' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')) }}
+    # wait fails there. Validation stays required; the scan is skipped. It is also
+    # skipped when `plan` selects no package, that is, a change that touches only `docs/`.
+    if: ${{ !cancelled() && needs.plan.outputs.packages != '[]' && !contains(needs.*.result, 'failure') && github.actor != 'dependabot[bot]' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')) }}
     permissions:
       contents: read
       pull-requests: read

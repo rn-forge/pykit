@@ -7,9 +7,9 @@
 | **Finish Date** | 2026-10-18 |
 
 Make `rn-forge-devops` meet the CI contract kiln's generated workflows read
-([E16](../../specs/epics/E16-kiln-adoption/index.md)). Every member passes its
-own gate (F16.4), and the planner emits a no-extras smoke entry for every
-selected package, documents its `plan` outputs as a contract and ships as
+([E16](../../specs/epics/E11-E20/E16-kiln-adoption/index.md)). Every member
+passes its own gate (F16.4), and the planner emits a no-extras smoke entry for
+every selected package, documents its `plan` outputs as a contract and ships as
 `rn-forge-devops` 0.2.0 (F16.5), the version kiln pins. The cutover onto kiln,
 authentication and the retirement of unread outputs are in
 [Release 7](../release-7/index.md).
@@ -27,8 +27,8 @@ authentication and the retirement of unread outputs are in
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F16.4 — Every member passes its own gate](../../specs/epics/E16-kiln-adoption/F16.4-member-gate.md) | E16 | Closed |
-| [F16.5 — rn-forge-devops meets kiln's CI contract](../../specs/epics/E16-kiln-adoption/F16.5-devops-meets-kiln-ci.md) | E16 | Closed |
+| [F16.4 — Every member passes its own gate](../../specs/epics/E11-E20/E16-kiln-adoption/F16.4-member-gate.md) | E16 | Closed |
+| [F16.5 — rn-forge-devops meets kiln's CI contract](../../specs/epics/E11-E20/E16-kiln-adoption/F16.5-devops-meets-kiln-ci.md) | E16 | Closed |
 
 <!-- END derived scope -->
 

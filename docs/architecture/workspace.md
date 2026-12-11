@@ -35,9 +35,9 @@ SQLAlchemy independently over `rn_forge.auth`, `rn_forge.web` and commons, and
 keeps `rn_forge.auth`'s core free of its OIDC adapter. It keeps the core of
 `rn_forge.data` free of its pandas adapter. Framework code generation may import
 tooling only from its optional `codegen` subpackage; the generators are
-[deferred](../specs/epics/E11-framework-codegen/index.md). A new package takes
-its place in this graph by the placement rules in [ADR-0002](../adr/ADR-0002.md)
-and adds its contracts to `.importlinter`.
+[deferred](../specs/epics/E11-E20/E11-framework-codegen/index.md). A new package
+takes its place in this graph by the placement rules in
+[ADR-0002](../adr/ADR-0002.md) and adds its contracts to `.importlinter`.
 
 All nine packages require Python 3.14 or later and provide typed package
 markers. They have independent versions and require each other by version range

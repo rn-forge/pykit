@@ -4,8 +4,8 @@
 
 ## Belongs here
 
-- Every piece of work as an epic, `epics/E<n>-<slug>/index.md` — done work
-  included, so the tree is the inventory of what this repo is made of.
+- Every piece of work as an epic, `epics/E<a>-E<b>/E<n>-<slug>/index.md` — done
+  work included, so the tree is the inventory of what this repo is made of.
 - An epic's features as `F<n>.<m>-<slug>.md` beside it, stories inline. A
   feature file, once written, stays when its work is closed.
 - A closed epic whose work predates this taxonomy, its specs written after the
@@ -17,13 +17,13 @@
   `## Context` section — never in the cell.
 - Open questions, as a `## Open questions` section on the epic or feature they
   block.
-- A story's brief, `epics/E<n>-<slug>/_briefs/S<n>.<m>.<k>.md`, one per story:
-  what an implementing agent needs, unpublished, and deleted when the story
-  closes ([Briefs](#briefs)).
+- A story's brief, `epics/E<a>-E<b>/E<n>-<slug>/_briefs/S<n>.<m>.<k>.md`, one
+  per story: what an implementing agent needs, unpublished, and deleted when
+  the story closes ([Briefs](#briefs)).
 - Ideas not yet agreed as work, in `ideas/`: a row each in `ideas/index.md`, and
   a page beside the index, `ideas/<idea>.md`, for an idea its row cannot hold.
-- `epics/index.md`, the derived epic list. The specs tab lists every epic in
-  ranges of ten, with its features and design.
+- `epics/index.md`, the derived epic list. The specs tab lists every epic in its
+  range folder, with its features and design.
 
 ## Does not belong here
 
@@ -89,7 +89,7 @@ a metadata table breaks the rules above. Never edit inside their fences.
 
 ### File templates
 
-An epic, `epics/E<n>-<slug>/index.md`:
+An epic, `epics/E<a>-E<b>/E<n>-<slug>/index.md`:
 
 ```markdown
 # E<n> — <Title>
@@ -104,7 +104,7 @@ An epic, `epics/E<n>-<slug>/index.md`:
 <one paragraph: the epic's scope>
 ```
 
-A feature, `epics/E<n>-<slug>/F<n>.<m>-<slug>.md`:
+A feature, `epics/E<a>-E<b>/E<n>-<slug>/F<n>.<m>-<slug>.md`:
 
 ```markdown
 # F<n>.<m> — <Title>
@@ -113,7 +113,7 @@ A feature, `epics/E<n>-<slug>/F<n>.<m>-<slug>.md`:
 | -- | -- |
 | **State** | New |
 | **Parent** | [E<n>](index.md) |
-| **Iteration** | [Release <r>](../../../releases/release-<r>/index.md) |
+| **Iteration** | [Release <r>](../../../../releases/release-<r>/index.md) |
 | **Predecessors** | — |
 
 <!-- BEGIN derived stories -->
@@ -145,15 +145,16 @@ and `## Design` before the first story; `## Acceptance`,
 page ends with `## Considered and rejected`, then `## Open questions`, when it
 has them.
 
-An epic design, `epics/E<n>-<slug>/design.md`, opens with what it covers and the
-feature that settles it into ADRs and implementation. Nothing in it is decided
-until it is.
+An epic design, `epics/E<a>-E<b>/E<n>-<slug>/design.md`, opens with what it
+covers and the feature that settles it into ADRs and implementation. Nothing in
+it is decided until it is.
 
 ### Briefs
 
-A brief is a per-story build file, `epics/E<n>-<slug>/_briefs/S<n>.<m>.<k>.md`.
-The feature page keeps scope, acceptance and state; the brief holds the rest, so
-build lists and verbatim code never outlive the code they describe.
+A brief is a per-story build file,
+`epics/E<a>-E<b>/E<n>-<slug>/_briefs/S<n>.<m>.<k>.md`. The feature page keeps
+scope, acceptance and state; the brief holds the rest, so build lists and
+verbatim code never outlive the code they describe.
 
 - **Unpublished:** the `_` prefix keeps it off the site, and a published page
   does not link to it.
@@ -172,7 +173,7 @@ build lists and verbatim code never outlive the code they describe.
   brief and adds at most one outcome line to the story, such as a measurement
   its acceptance asked for. History keeps the brief.
 
-A brief, `epics/E<n>-<slug>/_briefs/S<n>.<m>.<k>.md`:
+A brief, `epics/E<a>-E<b>/E<n>-<slug>/_briefs/S<n>.<m>.<k>.md`:
 
 ```markdown
 # S<n>.<m>.<k> — <Title>
@@ -234,7 +235,11 @@ files changed, and any deviation from this brief with its reason>
 
 ## Naming
 
-- `epics/E<n>-<slug>/` directories; feature files `F<n>.<m>-<slug>.md`.
+- `epics/E<a>-E<b>/E<n>-<slug>/` directories; feature files
+  `F<n>.<m>-<slug>.md`.
+- An epic lives in the range folder that holds its number, `E1-E10/`,
+  `E11-E20/`, …; the range folder is created with its first epic and never
+  holds anything else.
 - An ID is permanent once a commit names it, or once the item is `Active` or
   `Closed`: from then on it is never renumbered, and a moved story keeps its
   ID. Gaps are fine.
@@ -256,8 +261,8 @@ unless the owner asks. A dropped idea's row and page are deleted.
 1. Take the next free ID. Never renumber a sibling. An idea promoted from
    `ideas/` carries its page, or its row's summary, into the new file; its row
    and page are deleted.
-1. Create `epics/E<n>-<slug>/index.md`, `State` `New`; tag it `deferred`, with
-   `Entry criteria`, when it is not scheduled.
+1. Create `epics/E<a>-E<b>/E<n>-<slug>/index.md`, `State` `New`; tag it
+   `deferred`, with `Entry criteria`, when it is not scheduled.
 1. Write one feature file per feature, stories inline. Give a story its own file
    only when its acceptance runs past about a screen.
 1. Put design at the lowest level that fits: the feature's `## Design`; the

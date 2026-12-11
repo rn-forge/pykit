@@ -6,20 +6,20 @@
 | **Start Date** | 2026-12-09 |
 
 The Dependabot update deferred from Release 17 is taken
-([E46](../../specs/epics/E46-release-18-maintenance/index.md)).
+([E46](../../specs/epics/E41-E50/E46-release-18-maintenance/index.md)).
 `approve_blocking` names a deletion or removal in its prompt, and its diff shows
 the keys a keys artifact drops
-([F18.9](../../specs/epics/E18-kiln-extraction/F18.9-approval-prompt-names-a-removal.md)).
+([F18.9](../../specs/epics/E11-E20/E18-kiln-extraction/F18.9-approval-prompt-names-a-removal.md)).
 A tool adds its own flags and behaviour to any command the libraries give it,
 including the lifecycle verbs
-([E47](../../specs/epics/E47-extensible-commands/index.md)). pykit stops
+([E47](../../specs/epics/E41-E50/E47-extensible-commands/index.md)). pykit stops
 publishing `rn-forge-devops`, whose work kiln's release tool already does in CI
-([E48](../../specs/epics/E48-retire-rn-forge-devops/index.md)), and `rnf_home`
-resolves against an environment the caller passes
-([E49](../../specs/epics/E49-home-resolver-takes-the-environment/index.md)). A
-product keeps its data under its own directory in the home, the home refuses
+([E48](../../specs/epics/E41-E50/E48-retire-rn-forge-devops/index.md)), and
+`rnf_home` resolves against an environment the caller passes
+([E49](../../specs/epics/E41-E50/E49-home-resolver-takes-the-environment/index.md)).
+A product keeps its data under its own directory in the home, the home refuses
 product names it uses itself, and `uninstall` keeps a product's data
-([E50](../../specs/epics/E50-products-keep-to-their-directory/index.md)).
+([E50](../../specs/epics/E41-E50/E50-products-keep-to-their-directory/index.md)).
 
 [Back to releases](../index.md) ·
 [Release runbook](../../runbooks/releasing-packages.md)
@@ -34,13 +34,13 @@ product names it uses itself, and `uninstall` keeps a product's data
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F18.9 — The approval prompt names a removal and diffs dropped keys](../../specs/epics/E18-kiln-extraction/F18.9-approval-prompt-names-a-removal.md) | E18 | Closed |
-| [F46.1 — Dependency updates](../../specs/epics/E46-release-18-maintenance/F46.1-dependency-updates.md) | E46 | Closed |
-| [F47.1 — Command extensions in `rn-forge-cli`](../../specs/epics/E47-extensible-commands/F47.1-command-extensions.md) | E47 | Closed |
-| [F47.2 — Lifecycle verbs a tool can extend](../../specs/epics/E47-extensible-commands/F47.2-extensible-lifecycle-verbs.md) | E47 | Closed |
-| [F48.1 — Retire `rn-forge-devops`](../../specs/epics/E48-retire-rn-forge-devops/F48.1-retire-rn-forge-devops.md) | E48 | Closed |
-| [F49.1 — One home resolver that takes the environment](../../specs/epics/E49-home-resolver-takes-the-environment/F49.1-home-resolver-takes-the-environment.md) | E49 | Closed |
-| [F50.1 — A product's data lives under the product](../../specs/epics/E50-products-keep-to-their-directory/F50.1-product-data-under-the-product.md) | E50 | Closed |
+| [F18.9 — The approval prompt names a removal and diffs dropped keys](../../specs/epics/E11-E20/E18-kiln-extraction/F18.9-approval-prompt-names-a-removal.md) | E18 | Closed |
+| [F46.1 — Dependency updates](../../specs/epics/E41-E50/E46-release-18-maintenance/F46.1-dependency-updates.md) | E46 | Closed |
+| [F47.1 — Command extensions in `rn-forge-cli`](../../specs/epics/E41-E50/E47-extensible-commands/F47.1-command-extensions.md) | E47 | Closed |
+| [F47.2 — Lifecycle verbs a tool can extend](../../specs/epics/E41-E50/E47-extensible-commands/F47.2-extensible-lifecycle-verbs.md) | E47 | Closed |
+| [F48.1 — Retire `rn-forge-devops`](../../specs/epics/E41-E50/E48-retire-rn-forge-devops/F48.1-retire-rn-forge-devops.md) | E48 | Closed |
+| [F49.1 — One home resolver that takes the environment](../../specs/epics/E41-E50/E49-home-resolver-takes-the-environment/F49.1-home-resolver-takes-the-environment.md) | E49 | Closed |
+| [F50.1 — A product's data lives under the product](../../specs/epics/E41-E50/E50-products-keep-to-their-directory/F50.1-product-data-under-the-product.md) | E50 | Closed |
 
 <!-- END derived scope -->
 
@@ -66,11 +66,16 @@ Versions in the tree: `rn-forge-commons` 0.10.9, `rn-forge-django` 0.7.6,
 `rn-forge-cli` 0.2.7 for E47, and `rn-forge-tooling` 0.5.3 for F18.9, E47, E49
 and E50.
 
+kiln is pinned to `91c7059b` (`feature/v1`) at the cut. Its standard skips the
+Sonar scan when `plan` selects no package, so a change that touches only `docs/`
+no longer runs it, and its release runbook (`docs/runbooks/releasing.md`) now
+says how a release branch absorbs Dependabot updates.
+
 Dependabot pull requests:
 
 - [#62](https://github.com/rn-forge/pykit/pull/62) (python group), deferred from
   Release 17, is taken on the release branch
-  ([F46.1](../../specs/epics/E46-release-18-maintenance/F46.1-dependency-updates.md)).
+  ([F46.1](../../specs/epics/E41-E50/E46-release-18-maintenance/F46.1-dependency-updates.md)).
   Dependabot closes it once `main` carries it.
 
 ## Commits

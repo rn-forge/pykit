@@ -8,7 +8,7 @@
 
 `rn-forge-fastapi` gets a typed application-state dependency, and
 `rn-forge-data` reads and writes large XLSX tables faster
-([E25](../../specs/epics/E25-typed-state-and-xlsx-speed/index.md)).
+([E25](../../specs/epics/E21-E30/E25-typed-state-and-xlsx-speed/index.md)).
 
 [Back to releases](../index.md) ·
 [Release runbook](../../runbooks/releasing-packages.md)
@@ -23,8 +23,8 @@
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F25.1 — Typed application state](../../specs/epics/E25-typed-state-and-xlsx-speed/F25.1-typed-application-state.md) | E25 | Closed |
-| [F25.2 — Faster XLSX transfer](../../specs/epics/E25-typed-state-and-xlsx-speed/F25.2-faster-xlsx-transfer.md) | E25 | Closed |
+| [F25.1 — Typed application state](../../specs/epics/E21-E30/E25-typed-state-and-xlsx-speed/F25.1-typed-application-state.md) | E25 | Closed |
+| [F25.2 — Faster XLSX transfer](../../specs/epics/E21-E30/E25-typed-state-and-xlsx-speed/F25.2-faster-xlsx-transfer.md) | E25 | Closed |
 
 <!-- END derived scope -->
 
