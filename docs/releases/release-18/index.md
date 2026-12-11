@@ -20,6 +20,9 @@ publishing `rn-forge-devops`, whose work kiln's release tool already does in CI
 A product keeps its data under its own directory in the home, the home refuses
 product names it uses itself, and `uninstall` keeps a product's data
 ([E50](../../specs/epics/E41-E50/E50-products-keep-to-their-directory/index.md)).
+`ExcelUtils.add_list_validation` limits a range of cells to a list of values,
+which Excel shows as a dropdown
+([E51](../../specs/epics/E51-E60/E51-spreadsheet-dropdowns/index.md)).
 
 [Back to releases](../index.md) ·
 [Release runbook](../../runbooks/releasing-packages.md)
@@ -41,6 +44,7 @@ product names it uses itself, and `uninstall` keeps a product's data
 | [F48.1 — Retire `rn-forge-devops`](../../specs/epics/E41-E50/E48-retire-rn-forge-devops/F48.1-retire-rn-forge-devops.md) | E48 | Closed |
 | [F49.1 — One home resolver that takes the environment](../../specs/epics/E41-E50/E49-home-resolver-takes-the-environment/F49.1-home-resolver-takes-the-environment.md) | E49 | Closed |
 | [F50.1 — A product's data lives under the product](../../specs/epics/E41-E50/E50-products-keep-to-their-directory/F50.1-product-data-under-the-product.md) | E50 | Closed |
+| [F51.1 — `ExcelUtils.add_list_validation` limits cells to a list of values](../../specs/epics/E51-E60/E51-spreadsheet-dropdowns/F51.1-list-validation.md) | E51 | New |
 
 <!-- END derived scope -->
 

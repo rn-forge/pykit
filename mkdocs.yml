@@ -338,6 +338,10 @@ nav:
           - E50 — Products keep to their own directory in the home:
               - specs/epics/E41-E50/E50-products-keep-to-their-directory/index.md
               - F50.1 — A product's data lives under the product: specs/epics/E41-E50/E50-products-keep-to-their-directory/F50.1-product-data-under-the-product.md
+      - E51–E60:
+          - E51 — Dropdowns in generated workbooks:
+              - specs/epics/E51-E60/E51-spreadsheet-dropdowns/index.md
+              - F51.1 — `ExcelUtils.add_list_validation` limits cells to a list of values: specs/epics/E51-E60/E51-spreadsheet-dropdowns/F51.1-list-validation.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md

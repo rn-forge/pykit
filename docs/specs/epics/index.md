@@ -19,6 +19,12 @@ Jump to:
 | -- | -- | -- | -- |
 | [E15 — Package boundaries](E11-E20/E15-package-boundaries/index.md) | Active | 4 New · 3 Closed | release-4, release-17 |
 
+### New
+
+| Epic | State | Features | Iterations |
+| -- | -- | -- | -- |
+| [E51 — Dropdowns in generated workbooks](E51-E60/E51-spreadsheet-dropdowns/index.md) | New | 1 New | release-18 |
+
 ### Deferred
 
 | Epic | State | Features | Iterations |
@@ -100,5 +106,11 @@ Jump to:
 | [E48 — Retire `rn-forge-devops`](E41-E50/E48-retire-rn-forge-devops/index.md) | Closed | 1 Closed | release-18 |
 | [E49 — One home resolver that takes the environment](E41-E50/E49-home-resolver-takes-the-environment/index.md) | Closed | 1 Closed | release-18 |
 | [E50 — Products keep to their own directory in the home](E41-E50/E50-products-keep-to-their-directory/index.md) | Closed | 1 Closed | release-18 |
+
+### E51–E60
+
+| Epic | State | Features | Iterations |
+| -- | -- | -- | -- |
+| [E51 — Dropdowns in generated workbooks](E51-E60/E51-spreadsheet-dropdowns/index.md) | New | 1 New | release-18 |
 
 <!-- END derived epics -->
