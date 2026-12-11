@@ -39,7 +39,7 @@ product names it uses itself, and `uninstall` keeps a product's data
 | [F47.2 — Lifecycle verbs a tool can extend](../../specs/epics/E47-extensible-commands/F47.2-extensible-lifecycle-verbs.md) | E47 | Closed |
 | [F48.1 — Retire `rn-forge-devops`](../../specs/epics/E48-retire-rn-forge-devops/F48.1-retire-rn-forge-devops.md) | E48 | Closed |
 | [F49.1 — One home resolver that takes the environment](../../specs/epics/E49-home-resolver-takes-the-environment/F49.1-home-resolver-takes-the-environment.md) | E49 | Closed |
-| [F50.1 — A product's data lives under the product](../../specs/epics/E50-products-keep-to-their-directory/F50.1-product-data-under-the-product.md) | E50 | Active |
+| [F50.1 — A product's data lives under the product](../../specs/epics/E50-products-keep-to-their-directory/F50.1-product-data-under-the-product.md) | E50 | Closed |
 
 <!-- END derived scope -->
 

@@ -2,14 +2,15 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-10 |
+| **Closed Date** | 2026-12-10 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F50.1 — A product's data lives under the product](F50.1-product-data-under-the-product.md) | Active | release-18 | 3 Closed |
+| [F50.1 — A product's data lives under the product](F50.1-product-data-under-the-product.md) | Closed | release-18 | 3 Closed |
 
 <!-- END derived features -->
 

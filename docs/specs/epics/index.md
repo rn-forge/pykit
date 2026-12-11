@@ -85,6 +85,6 @@ Jump to:
 | [E47 — Commands a tool can extend at every level](E47-extensible-commands/index.md) | Closed | 2 Closed | release-18 |
 | [E48 — Retire `rn-forge-devops`](E48-retire-rn-forge-devops/index.md) | Closed | 1 Closed | release-18 |
 | [E49 — One home resolver that takes the environment](E49-home-resolver-takes-the-environment/index.md) | Closed | 1 Closed | release-18 |
-| [E50 — Products keep to their own directory in the home](E50-products-keep-to-their-directory/index.md) | Active | 1 Active | release-18 |
+| [E50 — Products keep to their own directory in the home](E50-products-keep-to-their-directory/index.md) | Closed | 1 Closed | release-18 |
 
 <!-- END derived epics -->
