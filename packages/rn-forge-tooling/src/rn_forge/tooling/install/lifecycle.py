@@ -64,6 +64,8 @@ class InstallResult(DataclassMixin):
             or ``None`` when nothing was installed.
         hint: How to source ``env.sh``, when ``bin/`` is not on ``PATH`` after
             an install; ``None`` otherwise.
+        kept: The product's directory under the home, when ``uninstall`` left
+            the product's own files in it; ``None`` otherwise.
     """
 
     product: str
@@ -72,6 +74,7 @@ class InstallResult(DataclassMixin):
     previous: str | None = None
     env: str | None = None
     hint: str | None = None
+    kept: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -220,18 +223,24 @@ def upgrade(
 
 
 def uninstall(product: ToolProduct, *, home: ToolHome | None = None) -> InstallResult:
-    """Remove the product's links and its whole directory under the home.
+    """Remove the product's links and what the installer put in its directory.
+
+    The installer owns ``versions/``, ``current``, ``state.json`` and ``.work/``
+    in the product's directory; everything else there is the product's data and
+    stays. The directory itself goes only when nothing is left in it.
 
     Works over an install that never completed: nothing here assumes
     ``current`` or ``state.json`` exists. A link is removed only when it still
     points where this product put it — a path someone has since replaced with
-    their own file or link is left alone.
+    their own file or link is left alone. A directory holding none of what the
+    installer owns counts as not installed and is left untouched.
 
     Raises:
         AppException: The product's ``teardown`` refused; nothing was removed.
     """
     home = home or ToolHome(product.name)
-    if not home.product_dir.exists():
+    owned = [home.versions_dir, home.current, home.state_path, home.work_dir]
+    if not any(path.exists() or path.is_symlink() for path in owned):
         return InstallResult(product.name, "not-installed")
     previous = home.current_version()
     with home.lock():
@@ -240,9 +249,18 @@ def uninstall(product: ToolProduct, *, home: ToolHome | None = None) -> InstallR
             path = home.root / link.path
             if path.is_symlink() and os.readlink(path) == _link_target(home, link):
                 path.unlink()
-        # The lock directory lives inside; releasing it afterwards tolerates
-        # its absence.
-        shutil.rmtree(home.product_dir)
+        for path in owned:
+            if path.is_symlink() or path.is_file():
+                path.unlink()
+            elif path.exists():
+                shutil.rmtree(path)
+    # The lock directory is removed when the lock is released.
+    try:
+        home.product_dir.rmdir()
+    except OSError:
+        return InstallResult(
+            product.name, "removed", previous=previous, kept=str(home.product_dir)
+        )
     return InstallResult(product.name, "removed", previous=previous)
 
 

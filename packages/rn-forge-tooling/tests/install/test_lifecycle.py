@@ -653,6 +653,45 @@ class TestUninstallAndCleanup:
         assert (result.outcome, result.previous) == ("removed", "1.0.0")
         assert not home.product_dir.exists()
         assert not (home.root / "bin/tool").is_symlink()
+        assert result.kept is None
+
+    def _write_data(self, home):
+        files = {
+            home.product_dir / "config/settings.toml": b"a = 1\n",
+            home.product_dir / "backup/old.txt": b"old\n",
+        }
+        for path, data in files.items():
+            path.parent.mkdir(parents=True)
+            path.write_bytes(data)
+        return files
+
+    def test_uninstall_keeps_the_products_data(self, home, source):
+        install(product(source), home=home)
+        files = self._write_data(home)
+        result = uninstall(product(source), home=home)
+        for path, data in files.items():
+            assert path.read_bytes() == data
+        for owned in (home.versions_dir, home.state_path, home.work_dir):
+            assert not owned.exists()
+        assert not home.current.is_symlink()
+        assert not (home.root / "bin/tool").is_symlink()
+        assert result.outcome == "removed"
+        assert result.kept == str(home.product_dir)
+
+    def test_a_reinstall_finds_the_kept_data(self, home, source):
+        install(product(source), home=home)
+        files = self._write_data(home)
+        uninstall(product(source), home=home)
+        assert install(product(source), home=home).outcome == "installed"
+        for path, data in files.items():
+            assert path.read_bytes() == data
+
+    def test_uninstall_of_only_data_is_not_installed(self, home, source):
+        data = home.product_dir / "config/x"
+        data.parent.mkdir(parents=True)
+        data.write_text("x")
+        assert uninstall(product(source), home=home).outcome == "not-installed"
+        assert data.exists()
 
     def test_uninstall_leaves_the_home_files(self, home, source):
         install(product(source), home=home)

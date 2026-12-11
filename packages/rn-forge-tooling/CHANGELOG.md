@@ -7,6 +7,8 @@ Notable changes to `rn-forge-tooling`, newest first, in the
 
 ### Changed
 
+- `uninstall` keeps a product's own files under its directory in the home and
+  reports their path; it removes only what the installer put there.
 - `ToolHome` refuses the product names `bin`, `completions` and `env.sh`, which
   the home uses itself.
 

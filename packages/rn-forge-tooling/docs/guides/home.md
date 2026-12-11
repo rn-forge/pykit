@@ -26,6 +26,7 @@ $RNF_HOME/                  default ~/.rn-forge
   `state.json`, `.work/` and `.lock`; the product owns everything else. A
   product's data (configuration, state, backups, caches) goes there, never in
   a top-level directory of its own or one shared with other products.
+  `uninstall` removes what the installer owns and keeps the product's data.
 
 - **Links** point through the product's `current`, so an upgrade or rollback
   never touches them.

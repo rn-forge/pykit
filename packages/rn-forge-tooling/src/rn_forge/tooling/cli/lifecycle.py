@@ -372,12 +372,13 @@ def _upgrade_command(product: ToolProduct) -> Callable[..., Any]:
 
 def _uninstall_command(product: ToolProduct) -> Callable[..., Any]:
     def render(result: lifecycle.InstallResult) -> None:
-        _emit(
-            result,
-            f"{product.name} removed"
-            if result.outcome == "removed"
-            else f"{product.name} is not installed",
-        )
+        if result.outcome != "removed":
+            text = f"{product.name} is not installed"
+        elif result.kept:
+            text = f"{product.name} removed; kept its data in {result.kept}"
+        else:
+            text = f"{product.name} removed"
+        _emit(result, text)
 
     @renders(render)
     def uninstall(yes: YesOption = False) -> lifecycle.InstallResult:

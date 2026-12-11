@@ -126,6 +126,23 @@ def test_install_from_an_archive_then_doctor_and_uninstall(tmp_path, capsys):
     assert not (tmp_path / "home/golden-tool").exists()
 
 
+def test_uninstall_names_the_data_it_kept(tmp_path, capsys):
+    built = archive(tmp_path, "1.0.0")
+    assert (
+        app().run(["self", "install", "--archive", str(built), "--version", "1.0.0"])
+        == 0
+    )
+    data = tmp_path / "home/golden-tool/config/x"
+    data.parent.mkdir(parents=True)
+    data.write_text("x")
+    capsys.readouterr()
+    assert app().run(["self", "uninstall", "--yes"]) == ExitCode.OK
+    out = "".join(capsys.readouterr().out.split())
+    assert "keptitsdatain" in out
+    assert str(tmp_path / "home/golden-tool").replace(" ", "") in out
+    assert data.exists()
+
+
 def _install_output(tmp_path, capsys):
     built = archive(tmp_path, "1.0.0")
     code = app().run(["self", "install", "--archive", str(built), "--version", "1.0.0"])
