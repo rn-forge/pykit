@@ -44,7 +44,7 @@ which Excel shows as a dropdown
 | [F48.1 — Retire `rn-forge-devops`](../../specs/epics/E41-E50/E48-retire-rn-forge-devops/F48.1-retire-rn-forge-devops.md) | E48 | Closed |
 | [F49.1 — One home resolver that takes the environment](../../specs/epics/E41-E50/E49-home-resolver-takes-the-environment/F49.1-home-resolver-takes-the-environment.md) | E49 | Closed |
 | [F50.1 — A product's data lives under the product](../../specs/epics/E41-E50/E50-products-keep-to-their-directory/F50.1-product-data-under-the-product.md) | E50 | Closed |
-| [F51.1 — `ExcelUtils.add_list_validation` limits cells to a list of values](../../specs/epics/E51-E60/E51-spreadsheet-dropdowns/F51.1-list-validation.md) | E51 | New |
+| [F51.1 — `ExcelUtils.add_list_validation` limits cells to a list of values](../../specs/epics/E51-E60/E51-spreadsheet-dropdowns/F51.1-list-validation.md) | E51 | Closed |
 
 <!-- END derived scope -->
 
@@ -65,10 +65,11 @@ Every feature in scope is closed and merged on `feature/release-18`, and the
 release is cut to `main` on 2026-12-11. F46.1 closed on 2026-12-09, and F18.9
 joined the scope and closed the same day. E47 (F47.1, F47.2), E48 (F48.1), E49
 (F49.1) and E50 (F50.1) joined the scope on 2026-12-10 and closed the same day.
-Versions in the tree: `rn-forge-commons` 0.10.9, `rn-forge-django` 0.7.6,
+E51 (F51.1) joined the scope on 2026-12-11, after the cut, and closed the same
+day. Versions in the tree: `rn-forge-commons` 0.10.9, `rn-forge-django` 0.7.6,
 `rn-forge-fastapi` 0.5.8 and `rn-forge-web` 0.5.2 for the Dependabot update,
-`rn-forge-cli` 0.2.7 for E47, and `rn-forge-tooling` 0.5.3 for F18.9, E47, E49
-and E50.
+`rn-forge-cli` 0.2.7 for E47, `rn-forge-data` 0.1.9 for E51, and
+`rn-forge-tooling` 0.5.3 for F18.9, E47, E49 and E50.
 
 kiln is pinned to `91c7059b` (`feature/v1`) at the cut. Its standard skips the
 Sonar scan when `plan` selects no package, so a change that touches only `docs/`
@@ -87,7 +88,7 @@ Dependabot pull requests:
 Commits whose subject names a scope ID, newest first:
 
 ```bash
-git log --format='%h %ad %s' --date=short -E --grep='[EFS](18\.9|4[6-9]|50)'
+git log --format='%h %ad %s' --date=short -E --grep='[EFS](18\.9|4[6-9]|5[01])'
 ```
 
 ```text

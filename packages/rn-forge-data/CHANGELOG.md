@@ -5,6 +5,13 @@ Notable changes to `rn-forge-data`, newest first, in the
 
 ## [Unreleased]
 
+## [0.1.9] - 2026-12-11
+
+### Added
+
+- `ExcelUtils.add_list_validation` restricts a cell range to a fixed list of
+  values, which Excel shows as a dropdown.
+
 ## [0.1.8] - 2026-12-08
 
 ### Changed

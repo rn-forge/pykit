@@ -298,6 +298,54 @@ class TestTableManagement:
 # ---------------------------------------------------------------------------
 
 
+class TestAddListValidation:
+    @staticmethod
+    def _round_trip(wb: Workbook) -> Any:
+        buf = ExcelUtils.write_workbook_bytes(wb)
+        buf.seek(0)
+        return ExcelUtils.load_workbook(buf).active
+
+    def test_round_trip_inline_list(self):
+        wb = ExcelUtils.new_workbook()
+        ExcelUtils.add_list_validation(wb.active, "C2:C10", ["Reported", "To validate"])
+        validations = self._round_trip(wb).data_validations.dataValidation
+        assert len(validations) == 1
+        validation = validations[0]
+        assert validation.type == "list"
+        assert str(validation.sqref) == "C2:C10"
+        assert validation.formula1 == '"Reported,To validate"'
+        assert validation.allow_blank
+        assert validation.showErrorMessage
+
+    def test_round_trip_options(self):
+        wb = ExcelUtils.new_workbook()
+        ExcelUtils.add_list_validation(
+            wb.active,
+            "C2:C10",
+            ["Reported"],
+            allow_blank=False,
+            error_message="Pick a status",
+        )
+        validation = self._round_trip(wb).data_validations.dataValidation[0]
+        assert not validation.allow_blank
+        assert validation.error == "Pick a status"
+
+    @pytest.mark.parametrize(
+        "values",
+        [[], ["a,b"], ['say "hi"'], ["x" * 128, "y" * 128]],
+    )
+    def test_rejects_bad_values(self, values: list[str]):
+        sheet = ExcelUtils.new_workbook().active
+        with pytest.raises(ValueError):
+            ExcelUtils.add_list_validation(sheet, "A1:A5", values)
+        assert not sheet.data_validations.dataValidation
+
+    def test_accepts_exactly_255_characters(self):
+        sheet = ExcelUtils.new_workbook().active
+        ExcelUtils.add_list_validation(sheet, "A1:A5", ["x" * 127, "y" * 127])
+        assert len(sheet.data_validations.dataValidation) == 1
+
+
 class TestAutoAdjustColumnWidth:
     def test_sets_column_widths(self):
         wb = Workbook()

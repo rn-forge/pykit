@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from io import BytesIO
 from pathlib import Path
@@ -319,6 +319,67 @@ class ExcelUtils:
             table_name,
             sheet.tables[table_name].ref,
         )
+
+    @staticmethod
+    def add_list_validation(
+        sheet: Worksheet,
+        cell_range: str,
+        values: Sequence[str],
+        *,
+        allow_blank: bool = True,
+        error_message: str | None = None,
+    ) -> None:
+        """Restrict *cell_range* on *sheet* to a fixed list of values.
+
+        Excel shows the cells as a dropdown and rejects any other value.
+
+        Parameters
+        ----------
+        sheet:
+            Target worksheet.
+        cell_range:
+            Excel range reference (e.g. ``"B2:B100"``).
+        values:
+            Allowed values. The comma-joined text may be at most 255 characters.
+        allow_blank:
+            Whether an empty cell is accepted.
+        error_message:
+            Text of the alert shown for a rejected value.
+
+        Raises:
+            ValueError: If *values* is empty, a value contains ``,`` or ``"``,
+                or the comma-joined values exceed 255 characters.
+        """
+        from openpyxl.worksheet.datavalidation import DataValidation
+
+        if not values:
+            raise ValueError("add_list_validation: values must not be empty")
+        if any("," in value or '"' in value for value in values):
+            raise ValueError(
+                "add_list_validation: a value must not contain ',' or '\"'"
+            )
+        joined = ",".join(values)
+        if len(joined) > 255:
+            raise ValueError(
+                f"add_list_validation: joined values are {len(joined)} characters; "
+                "the limit is 255"
+            )
+        _LOGGER.debug(  # noqa: PLE1205  # brace-style log format
+            "ExcelUtils.add_list_validation | sheet={} | range={} | values={}",
+            sheet.title,
+            cell_range,
+            len(values),
+        )
+        validation = DataValidation(
+            type="list",
+            formula1=f'"{joined}"',
+            allow_blank=allow_blank,
+            showErrorMessage=True,
+        )
+        if error_message is not None:
+            validation.error = error_message
+        validation.add(cell_range)  # pyright: ignore[reportUnknownMemberType]  # openpyxl stub gap
+        sheet.add_data_validation(validation)
 
     # -- column utilities --------------------------------------------------
 

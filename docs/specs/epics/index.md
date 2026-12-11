@@ -19,12 +19,6 @@ Jump to:
 | -- | -- | -- | -- |
 | [E15 — Package boundaries](E11-E20/E15-package-boundaries/index.md) | Active | 4 New · 3 Closed | release-4, release-17 |
 
-### New
-
-| Epic | State | Features | Iterations |
-| -- | -- | -- | -- |
-| [E51 — Dropdowns in generated workbooks](E51-E60/E51-spreadsheet-dropdowns/index.md) | New | 1 New | release-18 |
-
 ### Deferred
 
 | Epic | State | Features | Iterations |
@@ -111,6 +105,6 @@ Jump to:
 
 | Epic | State | Features | Iterations |
 | -- | -- | -- | -- |
-| [E51 — Dropdowns in generated workbooks](E51-E60/E51-spreadsheet-dropdowns/index.md) | New | 1 New | release-18 |
+| [E51 — Dropdowns in generated workbooks](E51-E60/E51-spreadsheet-dropdowns/index.md) | Closed | 1 Closed | release-18 |
 
 <!-- END derived epics -->

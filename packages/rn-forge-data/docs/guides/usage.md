@@ -27,6 +27,16 @@ ExcelUtils.write_workbook(workbook, "build/orders.xlsx")
 `ExcelUtils.FORMAT_CURRENCY`, `FORMAT_DATE` and `FORMAT_PERCENTAGE` are ready
 made formats.
 
+`ExcelUtils.add_list_validation` restricts a range to a fixed list of values,
+which Excel shows as a dropdown. The joined values may total at most 255
+characters, and a value cannot contain `,` or `"`.
+
+```python
+sheet.append(["id", "status"])
+ExcelUtils.add_list_validation(sheet, "B2:B100", ["Reported", "To validate"])
+ExcelUtils.write_workbook(workbook, "build/orders.xlsx")
+```
+
 ## Exporting a dataset
 
 `write_xlsx` writes a `tablib.Dataset` to `.xlsx` bytes with a number format per
