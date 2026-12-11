@@ -335,6 +335,9 @@ nav:
           - E49 — One home resolver that takes the environment:
               - specs/epics/E49-home-resolver-takes-the-environment/index.md
               - F49.1 — One home resolver that takes the environment: specs/epics/E49-home-resolver-takes-the-environment/F49.1-home-resolver-takes-the-environment.md
+          - E50 — Products keep to their own directory in the home:
+              - specs/epics/E50-products-keep-to-their-directory/index.md
+              - F50.1 — A product's data lives under the product: specs/epics/E50-products-keep-to-their-directory/F50.1-product-data-under-the-product.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md

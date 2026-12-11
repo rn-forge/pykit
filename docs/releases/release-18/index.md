@@ -15,7 +15,10 @@ including the lifecycle verbs
 publishing `rn-forge-devops`, whose work kiln's release tool already does in CI
 ([E48](../../specs/epics/E48-retire-rn-forge-devops/index.md)), and `rnf_home`
 resolves against an environment the caller passes
-([E49](../../specs/epics/E49-home-resolver-takes-the-environment/index.md)).
+([E49](../../specs/epics/E49-home-resolver-takes-the-environment/index.md)). A
+product keeps its data under its own directory in the home, the home refuses
+product names it uses itself, and `uninstall` keeps a product's data
+([E50](../../specs/epics/E50-products-keep-to-their-directory/index.md)).
 
 [Back to releases](../index.md) ·
 [Release runbook](../../runbooks/releasing-packages.md)
@@ -36,6 +39,7 @@ resolves against an environment the caller passes
 | [F47.2 — Lifecycle verbs a tool can extend](../../specs/epics/E47-extensible-commands/F47.2-extensible-lifecycle-verbs.md) | E47 | Closed |
 | [F48.1 — Retire `rn-forge-devops`](../../specs/epics/E48-retire-rn-forge-devops/F48.1-retire-rn-forge-devops.md) | E48 | Closed |
 | [F49.1 — One home resolver that takes the environment](../../specs/epics/E49-home-resolver-takes-the-environment/F49.1-home-resolver-takes-the-environment.md) | E49 | Closed |
+| [F50.1 — A product's data lives under the product](../../specs/epics/E50-products-keep-to-their-directory/F50.1-product-data-under-the-product.md) | E50 | Active |
 
 <!-- END derived scope -->
 
