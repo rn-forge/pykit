@@ -14,9 +14,8 @@ release also takes the database application foundations
 ([E32](../../specs/epics/E31-E40/E32-database-app-foundations/index.md)): a
 PostgreSQL schema per test, an Alembic `env.py` helper, and typed settings.
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md) ·
-[Security evidence](security.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
+· [Security evidence](security.md)
 
 ## Entry criteria
 

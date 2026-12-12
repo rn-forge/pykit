@@ -17,8 +17,7 @@ gives the evidence and tradeoffs.
 Defects and spec drift found while closing E22 are fixed before the cut
 ([E24](../../specs/epics/E21-E30/E24-release-9-follow-ups/index.md)).
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
 
 ## Entry criteria
 

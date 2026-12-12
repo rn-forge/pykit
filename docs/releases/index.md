@@ -2,10 +2,10 @@
 
 Coordinated package releases, newest first. Each package keeps its own version
 and tag; a release maps to an Azure DevOps Iteration Path. The
-[release runbook](../runbooks/releasing-packages.md) describes how to run one.
+[release runbook](../runbooks/releasing.md) describes how to run one.
 
 - [Release 18 — Dependency updates, approval wording and extensible commands](release-18/index.md)
-  — planned
+  — shipped
 - [Release 17 — Approving changes, menus and Typer-free command context](release-17/index.md)
   — shipped
 - [Release 16 — kiln pin, dependency updates and Sonar debt](release-16/index.md)

@@ -16,8 +16,7 @@ export file names (F12.16), the fix for the Django `RequestUtils` name collision
 (F12.2), multi-column sorting with nulls last (F12.3), and AIP-157 `readMask`
 partial responses (F12.9).
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
 
 ## Entry criteria
 

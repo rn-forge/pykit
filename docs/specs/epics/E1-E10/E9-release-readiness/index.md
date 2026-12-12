@@ -29,5 +29,4 @@ and the interim that keeps pykit installable outside the workspace until then.
 
 All nine features are closed; release-1's exit criteria are met.
 
-The [release runbook](../../../../runbooks/releasing-packages.md) describes the
-workflow.
+The [release runbook](../../../../runbooks/releasing.md) describes the workflow.

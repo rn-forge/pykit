@@ -86,11 +86,10 @@ nav:
       - rn-forge-auth: '!include packages/rn-forge-auth/mkdocs.yml'
   - Runbooks:
       - runbooks/index.md
-      - Releasing packages: runbooks/releasing-packages.md
+      - Releasing: runbooks/releasing.md
+      - Releasing — this repository's steps: runbooks/releasing-repo.md
       - Adding a package: runbooks/adding-a-package.md
       - Recovering from drift: runbooks/recovering-from-drift.md
-      - Releasing — this repository's steps: runbooks/releasing-repo.md
-      - Releasing: runbooks/releasing.md
   - Releases: releases/index.md
   - Specs:
       - specs/index.md

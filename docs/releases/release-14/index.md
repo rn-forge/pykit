@@ -19,9 +19,8 @@ importing `typer`
 ([E38](../../specs/epics/E31-E40/E38-typer-free-parameters/index.md)), and
 builds a subcommand group the same way.
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md) ·
-[Security evidence](security.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
+· [Security evidence](security.md)
 
 ## Entry criteria
 

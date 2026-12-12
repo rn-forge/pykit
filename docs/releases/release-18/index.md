@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **Status** | in progress |
+| **Status** | shipped |
 | **Start Date** | 2026-12-09 |
+| **Finish Date** | 2026-12-12 |
 
 The Dependabot update deferred from Release 17 is taken
 ([E46](../../specs/epics/E41-E50/E46-release-18-maintenance/index.md)).
@@ -24,8 +25,8 @@ product names it uses itself, and `uninstall` keeps a product's data
 which Excel shows as a dropdown
 ([E51](../../specs/epics/E51-E60/E51-spreadsheet-dropdowns/index.md)).
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
+· [Security evidence](security.md)
 
 ## Entry criteria
 
@@ -62,14 +63,14 @@ None yet.
 ## Progress
 
 Every feature in scope is closed and merged on `feature/release-18`, and the
-release is cut to `main` on 2026-12-11. F46.1 closed on 2026-12-09, and F18.9
-joined the scope and closed the same day. E47 (F47.1, F47.2), E48 (F48.1), E49
-(F49.1) and E50 (F50.1) joined the scope on 2026-12-10 and closed the same day.
-E51 (F51.1) joined the scope on 2026-12-11, after the cut, and closed the same
-day. Versions in the tree: `rn-forge-commons` 0.10.9, `rn-forge-django` 0.7.6,
-`rn-forge-fastapi` 0.5.8 and `rn-forge-web` 0.5.2 for the Dependabot update,
-`rn-forge-cli` 0.2.7 for E47, `rn-forge-data` 0.1.9 for E51, and
-`rn-forge-tooling` 0.5.3 for F18.9, E47, E49 and E50.
+release is cut to `main` on 2026-12-11 and shipped on 2026-12-12. F46.1 closed
+on 2026-12-09, and F18.9 joined the scope and closed the same day. E47 (F47.1,
+F47.2), E48 (F48.1), E49 (F49.1) and E50 (F50.1) joined the scope on 2026-12-10
+and closed the same day. E51 (F51.1) joined the scope on 2026-12-11, after the
+cut, and closed the same day. Versions in the tree: `rn-forge-commons` 0.10.9,
+`rn-forge-django` 0.7.6, `rn-forge-fastapi` 0.5.8 and `rn-forge-web` 0.5.2 for
+the Dependabot update, `rn-forge-cli` 0.2.7 for E47, `rn-forge-data` 0.1.9 for
+E51, and `rn-forge-tooling` 0.5.3 for F18.9, E47, E49 and E50.
 
 kiln is pinned to `81bf73c1` (`feature/v1`). Its standard skips the Sonar scan
 when `plan` selects no package, so a change that touches only `docs/` no longer
@@ -80,14 +81,27 @@ release branch absorbs Dependabot updates. `kiln upgrade` now reconciles the way
 Dependabot pull requests:
 
 - [#62](https://github.com/rn-forge/pykit/pull/62) (python group), deferred from
-  Release 17, is taken on the release branch
-  ([F46.1](../../specs/epics/E41-E50/E46-release-18-maintenance/F46.1-dependency-updates.md)).
-  Dependabot closes it once `main` carries it.
+  Release 17, was taken on the release branch
+  ([F46.1](../../specs/epics/E41-E50/E46-release-18-maintenance/F46.1-dependency-updates.md))
+  and is closed.
+- [#65](https://github.com/rn-forge/pykit/pull/65) (python group) opened after
+  the cut merged, and Dependabot closed it when it opened
+  [#67](https://github.com/rn-forge/pykit/pull/67) in its place.
+- [#67](https://github.com/rn-forge/pykit/pull/67) (python group, nine updates
+  including `opentelemetry-sdk` 1.46.1, `fastapi` 0.165.1 and `authlib`
+  1.9.11) opened after the cut merged. It is deferred to the next release: it
+  raises floors in auth, commons, data, fastapi and web, which needs new
+  versions of those packages.
 
-The cut's `main` run failed `validate` before `release`, so nothing was
-published: `pip-audit` found seven CVEs in django 6.1.3. The fix is taken
-forward on `feature/release-18-shipped`: `rn-forge-django` 0.7.6, still
-unreleased, requires `django>=6.1.4`, and the lock moves to 6.1.4.
+The cut's `main` run
+([48910486270](https://github.com/rn-forge/pykit/actions/runs/48910486270))
+failed `validate` before `release`, so nothing was published: `pip-audit` found
+seven CVEs in django 6.1.3. The fix went forward in
+[#66](https://github.com/rn-forge/pykit/pull/66): `rn-forge-django` 0.7.6, still
+unreleased, requires `django>=6.1.4`, and the lock moves to 6.1.4. The first
+attempt of #66's `main` run failed when pytest crashed (exit 139) in the
+`rn-forge-sqlalchemy` integration job before reporting a result. The same job
+passed on the pull request and locally, and the rerun of the failed jobs passed.
 
 ## Commits
 
@@ -143,5 +157,33 @@ bd8f7953 2026-12-09 Release 18 scope: E46, F46.1
 
 ## Shipped
 
+Shipped 2026-12-12. Every feature in scope is closed. The cut pull request
+[#64](https://github.com/rn-forge/pykit/pull/64) merged into `main` as
+`ed5164b8`, and the django fix [#66](https://github.com/rn-forge/pykit/pull/66)
+merged as `1131da0a`.
+[Run 48917877723](https://github.com/rn-forge/pykit/actions/runs/48917877723) at
+`1131da0a` passed every job on attempt 2, including `release`, `verify-release`,
+`umbrella`, `sonar` and `docs`. The [security evidence](security.md) records
+each baseline control's result.
+
+PyPI serves these versions, each with a tag at `1131da0a` and a published GitHub
+release carrying its wheel, sdist and SBOM:
+
 | Deliverable | Version | Tag | Commit | Verification |
 | -- | -- | -- | -- | -- |
+| `rn-forge-commons` | `0.10.9` | `rn-forge-commons-v0.10.9` | `1131da0a` | Installs from PyPI and imports `rn_forge.commons` on Python 3.14 |
+| `rn-forge-cli` | `0.2.7` | `rn-forge-cli-v0.2.7` | `1131da0a` | Installs from PyPI and imports `rn_forge.cli` on Python 3.14 |
+| `rn-forge-data` | `0.1.9` | `rn-forge-data-v0.1.9` | `1131da0a` | Installs from PyPI and imports `rn_forge.data` on Python 3.14 |
+| `rn-forge-web` | `0.5.2` | `rn-forge-web-v0.5.2` | `1131da0a` | Installs from PyPI and imports `rn_forge.web` on Python 3.14 |
+| `rn-forge-tooling` | `0.5.3` | `rn-forge-tooling-v0.5.3` | `1131da0a` | Installs from PyPI and imports `rn_forge.tooling` on Python 3.14 |
+| `rn-forge-django` | `0.7.6` | `rn-forge-django-v0.7.6` | `1131da0a` | Installs from PyPI and imports `rn_forge.django` on Python 3.14 |
+| `rn-forge-fastapi` | `0.5.8` | `rn-forge-fastapi-v0.5.8` | `1131da0a` | Installs from PyPI and imports `rn_forge.fastapi` on Python 3.14 |
+
+`rn-forge-auth` and `rn-forge-sqlalchemy` did not change and keep their earlier
+versions; `rn-forge-devops` is retired. The `verify-release` job confirmed the
+remote tags and clean installs, and `docs` deployed each released package's site
+from `1131da0a`. Dependabot pull request
+[#67](https://github.com/rn-forge/pykit/pull/67) is deferred as described under
+Progress. commons 0.10.9 does not change `replaces.toml`, so `task kiln:apply`
+has nothing to refresh. The `release-18` umbrella tag is created by the first
+`main` run after this page says `shipped`.

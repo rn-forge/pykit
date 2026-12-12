@@ -19,8 +19,7 @@ package for the Excel and pandas helpers (F15.3). The cutover onto kiln (F16.3)
 and authentication ([E13](../../specs/epics/E11-E20/E13-auth/index.md)) are in
 [Release 7](../release-7/index.md).
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
 
 ## Entry criteria
 

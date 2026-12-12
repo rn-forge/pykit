@@ -14,8 +14,7 @@ every selected package, documents its `plan` outputs as a contract and ships as
 authentication and the retirement of unread outputs are in
 [Release 7](../release-7/index.md).
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
 
 ## Entry criteria
 

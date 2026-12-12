@@ -18,8 +18,7 @@ Python tool's zsh completion script
 `rn-forge-auth`, `rn-forge-cli`, `rn-forge-data`, `rn-forge-fastapi` and
 `rn-forge-web` carry the dependency-floor updates.
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
 
 ## Entry criteria
 
