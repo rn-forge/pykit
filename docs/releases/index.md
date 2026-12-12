@@ -4,6 +4,8 @@ Coordinated package releases, newest first. Each package keeps its own version
 and tag; a release maps to an Azure DevOps Iteration Path. The
 [release runbook](../runbooks/releasing.md) describes how to run one.
 
+- [Release 19 — Docs-only CI and dependency updates](release-19/index.md) — in
+  progress
 - [Release 18 — Dependency updates, approval wording and extensible commands](release-18/index.md)
   — shipped
 - [Release 17 — Approving changes, menus and Typer-free command context](release-17/index.md)
