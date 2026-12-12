@@ -5,6 +5,12 @@ Notable changes to `rn-forge-fastapi`, newest first, in the
 
 ## [Unreleased]
 
+## [0.5.9] - 2026-12-12
+
+### Changed
+
+- Requires `fastapi>=0.165.1`.
+
 ## [0.5.8] - 2026-12-09
 
 ### Changed

@@ -87,15 +87,16 @@ class FixtureManager:
         for fixture in self.config.fixtures:
             workbook = ExcelAdapter.read_dataframe(self.config.get_input_file(fixture))
             self._validate_fixture_data(fixture, workbook)
+            rows = workbook[fixture.model]
             output = [
                 {
                     "model": f"{fixture.app_label}.{fixture.model}",
-                    "pk": index,
-                    "fields": self._build_fields(fixture, workbook, row),
+                    "pk": position + 1,
+                    "fields": self._build_fields(
+                        fixture, workbook, rows.iloc[position]
+                    ),
                 }
-                for index, (_, row) in enumerate(
-                    workbook[fixture.model].iterrows(), start=1
-                )
+                for position in range(len(rows))
             ]
             JsonUtils.write_file(output, self.config.get_output_file(fixture))
 

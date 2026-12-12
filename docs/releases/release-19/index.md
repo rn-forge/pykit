@@ -24,7 +24,7 @@ Dependabot update deferred from Release 18 is taken
 | Feature | Epic | State |
 | -- | -- | -- |
 | [F52.1 — Kiln pin and the `docs` suite](../../specs/epics/E51-E60/E52-docs-only-ci/F52.1-kiln-pin-and-docs-suite.md) | E52 | Closed |
-| [F53.1 — Dependency updates](../../specs/epics/E51-E60/E53-release-19-maintenance/F53.1-dependency-updates.md) | E53 | Active |
+| [F53.1 — Dependency updates](../../specs/epics/E51-E60/E53-release-19-maintenance/F53.1-dependency-updates.md) | E53 | Closed |
 
 <!-- END derived scope -->
 

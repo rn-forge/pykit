@@ -5,6 +5,12 @@ Notable changes to `rn-forge-data`, newest first, in the
 
 ## [Unreleased]
 
+## [0.1.10] - 2026-12-12
+
+### Changed
+
+- The `dev` group requires `pandas-stubs>=3.1.2.261202`.
+
 ## [0.1.9] - 2026-12-11
 
 ### Added

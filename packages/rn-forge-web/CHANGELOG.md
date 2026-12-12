@@ -5,6 +5,13 @@ Notable changes to `rn-forge-web`, newest first, in the
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-12
+
+### Changed
+
+- The `dev` and `docs` groups require
+  `opentelemetry-instrumentation-asgi>=0.67b1`.
+
 ## [0.5.2] - 2026-12-09
 
 ### Changed

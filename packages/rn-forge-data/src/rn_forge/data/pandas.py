@@ -250,7 +250,7 @@ class ExcelAdapter:
                         len(frame.index),
                         list(frame.columns),
                     )
-                    frame.to_excel(writer, sheet_name=sheet_name, index=False)  # pyright: ignore[reportUnknownMemberType]  # pandas-stubs gap
+                    frame.to_excel(writer, sheet_name=sheet_name, index=False)
         except Exception:
             _LOGGER.exception(  # noqa: PLE1205  # brace-style log format
                 "ExcelAdapter.from_dataframe failed | sheets={}",
