@@ -19,7 +19,6 @@ members = [
     "packages/rn-forge-sqlalchemy",
     "packages/rn-forge-tooling",
     "packages/rn-forge-web",
-    "packages/rn-forge-devops",
     "packages/rn-forge-data",
     "packages/rn-forge-auth",
 ]
@@ -43,9 +42,6 @@ workspace = true
 workspace = true
 
 [tool.uv.sources.rn-forge-web]
-workspace = true
-
-[tool.uv.sources.rn-forge-devops]
 workspace = true
 
 [tool.uv.sources.rn-forge-data]
@@ -126,7 +122,6 @@ extend-immutable-calls = [
 "packages/rn-forge-cli/src/**" = ["TID251"]
 "packages/rn-forge-commons/src/**" = ["TID251"]
 "packages/rn-forge-tooling/src/**" = ["TID251"]
-"packages/rn-forge-devops/src/rn_forge/devops/requirements.py" = ["TID251"]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api."shutil.rmtree"]
 msg = "use rn_forge.commons.fs.paths.PathUtils.delete (rn-forge-commons >= 0.1.0)"
@@ -208,6 +203,16 @@ msg = "use rn_forge.commons.integration.resilience.ResilientAsyncHttpClient (rn-
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api."pydantic_settings.BaseSettings"]
 msg = "use rn_forge.commons.lang.settings.EnvSettings (rn-forge-commons >= 0.10.2)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."typer.Option"]
+msg = "use rn_forge.cli.params.Option (rn-forge-cli >= 0.2.3)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."typer.Argument"]
+msg = "use rn_forge.cli.params.Argument (rn-forge-cli >= 0.2.3)"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api."typer.Typer"]
+msg = "use rn_forge.cli.app.CliGroup (rn-forge-cli >= 0.2.3)"
+
 [dependency-groups]
 dev = [
     { include-group = "workspace" },
@@ -221,7 +226,7 @@ dev = [
     "google-yamlfmt>=0.21.0",
     "import-linter>=2.16",
     "opentelemetry-instrumentation-asgi>=0.65b0",
-    "opentelemetry-sdk>=1.44",
+    "opentelemetry-sdk>=1.45.3",
     "pandas-stubs>=3.1.0.261029",
     "pip-audit>=2.10",
     "pip-licenses>=5",
@@ -253,7 +258,6 @@ workspace = [
     "rn-forge-auth[oidc]",
     "rn-forge-cli",
     "rn-forge-commons[all]",
-    "rn-forge-devops",
     "rn-forge-django[all]",
     "rn-forge-fastapi[sse,transfer]",
     "rn-forge-sqlalchemy",

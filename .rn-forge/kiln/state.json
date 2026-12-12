@@ -66,7 +66,7 @@
     },
     ".github/workflows/ci.yml": {
       "begin_marker": null,
-      "content_hash": "484d5b561e763872778698d4f7b24d6bec2ea06456c143febb67e546d2e2369f",
+      "content_hash": "a206ef4148bdb79f16477cba8ebd361065ad4b0e54d23437957ee97b4af851af",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -90,7 +90,7 @@
     },
     ".importlinter#rn-forge kiln": {
       "begin_marker": "# BEGIN rn-forge kiln",
-      "content_hash": "31f5d1e11426ed4a338cc16b5b360ff362285180e90d88c6217054e17603d060",
+      "content_hash": "60e9a27d90cc4c12659bb9c7a878bd2f1296abf561962d4b765071a287464a43",
       "end_marker": "# END rn-forge kiln",
       "key_paths": null,
       "kind": "block",
@@ -106,7 +106,7 @@
     },
     ".rn-forge/kiln/standard.md": {
       "begin_marker": null,
-      "content_hash": "e437aecd5e71e7ddb1306ba01ab3950bb4a00dfe9143f6b3a9e01c406cf79a9f",
+      "content_hash": "5435ae63d0ac21588c3a1f6321d4ff3fc3d63ec394b4bbe11fd98d036d2ef50c",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -138,7 +138,7 @@
     },
     "Taskfile.yml": {
       "begin_marker": null,
-      "content_hash": "fdc359d23392d2d23b3d5a250b12d409eed99f77cf630ec1d9555f04aa672635",
+      "content_hash": "3aefb7563afee4ce3fcc36118e8f1db3994b8a69ee61f97d269f3286c5ce727c",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -242,7 +242,7 @@
     },
     "docs/releases/_structure.md": {
       "begin_marker": null,
-      "content_hash": "883d3cebabadfb99c31b325c027bdfaf71a07c51e3e8a7a3a7081dd719ee320a",
+      "content_hash": "4702c2e2585253b6a20ba4f80ecae1bf97b1d683b6209caa1c367a3731954d08",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -298,7 +298,7 @@
     },
     "docs/runbooks/releasing.md": {
       "begin_marker": null,
-      "content_hash": "e6c5eb337e0aa7c5da684400569a2accd23656ade80976478f954f61733a866e",
+      "content_hash": "569726546158073e5ba6e203bf4f48a28851daa759970bb3807a5a67d9689469",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -306,7 +306,7 @@
     },
     "docs/specs/_structure.md": {
       "begin_marker": null,
-      "content_hash": "563d7f53ba0028f002bcdd7f46bbaaea959827ac8fcc074f852f978bf3f42036",
+      "content_hash": "9489b56ff17600407adb789ba22e8841f26fd1f4bab94239cc6043ed6eea2dff",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -354,7 +354,7 @@
     },
     "sonar-project.properties": {
       "begin_marker": null,
-      "content_hash": "d86527d1e34225b809c1a26921318edea6f6dc3e8a9d22ef6d4fa6d7f3ecf3d8",
+      "content_hash": "eb00b8b81af86c7e56ef5fa8d7fd507131aa5d3e2c6dfab6d1f2f22fc9ed59bc",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -370,7 +370,7 @@
     },
     "tasks/docs.yml": {
       "begin_marker": null,
-      "content_hash": "7bc5f92fc238ad0ee501b5f70cd745bb282fd6a86c9a1d6b585cb2945ab67685",
+      "content_hash": "0079cce85c911328bb68dc009b56eaa9595f51157d18fcbc5f40dfce94e3c052",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -378,7 +378,7 @@
     },
     "tasks/kiln.yml": {
       "begin_marker": null,
-      "content_hash": "8cacf53b392e5f610d70ef1167b968df5216677061da07e40a17e175e2a4a35d",
+      "content_hash": "c6ea4e06c4fd433762f3e6fd2efc3a1988d437047c3b97b6ac80403c7b92b0c1",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -386,7 +386,7 @@
     },
     "tasks/python.yml": {
       "begin_marker": null,
-      "content_hash": "cbfd61ae42fa8b99cc974b998b2c158b4d4ab95cf22fecbfa52cddc8469d6d79",
+      "content_hash": "31a07efb445329d5a1ef97c912131838aca4b11fb365c4730911cd24b3f93b9d",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -418,7 +418,7 @@
     }
   },
   "metadata": {
-    "config_hash": "c15075addfa4a3b45abd19c4c27847ea67c2ad3e3d8dedb367697e4f5c04756c",
+    "config_hash": "6dd0af0674af1d561d31e3e225a6d7f915fa4ad278532ae71cf1b87dd82b05a4",
     "config_provenance": {
       "archetype.python-lib.import_contracts": {
         "layer": "repo",
@@ -439,10 +439,6 @@
       "archetype.python-lib.modules.packages/rn-forge-data": {
         "layer": "repo",
         "value": "rn_forge.data"
-      },
-      "archetype.python-lib.modules.packages/rn-forge-devops": {
-        "layer": "repo",
-        "value": "rn_forge.devops"
       },
       "archetype.python-lib.modules.packages/rn-forge-django": {
         "layer": "repo",
@@ -474,16 +470,13 @@
           "packages/rn-forge-sqlalchemy",
           "packages/rn-forge-tooling",
           "packages/rn-forge-web",
-          "packages/rn-forge-devops",
           "packages/rn-forge-data",
           "packages/rn-forge-auth"
         ]
       },
       "archetype.python-lib.raw_imports": {
         "layer": "repo",
-        "value": [
-          "packages/rn-forge-devops/src/rn_forge/devops/requirements.py"
-        ]
+        "value": []
       },
       "ci.checks.scorecard": {
         "layer": "repo",
@@ -543,7 +536,7 @@
       },
       "kiln.ref": {
         "layer": "repo",
-        "value": "b1cb7bc213af96cce81da496308b15502014aa54"
+        "value": "81bf73c1b2817f9b3428a8e7fbadaffaab5e10d3"
       },
       "kiln.track": {
         "layer": "repo",

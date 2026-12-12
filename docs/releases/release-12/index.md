@@ -8,11 +8,11 @@
 
 The release cut absorbs the open Dependabot updates: the runbook gains the step,
 and the update that opened after Release 11 is taken on the release branch
-([E29](../../specs/epics/E29-release-12-dependency-updates/index.md)). Patch
-releases of the packages whose requirements changed carry the floors. The
+([E29](../../specs/epics/E21-E30/E29-release-12-dependency-updates/index.md)).
+Patch releases of the packages whose requirements changed carry the floors. The
 release also takes the database application foundations
-([E32](../../specs/epics/E32-database-app-foundations/index.md)): a PostgreSQL
-schema per test, an Alembic `env.py` helper, and typed settings.
+([E32](../../specs/epics/E31-E40/E32-database-app-foundations/index.md)): a
+PostgreSQL schema per test, an Alembic `env.py` helper, and typed settings.
 
 [Back to releases](../index.md) ·
 [Release runbook](../../runbooks/releasing-packages.md) ·
@@ -28,12 +28,12 @@ schema per test, an Alembic `env.py` helper, and typed settings.
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F29.1 — Dependency updates](../../specs/epics/E29-release-12-dependency-updates/F29.1-dependency-updates.md) | E29 | Closed |
-| [F30.1 — PostgreSQL engine and driver extras](../../specs/epics/E30-postgresql-support-in-rn-forge-sqlalchemy/F30.1-postgresql-engine-and-driver-extras.md) | E30 | Closed |
-| [F31.1 — Version flag and install route](../../specs/epics/E31-tool-version-and-install-route/F31.1-version-flag-and-install-route.md) | E31 | Closed |
-| [F32.1 — A PostgreSQL schema per test](../../specs/epics/E32-database-app-foundations/F32.1-postgres-test-schema.md) | E32 | Closed |
-| [F32.2 — Alembic `env.py` helper and migrations into a schema](../../specs/epics/E32-database-app-foundations/F32.2-alembic-env-helper.md) | E32 | Closed |
-| [F32.3 — Typed settings from environment variables](../../specs/epics/E32-database-app-foundations/F32.3-typed-env-settings.md) | E32 | Closed |
+| [F29.1 — Dependency updates](../../specs/epics/E21-E30/E29-release-12-dependency-updates/F29.1-dependency-updates.md) | E29 | Closed |
+| [F30.1 — PostgreSQL engine and driver extras](../../specs/epics/E21-E30/E30-postgresql-support-in-rn-forge-sqlalchemy/F30.1-postgresql-engine-and-driver-extras.md) | E30 | Closed |
+| [F31.1 — Version flag and install route](../../specs/epics/E31-E40/E31-tool-version-and-install-route/F31.1-version-flag-and-install-route.md) | E31 | Closed |
+| [F32.1 — A PostgreSQL schema per test](../../specs/epics/E31-E40/E32-database-app-foundations/F32.1-postgres-test-schema.md) | E32 | Closed |
+| [F32.2 — Alembic `env.py` helper and migrations into a schema](../../specs/epics/E31-E40/E32-database-app-foundations/F32.2-alembic-env-helper.md) | E32 | Closed |
+| [F32.3 — Typed settings from environment variables](../../specs/epics/E31-E40/E32-database-app-foundations/F32.3-typed-env-settings.md) | E32 | Closed |
 
 <!-- END derived scope -->
 

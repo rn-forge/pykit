@@ -7,22 +7,22 @@
 | **Finish Date** | 2026-10-25 |
 
 The kit becomes fast and complete enough that kiln deletes its own copies
-([E18](../../specs/epics/E18-kiln-extraction/index.md)), and the `rn-forge-*`
-packages depend on each other by version range
-([E19](../../specs/epics/E19-version-ranges/index.md)):
+([E18](../../specs/epics/E11-E20/E18-kiln-extraction/index.md)), and the
+`rn-forge-*` packages depend on each other by version range
+([E19](../../specs/epics/E11-E20/E19-version-ranges/index.md)):
 
 - Template rendering, the generation engine and the state store move to commons,
   so an application gets them without the CLI and installer layers
-  ([F18.1](../../specs/epics/E18-kiln-extraction/F18.1-template-engine-in-commons.md)).
+  ([F18.1](../../specs/epics/E11-E20/E18-kiln-extraction/F18.1-template-engine-in-commons.md)).
 - Generators render artifacts from a table, and previews diff a plan
-  ([F18.2](../../specs/epics/E18-kiln-extraction/F18.2-templated-artifacts-and-diffs.md)).
+  ([F18.2](../../specs/epics/E11-E20/E18-kiln-extraction/F18.2-templated-artifacts-and-diffs.md)).
 - YAML loads through libyaml, and plain TOML through `tomllib`
-  ([F18.3](../../specs/epics/E18-kiln-extraction/F18.3-document-io.md)).
+  ([F18.3](../../specs/epics/E11-E20/E18-kiln-extraction/F18.3-document-io.md)).
 - Markdown structure gets a CommonMark parser
-  ([F18.4](../../specs/epics/E18-kiln-extraction/F18.4-markdown-structure.md)).
+  ([F18.4](../../specs/epics/E11-E20/E18-kiln-extraction/F18.4-markdown-structure.md)).
 - pykit publishes a static PEP 503 index of the files already on GitHub
   Releases, and every internal requirement becomes a range resolved from it
-  ([F19.1](../../specs/epics/E19-version-ranges/F19.1-distribution-decision.md)–[F19.3](../../specs/epics/E19-version-ranges/F19.3-internal-ranges.md)).
+  ([F19.1](../../specs/epics/E11-E20/E19-version-ranges/F19.1-distribution-decision.md)–[F19.3](../../specs/epics/E11-E20/E19-version-ranges/F19.3-internal-ranges.md)).
 
 The cut re-tags every package that depends on commons once, on ranges. After it,
 an additive release of a package needs no release of the packages that depend on
@@ -42,13 +42,13 @@ kiln is [Release 7](../release-7/index.md).
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F18.1 — Templates, generation and state move to commons](../../specs/epics/E18-kiln-extraction/F18.1-template-engine-in-commons.md) | E18 | Closed |
-| [F18.2 — Templated artifacts and plan diffs](../../specs/epics/E18-kiln-extraction/F18.2-templated-artifacts-and-diffs.md) | E18 | Closed |
-| [F18.3 — Fast, complete document reads and writes](../../specs/epics/E18-kiln-extraction/F18.3-document-io.md) | E18 | Closed |
-| [F18.4 — Markdown structure](../../specs/epics/E18-kiln-extraction/F18.4-markdown-structure.md) | E18 | Closed |
-| [F19.1 — How packages find each other by version](../../specs/epics/E19-version-ranges/F19.1-distribution-decision.md) | E19 | Closed |
-| [F19.2 — The package index](../../specs/epics/E19-version-ranges/F19.2-package-index.md) | E19 | Closed |
-| [F19.3 — Internal requirements become ranges](../../specs/epics/E19-version-ranges/F19.3-internal-ranges.md) | E19 | Closed |
+| [F18.1 — Templates, generation and state move to commons](../../specs/epics/E11-E20/E18-kiln-extraction/F18.1-template-engine-in-commons.md) | E18 | Closed |
+| [F18.2 — Templated artifacts and plan diffs](../../specs/epics/E11-E20/E18-kiln-extraction/F18.2-templated-artifacts-and-diffs.md) | E18 | Closed |
+| [F18.3 — Fast, complete document reads and writes](../../specs/epics/E11-E20/E18-kiln-extraction/F18.3-document-io.md) | E18 | Closed |
+| [F18.4 — Markdown structure](../../specs/epics/E11-E20/E18-kiln-extraction/F18.4-markdown-structure.md) | E18 | Closed |
+| [F19.1 — How packages find each other by version](../../specs/epics/E11-E20/E19-version-ranges/F19.1-distribution-decision.md) | E19 | Closed |
+| [F19.2 — The package index](../../specs/epics/E11-E20/E19-version-ranges/F19.2-package-index.md) | E19 | Closed |
+| [F19.3 — Internal requirements become ranges](../../specs/epics/E11-E20/E19-version-ranges/F19.3-internal-ranges.md) | E19 | Closed |
 
 <!-- END derived scope -->
 
@@ -61,7 +61,7 @@ kiln is [Release 7](../release-7/index.md).
 1. **F19.2** after F19.1. Its index first deploys on the cut's push to `main`.
 1. **F19.3 last**, at the cut. It sets every range and re-tags every dependent,
    taking over
-   [F18.5](../../specs/epics/E18-kiln-extraction/F18.5-coherent-pins.md)'s
+   [F18.5](../../specs/epics/E11-E20/E18-kiln-extraction/F18.5-coherent-pins.md)'s
    re-tag.
 
 ## Decisions

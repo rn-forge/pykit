@@ -8,7 +8,7 @@ settled before the merge, and everything that proves them happens after it.
 
 `.github/workflows/ci.yml` names no package; `task ci:plan` reads them from the
 workspace manifests
-([F14.1](../specs/epics/E14-workspace-automation/F14.1-discovered-pipeline.md)).
+([F14.1](../specs/epics/E11-E20/E14-workspace-automation/F14.1-discovered-pipeline.md)).
 The import-boundary check and a `plan` job run first.
 
 `plan` selects the packages whose files changed plus every package that depends
@@ -60,23 +60,23 @@ Three consequences:
   depend on it could be tagged ahead of it. `release` withholds a package with
   a failed check and every selected package that depends on it, and releases
   the rest
-  ([S9.3.2](../specs/epics/E9-release-readiness/F9.3-release-mechanism.md)). A
-  package that was not selected is not re-tagged, and its existing tag still
-  satisfies its dependents' ranges.
+  ([S9.3.2](../specs/epics/E1-E10/E9-release-readiness/F9.3-release-mechanism.md)).
+  A package that was not selected is not re-tagged, and its existing tag
+  still satisfies its dependents' ranges.
 - **CI never proves external resolution.** Every job syncs with
   `--all-packages`, so internal dependencies resolve from the workspace, not
   from their ranges. The install check after tagging is separate
-  ([F9.5](../specs/epics/E9-release-readiness/F9.5-external-installability.md)).
+  ([F9.5](../specs/epics/E1-E10/E9-release-readiness/F9.5-external-installability.md)).
 
 The docs job runs after `release` and builds with `--strict`, so a broken link
 fails the run before deploy
-([F9.2](../specs/epics/E9-release-readiness/F9.2-strict-docs-ci.md)). Before it
-builds the root site, it finds the `<package>-v<version>` tags that point at the
-pushed commit and deploys each package's site with `mike` to `gh-pages` under
-`packages/<package>/<major>.<minor>/`, moving `latest` to it. It then copies
-that tree into the root site's Pages artifact
-([S9.9.4](../specs/epics/E9-release-readiness/F9.9-package-docs.md)). A failed
-docs job leaves the tags in place; rerun the original `main` push run.
+([F9.2](../specs/epics/E1-E10/E9-release-readiness/F9.2-strict-docs-ci.md)).
+Before it builds the root site, it finds the `<package>-v<version>` tags that
+point at the pushed commit and deploys each package's site with `mike` to
+`gh-pages` under `packages/<package>/<major>.<minor>/`, moving `latest` to it.
+It then copies that tree into the root site's Pages artifact
+([S9.9.4](../specs/epics/E1-E10/E9-release-readiness/F9.9-package-docs.md)). A
+failed docs job leaves the tags in place; rerun the original `main` push run.
 
 Packages are served from PyPI only; the Pages site carries documentation and no
 package index.
@@ -96,7 +96,7 @@ hit `429 Too many new projects created` after four projects, still in force 90
 minutes later. The limits cover new projects only, so uploading a version to an
 existing project is unaffected. An empty project has no JSON API page, so check
 it at `https://pypi.org/simple/<name>/`
-([F21.3](../specs/epics/E21-pypi-distribution/F21.3-publish-from-release.md#registering-the-publishers)).
+([F21.3](../specs/epics/E21-E30/E21-pypi-distribution/F21.3-publish-from-release.md#registering-the-publishers)).
 A resumed tag at an older commit is outside that run's automatic
 external-install and docs checks. Verify its published assets and package docs,
 then check its install and import by hand, substituting the package, version and
@@ -134,10 +134,13 @@ fixed forward:
    for a breaking change and patch otherwise.
 1. Move each package's `[Unreleased]` changelog entries under a heading for the
    version being tagged, dated with the merge day.
-1. Run `rn-forge-devops requirements`. A package's ceiling must admit each
-   dependency version this release tags. A breaking release of a dependency
-   needs each dependent to widen its ceiling, after its tests pass on the new
-   version, and to be released with it.
+1. Run `task ci:internal-ranges`. It reads each member's published dependencies
+   (`dependencies` and `optional-dependencies`, never dependency groups) and
+   requires each internal range's floor to admit the member's current version.
+   A ceiling is the member's own choice under [ADR-0004](../adr/ADR-0004.md)
+   and no tool enforces it: a breaking release of a dependency needs each
+   dependent to widen its ceiling, after its tests pass on the new version,
+   and to be released with it.
 1. List the open Dependabot pull requests
    (`gh pr list --author app/dependabot`). Take each update on the release
    branch: apply its requirement floors and its `uv.lock` change there,
@@ -162,11 +165,12 @@ fixed forward:
 
 1. Confirm each tag and GitHub Release exists on the remote.
 1. Check the external install job
-   ([F9.5](../specs/epics/E9-release-readiness/F9.5-external-installability.md))
+   ([F9.5](../specs/epics/E1-E10/E9-release-readiness/F9.5-external-installability.md))
    passed for each new tag.
 1. Check each tagged package's docs at
    `https://rn-forge.github.io/pykit/packages/<package>/latest/` show the new
-   version ([F9.9](../specs/epics/E9-release-readiness/F9.9-package-docs.md)).
+   version
+   ([F9.9](../specs/epics/E1-E10/E9-release-readiness/F9.9-package-docs.md)).
 1. Fill the release's `security.md` with each control's result and evidence.
 1. Record each package's version, tag, commit and install result on the release
    page, and set it to `shipped` with the date once its exit criteria hold.

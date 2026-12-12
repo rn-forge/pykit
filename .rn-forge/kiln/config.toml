@@ -36,7 +36,7 @@ lifecycle = false
 # A kiln release tag, `v<version>`, or a full 40-character commit SHA.
 # `kiln apply` pins the dev dependency, the `uvx` commands and the CI install
 # to it. A branch name is refused.
-ref = "b1cb7bc213af96cce81da496308b15502014aa54"
+ref = "81bf73c1b2817f9b3428a8e7fbadaffaab5e10d3"
 
 # The branch `ref`'s commit was taken from, for `kiln upgrade --pin-only` to move on from.
 # Only with a SHA `ref`.
@@ -57,7 +57,6 @@ packages = [
     "packages/rn-forge-sqlalchemy",
     "packages/rn-forge-tooling",
     "packages/rn-forge-web",
-    "packages/rn-forge-devops",
     "packages/rn-forge-data",
     "packages/rn-forge-auth",
 ]
@@ -66,9 +65,7 @@ packages = [
 # replaces, such as one process adapter. `kiln apply` renders each into ruff's
 # per-file ignores for TID251.
 # Default: [].
-raw_imports = [
-    "packages/rn-forge-devops/src/rn_forge/devops/requirements.py",
-]
+raw_imports = []
 
 # Who writes the workspace's `.importlinter`: `kiln` renders it, `own`
 # leaves it to the repository. Changing it adds or stops managing the file on
@@ -89,7 +86,6 @@ import_contracts = "own"
 "packages/rn-forge-sqlalchemy" = "rn_forge.sqlalchemy"
 "packages/rn-forge-tooling" = "rn_forge.tooling"
 "packages/rn-forge-web" = "rn_forge.web"
-"packages/rn-forge-devops" = "rn_forge.devops"
 "packages/rn-forge-data" = "rn_forge.data"
 "packages/rn-forge-auth" = "rn_forge.auth"
 
@@ -148,7 +144,7 @@ sonar = true
 # `none` has no release job. Changing it rewrites the release workflow on
 # `kiln apply`.
 # One of: "tag-exists", "pypi", "nx-dispatch", "npm", "none".
-# Default: `tag-exists`; `nx-dispatch` for `node-lib`.
+# Default: `tag-exists`; `nx-dispatch` for `node-lib`; `none` for `docs-site`.
 release = "pypi"
 
 # When CI runs `kiln doctor --full`: on pushes to the default branch and on

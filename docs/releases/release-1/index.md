@@ -15,11 +15,11 @@ are single-package tags for `rn-forge-commons` and `rn-forge-django`, up to
 ## Entry criteria
 
 - The owner approves the scope below;
-  [F9.4](../../specs/epics/E9-release-readiness/F9.4-batch-scope.md) selected
-  all seven packages and left F6.1 and F6.2 out.
+  [F9.4](../../specs/epics/E1-E10/E9-release-readiness/F9.4-batch-scope.md)
+  selected all seven packages and left F6.1 and F6.2 out.
 - Until the tag cut, pykit stays installable outside the workspace through
   branch pins
-  ([F9.7](../../specs/epics/E9-release-readiness/F9.7-interim-branch-pins.md),
+  ([F9.7](../../specs/epics/E1-E10/E9-release-readiness/F9.7-interim-branch-pins.md),
   [ADR-0004](../../adr/ADR-0004.md)).
 
 ## Scope
@@ -28,15 +28,15 @@ are single-package tags for `rn-forge-commons` and `rn-forge-django`, up to
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F9.1 — Add SQLAlchemy CI coverage](../../specs/epics/E9-release-readiness/F9.1-sqlalchemy-ci.md) | E9 | Closed |
-| [F9.2 — Build documentation strictly in CI](../../specs/epics/E9-release-readiness/F9.2-strict-docs-ci.md) | E9 | Closed |
-| [F9.3 — Record the release mechanism](../../specs/epics/E9-release-readiness/F9.3-release-mechanism.md) | E9 | Closed |
-| [F9.4 — Select release-1's scope](../../specs/epics/E9-release-readiness/F9.4-batch-scope.md) | E9 | Closed |
-| [F9.5 — Prove external installability](../../specs/epics/E9-release-readiness/F9.5-external-installability.md) | E9 | Closed |
-| [F9.6 — Cut package tags](../../specs/epics/E9-release-readiness/F9.6-tag-cut.md) | E9 | Closed |
-| [F9.7 — Interim branch pins](../../specs/epics/E9-release-readiness/F9.7-interim-branch-pins.md) | E9 | Closed |
-| [F9.8 — Accept packages in scaffolded applications](../../specs/epics/E9-release-readiness/F9.8-scaffolded-acceptance.md) | E9 | Closed |
-| [F9.9 — Publish each package's documentation](../../specs/epics/E9-release-readiness/F9.9-package-docs.md) | E9 | Closed |
+| [F9.1 — Add SQLAlchemy CI coverage](../../specs/epics/E1-E10/E9-release-readiness/F9.1-sqlalchemy-ci.md) | E9 | Closed |
+| [F9.2 — Build documentation strictly in CI](../../specs/epics/E1-E10/E9-release-readiness/F9.2-strict-docs-ci.md) | E9 | Closed |
+| [F9.3 — Record the release mechanism](../../specs/epics/E1-E10/E9-release-readiness/F9.3-release-mechanism.md) | E9 | Closed |
+| [F9.4 — Select release-1's scope](../../specs/epics/E1-E10/E9-release-readiness/F9.4-batch-scope.md) | E9 | Closed |
+| [F9.5 — Prove external installability](../../specs/epics/E1-E10/E9-release-readiness/F9.5-external-installability.md) | E9 | Closed |
+| [F9.6 — Cut package tags](../../specs/epics/E1-E10/E9-release-readiness/F9.6-tag-cut.md) | E9 | Closed |
+| [F9.7 — Interim branch pins](../../specs/epics/E1-E10/E9-release-readiness/F9.7-interim-branch-pins.md) | E9 | Closed |
+| [F9.8 — Accept packages in scaffolded applications](../../specs/epics/E1-E10/E9-release-readiness/F9.8-scaffolded-acceptance.md) | E9 | Closed |
+| [F9.9 — Publish each package's documentation](../../specs/epics/E1-E10/E9-release-readiness/F9.9-package-docs.md) | E9 | Closed |
 
 <!-- END derived scope -->
 
@@ -47,12 +47,12 @@ the story taxonomy.
 
 | Epic | Delivered | Implemented |
 | -- | -- | -- |
-| [E1 — Foundation and boundaries](../../specs/epics/E1-foundation-and-boundaries/index.md) | Commons runtime foundation; the `rn-forge-cli`/`rn-forge-tooling` split | 2026-09-09 to 2026-09-16 |
-| [E2 — HTTP contract](../../specs/epics/E2-http-contract/index.md) | The framework-neutral HTTP contract in `rn-forge-web` | 2026-09-12 to 2026-09-22 |
-| [E3 — Framework adapters](../../specs/epics/E3-framework-adapters/index.md) | Django and FastAPI bindings of the web contract; the FastAPI application layer | 2026-09-12 to 2026-09-22 |
-| [E4 — Standards re-baseline](../../specs/epics/E4-standards-rebaseline/index.md) | Standards and native-framework decisions across web, Django, FastAPI and SQLAlchemy | 2026-09-22 to 2026-09-23 |
-| [E5 — Tool lifecycle](../../specs/epics/E5-tool-lifecycle/index.md) | Install, upgrade and doctor lifecycle in `rn-forge-tooling` | 2026-09-14 to 2026-09-22 |
-| [E10 — Documentation refactor](../../specs/epics/E10-documentation-refactor/index.md) | Docs moved from dated plans to architecture, specs, decisions and release pages | 2026-09-24 to 2026-09-26 |
+| [E1 — Foundation and boundaries](../../specs/epics/E1-E10/E1-foundation-and-boundaries/index.md) | Commons runtime foundation; the `rn-forge-cli`/`rn-forge-tooling` split | 2026-09-09 to 2026-09-16 |
+| [E2 — HTTP contract](../../specs/epics/E1-E10/E2-http-contract/index.md) | The framework-neutral HTTP contract in `rn-forge-web` | 2026-09-12 to 2026-09-22 |
+| [E3 — Framework adapters](../../specs/epics/E1-E10/E3-framework-adapters/index.md) | Django and FastAPI bindings of the web contract; the FastAPI application layer | 2026-09-12 to 2026-09-22 |
+| [E4 — Standards re-baseline](../../specs/epics/E1-E10/E4-standards-rebaseline/index.md) | Standards and native-framework decisions across web, Django, FastAPI and SQLAlchemy | 2026-09-22 to 2026-09-23 |
+| [E5 — Tool lifecycle](../../specs/epics/E1-E10/E5-tool-lifecycle/index.md) | Install, upgrade and doctor lifecycle in `rn-forge-tooling` | 2026-09-14 to 2026-09-22 |
+| [E10 — Documentation refactor](../../specs/epics/E1-E10/E10-documentation-refactor/index.md) | Docs moved from dated plans to architecture, specs, decisions and release pages | 2026-09-24 to 2026-09-26 |
 
 ## Decisions
 

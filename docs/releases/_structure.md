@@ -19,8 +19,8 @@
       ID, and its output, refreshed at least at the cut.
     - **Exit criteria**: what must hold for the release to ship. One criterion
       stands on every release: no Dependabot pull request is open against the
-      default branch, or each open one is listed on the release page as
-      deferred, with its reason.
+      default branch, or each open one is listed on the release page under
+      `## Deferred Dependabot pull requests`, with its reason.
     - **Shipped**: once shipped, the release evidence, as a table with one row per
       deliverable (each package, in a library): its version, tag, commit, and
       what was checked.

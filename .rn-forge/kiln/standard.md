@@ -11,9 +11,9 @@ is a kiln ADR; this file states the rule.
   (`packages/rn-forge-commons`, `packages/rn-forge-cli`,
   `packages/rn-forge-django`, `packages/rn-forge-fastapi`,
   `packages/rn-forge-sqlalchemy`, `packages/rn-forge-tooling`,
-  `packages/rn-forge-web`, `packages/rn-forge-devops`,
-  `packages/rn-forge-data`, `packages/rn-forge-auth`), each with its own
-  `src/` layout, per-package test, and a `<package>-v<version>` release tag.
+  `packages/rn-forge-web`, `packages/rn-forge-data`,
+  `packages/rn-forge-auth`), each with its own `src/` layout, per-package
+  test, and a `<package>-v<version>` release tag.
 - **Docs profile:** `mkdocs` — the full area model, a derived nav, and a strict
   site build inside `task validate`.
 - **CI:** GitHub Actions, Sonar on, release to PyPI by trusted publishing, per
@@ -34,10 +34,10 @@ The developer surface for this repo is exactly:
 | `task docs:generate` | Regenerate the docs' derived regions. |
 | `task docs:serve` | Serve the docs site locally with live reload on http://127.0.0.1:8080. |
 | `task format` | Format Python code, TOML, YAML and Markdown prose in place. |
-| `task kiln:apply` | Re-render the generated files from .rn-forge/kiln/config.toml. Pass --dry-run, or --force \<path> to overwrite a drifted file, after `--`. |
+| `task kiln:apply` | Re-render the generated files from .rn-forge/kiln/config.toml with the kiln [kiln] ref pins. On a terminal it asks before overwriting a drifted or conflicting file; pass --force-all, --dry-run or --force \<path> after `--`. |
 | `task kiln:diff` | Show every generated file that differs from a fresh render, writing nothing. Pass paths after `--` to limit it to those files. |
 | `task kiln:pin` | Pin kiln to a branch's newest commit, a tag or a SHA and re-render with it. Pass it after `--`; with none, follow `track`. |
-| `task kiln:upgrade` | Pin kiln to a ref after `--` (or follow `track`), re-resolve config.toml against the new kiln's defaults, apply its standard, move the rn-forge ranges to its pin table and run `task validate`. A failure restores the previous pin, files and locks unless FORCE=1. |
+| `task kiln:upgrade` | Pin kiln to a ref after `--` (or follow `track`), re-resolve config.toml against the new kiln's defaults, apply its standard, move the rn-forge ranges to its pin table and run `task setup`, `task format` and `task validate`. A failure restores the previous pin, files and locks unless FORCE=1. |
 | `task lint` | Every lint — Python, imports, Markdown, TOML and YAML formatting, kiln's checks (generated files, task layout, CI, dependencies, docs), workflow security, dependency vulnerabilities, dependency licences. |
 | `task setup` | Install the project and its dev + docs dependency groups. |
 | `task sonar:local` | Run the coverage tests and scan the checked-out branch on SonarCloud, awaiting the quality gate. Needs SONAR_TOKEN and sonar-scanner on PATH; pass --dry-run after -- to print the commands. |
@@ -170,7 +170,7 @@ breaking release:
 
 ```toml
 dependencies = [
-  "rn-forge-commons>=0.10.6,<0.11",
+  "rn-forge-commons>=0.10.8,<0.11",
 ]
 ```
 
@@ -196,10 +196,16 @@ because `pyproject.toml` is this repository's own. Run
 re-resolves `config.toml` against its own defaults (a key edited here is kept as
 an override, and a config from an older `schema_version` is migrated), applies
 its standard, rewrites every rn-forge range to its pin table, prints the release
-notes in between, and runs `task setup` and `task validate`. It needs a clean
-working tree. A failure restores the previous pin, files and locks;
-`task kiln:upgrade FORCE=1 -- <ref>` keeps an applied upgrade so you can fix
-what `task validate` reports.
+notes in between, and runs `task setup`, `task format` and `task validate`. It
+needs a clean working tree. A failure restores the previous pin, files and
+locks; `task kiln:upgrade FORCE=1 -- <ref>` keeps an applied upgrade so you can
+fix what `task validate` reports.
+
+Use `task kiln:upgrade` to move to a newer kiln. Use `task kiln:pin` to take a
+kiln's files without its floors: to try a kiln fix before you commit to it, to
+go back to an older ref, or while this repository cannot take the floors a new
+kiln raises. It neither validates nor restores, so run `task validate` after it.
+`task kiln:apply` re-renders with the kiln already pinned.
 
 ## 4. The import boundary
 
@@ -345,9 +351,8 @@ A repository-owned workflow is allowed only for a scheduled or non-gating run;
 it keeps its own action pins current through Dependabot, which ignores the
 actions kiln pins.
 
-**Dependabot and releases.** Dependabot pull requests are not merged into a
-branch that publishes. A release absorbs the open Dependabot updates on its
-release branch before the cut, and the repository's release runbook says how.
-Security updates are the exception: they ignore `target-branch` and open against
-the default branch, so they ship as an urgent patch release, not held for the
-next cut.
+**Dependabot and releases.** Dependabot pull requests open against `main` and
+are never merged there, because `main` publishes. A release branch absorbs them
+before the cut, as the rendered `docs/runbooks/releasing.md` says. A security
+update is the exception: it ships in a patch release of its own, not held for
+the next cut.

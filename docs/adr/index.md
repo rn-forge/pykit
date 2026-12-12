@@ -17,13 +17,14 @@ the [spec board](../specs/index.md) tracks work.
 | [ADR-0009: Each package publishes its own versioned docs; the root site browses them all](ADR-0009.md) | Package documentation | accepted |
 | [ADR-0010: Soft delete is a nullable `delete_time` column, in AIP-164's shape](ADR-0010.md) | Soft delete | accepted |
 | [ADR-0011: A part of commons becomes its own package only when it passes three tests, and every package takes adapters the same way](ADR-0011.md) | Package boundaries | accepted |
-| [ADR-0012: CI and release logic ships as the rn-forge-devops package, never as workflow logic or copied scripts](ADR-0012.md) | CI and release automation | accepted |
+| [ADR-0012: CI and release logic ships as the rn-forge-devops package, never as workflow logic or copied scripts](ADR-0012.md) | CI and release automation | deprecated |
 | [ADR-0013: Every caller resolves to an internal account, and authorization is computed on the server per request](ADR-0013.md) | Identity resolution and authorization | accepted |
 | [ADR-0014: Django and FastAPI expose the same auth HTTP surface and security defaults, over whichever library fits each framework](ADR-0014.md) | Auth framework parity | accepted |
 | [ADR-0015: The security baseline is nine named controls, each either failing the build or only reporting, with evidence per release](ADR-0015.md) | Security baseline | accepted |
 | [ADR-0016: AppLogger formats braces on its own records and never replaces the process record factory](ADR-0016.md) | Logging record factories | accepted |
 | [ADR-0017: The rn-forge home is a written contract that every installer implements, and the home owns the shell hookup](ADR-0017.md) | Tool install home | accepted |
 | [ADR-0018: Typed settings wrap pydantic-settings behind a commons extra](ADR-0018.md) | Typed settings | accepted |
+| [ADR-0019: A product keeps everything under its own directory in the home, and uninstall keeps its data](ADR-0019.md) | Tool install home | accepted |
 
 <!-- BEGIN rn-forge kiln -->
 

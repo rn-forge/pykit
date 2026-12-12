@@ -6,7 +6,8 @@ import sys
 from typing import Annotated
 
 import pytest
-from rn_forge.cli import CliApp, CliGroup, ExitCode, Option
+import typer
+from rn_forge.cli import BaseCommand, CliApp, CliGroup, ExitCode, Option
 from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.runtime.console import OutputMode, console
 
@@ -95,3 +96,97 @@ class TestCliGroup:
         capsys.readouterr()
         assert _app().run(["repo"]) == expected
         assert "sync" in capsys.readouterr().out
+
+
+group_log: list[tuple[str, str | None]] = []
+
+
+def _record(order: str, flag: str | None) -> None:
+    group_log.append((order, flag))
+
+
+@repo.command("mark")
+def mark() -> None:
+    _record("sub", None)
+
+
+def _repo_flag(flag: Annotated[str | None, Option("--flag")] = None) -> None:
+    _record("ext", flag)
+
+
+def _repo_with_base(base: BaseCommand) -> None:
+    pass
+
+
+inner = CliApp("inner")
+
+
+@inner.command()
+def sub() -> None:
+    _record("sub", None)
+
+
+@inner.callback()
+def _inner_callback(
+    ctx: typer.Context,
+    quiet: Annotated[bool, Option("--quiet")] = False,
+) -> None:
+    _record("inner", None)
+
+
+gated = CliGroup(help="Gated.")
+
+
+@gated.callback()
+def _gated(value: Annotated[str | None, Option("--flag-x")] = None) -> None:
+    _record("callback", value)
+
+
+@gated.command("sub")
+def gated_sub() -> None:
+    pass
+
+
+def _declared_group(target: str, extend: str) -> CliApp:
+    return CliApp.from_config(
+        {
+            "name": "app",
+            "commands": [{"name": "grp", "target": target, "extend": extend}],
+        }
+    )
+
+
+_M = "rn_forge_cli_test_groups"
+
+
+class TestGroupCallbacksAndExtensions:
+    @pytest.fixture(autouse=True)
+    def clear(self):
+        group_log.clear()
+
+    def test_a_group_callback_translates_markers(self):
+        app = CliApp("app")
+        app.add_typer(gated, name="group")
+        assert app.run(["group", "--flag-x", "1", "sub"]) == ExitCode.OK
+        assert group_log == [("callback", "1")]
+
+    def test_a_group_extension_runs_before_the_command(self):
+        app = _declared_group(f"{_M}:repo", f"{_M}:_repo_flag")
+        assert app.run(["grp", "--flag", "v", "mark"]) == ExitCode.OK
+        assert group_log == [("ext", "v"), ("sub", None)]
+
+    def test_a_group_built_as_an_app_keeps_its_callback_first(self):
+        app = _declared_group(f"{_M}:inner", f"{_M}:_repo_flag")
+        assert app.run(["grp", "--quiet", "--flag", "v", "sub"]) == ExitCode.OK
+        assert group_log == [("inner", None), ("ext", "v"), ("sub", None)]
+
+    def test_building_twice_leaves_the_group_unchanged(self):
+        before = repo.registered_callback
+        for _ in range(2):
+            app = _declared_group(f"{_M}:repo", f"{_M}:_repo_flag")
+            assert app.run(["grp", "--flag", "v", "mark"]) == ExitCode.OK
+        assert repo.registered_callback is before
+
+    def test_a_group_extension_with_a_base_command_is_refused(self):
+        with pytest.raises(AppException, match=r"\[\[cli.commands\]\] grp extend"):
+            _declared_group(f"{_M}:repo", f"{_M}:_repo_with_base")

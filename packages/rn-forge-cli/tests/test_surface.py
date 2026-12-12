@@ -286,3 +286,21 @@ def _commands():
             {"name": "sub", "target": f"{HERE}:nested"},
         ]
     }
+
+
+class TestExtendKeys:
+    def test_extend_loads_on_the_surface_and_on_a_command(self):
+        surface = CliSurface.load(
+            {
+                "name": "demo",
+                "extend": "m:root",
+                "commands": [
+                    {"name": "a", "target": "m:f", "extend": "m:ext"},
+                    {"name": "b", "target": "m:g"},
+                ],
+            }
+        )
+        assert surface.extend == "m:root"
+        assert surface.commands[0].extend == "m:ext"
+        assert surface.commands[1].extend is None
+        assert CliSurface.load({"name": "demo"}).extend is None

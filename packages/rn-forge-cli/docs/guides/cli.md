@@ -84,6 +84,9 @@ the merged result back onto the root context. A caller that only wants to *know*
 the options — a test, or a command driving its own `AppConsole` — stops after
 `from_context`.
 
+Values of a tool's own types travel through `CliState`, not `CliOptions`; see
+[Values across levels](declaring.md#values-across-levels).
+
 `dry_run` and `yes` ride along on the same object, so a command that writes
 anything reads both off the context instead of threading them through.
 

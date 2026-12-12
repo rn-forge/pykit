@@ -5,6 +5,12 @@ Notable changes to `rn-forge-django`, newest first, in the
 
 ## [Unreleased]
 
+## [0.7.6] - 2026-12-09
+
+### Changed
+
+- The `dev` group requires `opentelemetry-sdk>=1.45.3`.
+
 ## [0.7.5] - 2026-12-07
 
 ### Changed

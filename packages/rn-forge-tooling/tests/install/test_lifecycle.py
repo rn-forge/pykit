@@ -72,6 +72,18 @@ class Tool(ToolProduct):
     migrations: list[tuple[str, str]] = field(default_factory=list)
     fail_migration: bool = False
     fail_build: bool = False
+    teardowns: list[tuple[bool, bool]] = field(default_factory=list)
+    teardown_home: ToolHome | None = None
+    refuse_teardown: bool = False
+
+    def teardown(self) -> None:
+        if self.refuse_teardown:
+            raise AppException("cannot remove")
+        if self.teardown_home is not None:
+            seen = self.teardown_home
+            self.teardowns.append(
+                (seen.product_dir.exists(), (seen.root / "bin/tool").is_symlink())
+            )
 
     def build(self, release_root: Path, version_dir: Path) -> None:
         if self.fail_build:
@@ -641,6 +653,45 @@ class TestUninstallAndCleanup:
         assert (result.outcome, result.previous) == ("removed", "1.0.0")
         assert not home.product_dir.exists()
         assert not (home.root / "bin/tool").is_symlink()
+        assert result.kept is None
+
+    def _write_data(self, home):
+        files = {
+            home.product_dir / "config/settings.toml": b"a = 1\n",
+            home.product_dir / "backup/old.txt": b"old\n",
+        }
+        for path, data in files.items():
+            path.parent.mkdir(parents=True)
+            path.write_bytes(data)
+        return files
+
+    def test_uninstall_keeps_the_products_data(self, home, source):
+        install(product(source), home=home)
+        files = self._write_data(home)
+        result = uninstall(product(source), home=home)
+        for path, data in files.items():
+            assert path.read_bytes() == data
+        for owned in (home.versions_dir, home.state_path, home.work_dir):
+            assert not owned.exists()
+        assert not home.current.is_symlink()
+        assert not (home.root / "bin/tool").is_symlink()
+        assert result.outcome == "removed"
+        assert result.kept == str(home.product_dir)
+
+    def test_a_reinstall_finds_the_kept_data(self, home, source):
+        install(product(source), home=home)
+        files = self._write_data(home)
+        uninstall(product(source), home=home)
+        assert install(product(source), home=home).outcome == "installed"
+        for path, data in files.items():
+            assert path.read_bytes() == data
+
+    def test_uninstall_of_only_data_is_not_installed(self, home, source):
+        data = home.product_dir / "config/x"
+        data.parent.mkdir(parents=True)
+        data.write_text("x")
+        assert uninstall(product(source), home=home).outcome == "not-installed"
+        assert data.exists()
 
     def test_uninstall_leaves_the_home_files(self, home, source):
         install(product(source), home=home)
@@ -666,6 +717,28 @@ class TestUninstallAndCleanup:
 
     def test_uninstall_of_nothing(self, home, source):
         assert uninstall(product(source), home=home).outcome == "not-installed"
+
+    def test_uninstall_calls_teardown_once_before_removing_anything(self, home, source):
+        tool = product(source, teardown_home=home)
+        install(tool, home=home)
+        uninstall(tool, home=home)
+        assert tool.teardowns == [(True, True)]
+        assert not home.product_dir.exists()
+
+    def test_uninstall_of_nothing_does_not_call_teardown(self, home, source):
+        tool = product(source, teardown_home=home)
+        assert uninstall(tool, home=home).outcome == "not-installed"
+        assert tool.teardowns == []
+
+    def test_a_refusing_teardown_removes_nothing(self, home, source):
+        install(product(source), home=home)
+        with pytest.raises(AppException, match="cannot remove"):
+            uninstall(product(source, refuse_teardown=True), home=home)
+        assert home.product_dir.exists()
+        assert (home.root / "bin/tool").is_symlink()
+
+    def test_the_default_teardown_does_nothing(self, home, source):
+        assert ToolProduct(name="tool", version="1.0.0").teardown() is None
 
     def test_cleanup_keeps_only_the_active_version(self, home, source):
         install(product(source), home=home)

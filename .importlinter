@@ -30,7 +30,6 @@ root_packages =
     rn_forge.sqlalchemy
     rn_forge.tooling
     rn_forge.web
-    rn_forge.devops
     rn_forge.data
     rn_forge.auth
 ; None of the forbidden packages are installed here. grimp only reaches an
@@ -62,12 +61,10 @@ include_external_packages = True
 #      framework packages layer on top of it (web plan alignment §2).
 #   6. `rn_forge.sqlalchemy` sits beside the framework packages: it imports
 #      neither of them nor either framework.
-#   7. `rn_forge.devops` is release tooling with no rn-forge dependency: it imports
-#      no other `rn_forge` package (ADR-0012).
-#   8. `rn_forge.data` is a sibling of web over commons, and its core never
+#   7. `rn_forge.data` is a sibling of web over commons, and its core never
 #      imports the `rn_forge.data.pandas` adapter (ADR-0011). The contract
 #      names the core module, not the package that contains the adapter.
-#   9. `rn_forge.auth` layers over web, and its core never imports the
+#   8. `rn_forge.auth` layers over web, and its core never imports the
 #      `rn_forge.auth.oidc`, `rn_forge.auth.redis` and `rn_forge.auth.testing` adapters (ADR-0011).
 #
 # There are deliberately no compatibility re-exports in any direction; a shim
@@ -208,20 +205,6 @@ forbidden_modules =
     starlette
     django
     rest_framework
-
-[importlinter:contract:devops-has-no-rn-forge-dependency]
-name = rn_forge.devops never imports another rn_forge package
-type = forbidden
-source_modules =
-    rn_forge.devops
-forbidden_modules =
-    rn_forge.commons
-    rn_forge.cli
-    rn_forge.tooling
-    rn_forge.django
-    rn_forge.fastapi
-    rn_forge.web
-    rn_forge.sqlalchemy
 
 [importlinter:contract:data-core-has-no-adapter]
 name = rn_forge.data's core modules never import the pandas adapter

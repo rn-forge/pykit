@@ -16,8 +16,8 @@ version: "3"
 # under a `<package>-v<version>` tag; a developer passes none and gets all of them.
 
 vars:
-  PACKAGE_DIRS: packages/rn-forge-commons packages/rn-forge-cli packages/rn-forge-django packages/rn-forge-fastapi packages/rn-forge-sqlalchemy packages/rn-forge-tooling packages/rn-forge-web packages/rn-forge-devops packages/rn-forge-data packages/rn-forge-auth
-  PACKAGES: rn-forge-commons rn-forge-cli rn-forge-django rn-forge-fastapi rn-forge-sqlalchemy rn-forge-tooling rn-forge-web rn-forge-devops rn-forge-data rn-forge-auth
+  PACKAGE_DIRS: packages/rn-forge-commons packages/rn-forge-cli packages/rn-forge-django packages/rn-forge-fastapi packages/rn-forge-sqlalchemy packages/rn-forge-tooling packages/rn-forge-web packages/rn-forge-data packages/rn-forge-auth
+  PACKAGES: rn-forge-commons rn-forge-cli rn-forge-django rn-forge-fastapi rn-forge-sqlalchemy rn-forge-tooling rn-forge-web rn-forge-data rn-forge-auth
 
 tasks:
   install:
@@ -73,7 +73,6 @@ tasks:
         --ignore 'rn-forge-cli'
         --ignore 'rn-forge-commons'
         --ignore 'rn-forge-data'
-        --ignore 'rn-forge-devops'
         --ignore 'rn-forge-django'
         --ignore 'rn-forge-fastapi'
         --ignore 'rn-forge-sqlalchemy'

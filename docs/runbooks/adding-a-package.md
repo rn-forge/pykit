@@ -35,17 +35,18 @@ setup.
 1. Add the package to the root MkDocs includes and reader entry points. Build
    its standalone site and the combined site with strict link checking.
 1. CI picks the member up from the workspace
-   ([F14.1](../specs/epics/E14-workspace-automation/F14.1-discovered-pipeline.md));
+   ([F14.1](../specs/epics/E11-E20/E14-workspace-automation/F14.1-discovered-pipeline.md));
    the workflow needs no edit. If the package has PostgreSQL tests or extras
    that need an isolated install check, declare them in its
    `[tool.workspace-ci]` tables, as `rn-forge-django` does. The docs job
    publishes the package's versioned site when its first tag is cut
-   ([F9.9](../specs/epics/E9-release-readiness/F9.9-package-docs.md)).
+   ([F9.9](../specs/epics/E1-E10/E9-release-readiness/F9.9-package-docs.md)).
 1. Validate the new package's tests, lint, types, import contracts and
    documentation. A local workspace build does not show that the package
    installs outside the workspace; a release proves that
    ([releasing packages](releasing-packages.md)).
 
 If applications will install the package, add a scaffolded-application test for
-it, as [F9.8](../specs/epics/E9-release-readiness/F9.8-scaffolded-acceptance.md)
+it, as
+[F9.8](../specs/epics/E1-E10/E9-release-readiness/F9.8-scaffolded-acceptance.md)
 does for the existing packages ([ADR-0008](../adr/ADR-0008.md)).

@@ -13,6 +13,8 @@ from typing import Any, Self
 import typer
 from rich.errors import StyleSyntaxError
 from rich.style import Style
+from rn_forge.cli.extend import extend as extend_command
+from rn_forge.cli.extend import takes_base_command
 from rn_forge.cli.options import (
     CliOptions,
     JsonOption,
@@ -169,6 +171,26 @@ def run(app: typer.Typer, args: Sequence[str] | None = None, **kwargs: Any) -> i
         console.set_mode(prior)
 
 
+def _no_callback() -> None:
+    pass
+
+
+def _load_extension(key: str, path: str) -> Callable[..., Any]:
+    """Import the extension function *path* names, reporting it under *key*."""
+    try:
+        function = AppUtils.import_string(path)
+    except Exception as error:
+        raise AppException("Cannot import {} {!r}: {}", key, path, error) from error
+    if not callable(function):
+        raise AppException("{} {!r} is not callable", key, path)
+    return function
+
+
+def _refuse_base_command(key: str, name: str, function: Callable[..., Any]) -> None:
+    if takes_base_command(function):
+        raise AppException("{} {!r} cannot take a BaseCommand parameter", key, name)
+
+
 class CliGroup(typer.Typer):
     """Subcommand group that needs no ``typer`` import.
 
@@ -180,8 +202,9 @@ class CliGroup(typer.Typer):
         @repo_app.command("sync")
         def repo_sync(path: Path | None = None) -> None: ...
 
-    It has no callback, so the root application's options and exit-code mapping
-    apply to its commands. ``Option`` and ``Argument`` markers work on them.
+    The root application's options and exit-code mapping apply to its commands.
+    ``Option`` and ``Argument`` markers work on its commands and on a callback
+    registered with :meth:`callback`.
     """
 
     def __init__(self, help: str | None = None, **typer_kwargs: Any) -> None:
@@ -217,6 +240,23 @@ class CliGroup(typer.Typer):
 
         return decorator
 
+    def callback[F: Callable[..., Any]](self, **kwargs: Any) -> Callable[[F], F]:
+        """Register the group's callback, translating ``Option``/``Argument`` markers.
+
+        Takes the arguments of :meth:`typer.Typer.callback` and returns the
+        decorated function unchanged.
+
+        Raises:
+            AppException: A parameter carries more than one declaration.
+        """
+        register = super().callback(**kwargs)
+
+        def decorator(func: F) -> F:
+            register(translate(func))
+            return func
+
+        return decorator
+
 
 class CliApp(CliGroup):
     """Typer application with standard logging, output, and exit handling.
@@ -243,6 +283,7 @@ class CliApp(CliGroup):
         *,
         default_log_level: LogLevel = LogLevel.VERBOSE,
         version: str | None = None,
+        extend: Callable[..., Any] | None = None,
         **typer_kwargs: Any,
     ) -> None:
         """Initialize the application and register its root callback.
@@ -257,11 +298,17 @@ class CliApp(CliGroup):
             default_log_level: Default value for ``--log-level``.
             version: The version ``--version`` prints as ``<name> <version>``.
                 Without one the app has no ``--version`` option.
+            extend: A function whose ``Option`` parameters become extra root
+                options. It runs after the standard root setup on every
+                invocation, so :meth:`CliOptions.current` already holds the
+                root flags. It cannot take a ``BaseCommand`` parameter.
             **typer_kwargs: Forwarded to the :class:`typer.Typer` constructor.
         """
         typer_kwargs.setdefault("no_args_is_help", True)
         typer_kwargs.setdefault("pretty_exceptions_show_locals", False)
         super().__init__(name=name, help=help, **typer_kwargs)
+        if extend is not None:
+            _refuse_base_command("extend", extend.__name__, extend)
         self._logger_name = name.replace(" ", "_").lower()
 
         def _root(
@@ -290,8 +337,11 @@ class CliApp(CliGroup):
                 force_reconfigure=explicit,
             )
 
+        def register(root: Callable[..., Any]) -> None:
+            self.callback()(root if extend is None else extend_command(root, extend))
+
         if version is None:
-            self.callback()(_root)
+            register(_root)
             return
 
         def _show_version(requested: bool) -> None:
@@ -302,7 +352,6 @@ class CliApp(CliGroup):
         # A default-value Option, not Annotated: with postponed annotations the
         # local `_show_version` would not resolve. Eager, so it runs before the
         # command is resolved and before `_root`.
-        @self.callback()
         def _root_with_version(
             ctx: typer.Context,
             log_level: LogLevelOption = default_log_level,
@@ -319,6 +368,8 @@ class CliApp(CliGroup):
             ),
         ) -> None:
             _root(ctx, log_level, log_file, quiet, json_output, no_color)
+
+        register(_root_with_version)
 
     @classmethod
     def from_config(
@@ -359,6 +410,11 @@ class CliApp(CliGroup):
                 raise AppException(
                     "Distribution {!r} is not installed", surface.distribution
                 ) from error
+        if surface.extend is not None:
+            key = f"[{SURFACE_KEY}] extend"
+            root_extension = _load_extension(key, surface.extend)
+            _refuse_base_command(key, surface.extend, root_extension)
+            typer_kwargs["extend"] = root_extension
         app = cls(
             surface.name,
             _escape_markup(surface.help) if surface.help else surface.help,
@@ -397,8 +453,23 @@ class CliApp(CliGroup):
             elif callable(target):
                 text = _strip_sections(inspect.getdoc(target) or "")
         help_text = _escape_markup(text) if text else None
+        key = f"[[{SURFACE_KEY}.commands]] {command.name} extend"
+        extension = (
+            None if command.extend is None else _load_extension(key, command.extend)
+        )
         if isinstance(target, typer.Typer):
-            self.add_typer(target, name=command.name, help=help_text)
+            if extension is None:
+                self.add_typer(target, name=command.name, help=help_text)
+                return
+            _refuse_base_command(key, str(command.extend), extension)
+            own = target.registered_callback
+            base = own.callback if own is not None and own.callback else _no_callback
+            self.add_typer(
+                target,
+                name=command.name,
+                help=help_text,
+                callback=extend_command(base, extension),
+            )
             return
         if not callable(target):
             raise AppException(
@@ -406,6 +477,8 @@ class CliApp(CliGroup):
                 command.name,
                 command.target,
             )
+        if extension is not None:
+            target = extend_command(target, extension)
         self.command(name=command.name, help=help_text)(target)
 
     def run(self, args: Sequence[str] | None = None, **kwargs: Any) -> int:

@@ -24,10 +24,10 @@ resolved with local feedback and correct branch attribution.
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F14.1 — Discovered pipeline](../../specs/epics/E14-workspace-automation/F14.1-discovered-pipeline.md) | E14 | Closed |
-| [F14.2 — Pipeline hardening](../../specs/epics/E14-workspace-automation/F14.2-pipeline-hardening.md) | E14 | Closed |
-| [F14.3 — Generated board](../../specs/epics/E14-workspace-automation/F14.3-generated-board.md) | E14 | Closed |
-| [F14.4 — Sonar remediation and analysis targeting](../../specs/epics/E14-workspace-automation/F14.4-sonar-remediation.md) | E14 | Closed |
+| [F14.1 — Discovered pipeline](../../specs/epics/E11-E20/E14-workspace-automation/F14.1-discovered-pipeline.md) | E14 | Closed |
+| [F14.2 — Pipeline hardening](../../specs/epics/E11-E20/E14-workspace-automation/F14.2-pipeline-hardening.md) | E14 | Closed |
+| [F14.3 — Generated board](../../specs/epics/E11-E20/E14-workspace-automation/F14.3-generated-board.md) | E14 | Closed |
+| [F14.4 — Sonar remediation and analysis targeting](../../specs/epics/E11-E20/E14-workspace-automation/F14.4-sonar-remediation.md) | E14 | Closed |
 
 <!-- END derived scope -->
 

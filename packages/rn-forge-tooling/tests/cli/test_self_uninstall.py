@@ -2,13 +2,21 @@
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import subprocess
+import sys
 import tarfile
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import pytest
+from rn_forge.cli import ExitCode
+from rn_forge.commons.exceptions import AppException
+from rn_forge.commons.runtime.console import console
+from rn_forge.tooling.cli.lifecycle import build_tool_app
+from rn_forge.tooling.install import Link, ToolProduct
 
 PYPROJECT = """\
 [project]
@@ -140,3 +148,69 @@ def test_self_uninstall_with_json_output(golden_tool):
     assert "Traceback" not in result.stderr
     assert "ModuleNotFoundError" not in result.stderr
     assert not (home / "golden-tool").exists()
+
+
+@dataclass(frozen=True)
+class TeardownTool(ToolProduct):
+    calls: list[str] = field(default_factory=list)
+    refuse: bool = False
+
+    def artifacts(self):
+        return (Link("bin/golden-tool", "bin/golden-tool"),)
+
+    def teardown(self) -> None:
+        self.calls.append("teardown")
+        if self.refuse:
+            raise AppException("cannot remove")
+
+
+TEARDOWN_MODULE = "rn_forge_tooling_test_self_uninstall"
+sys.modules.setdefault(TEARDOWN_MODULE, sys.modules[__name__])
+
+
+def _installed_app(monkeypatch, tmp_path: Path, **fields):
+    monkeypatch.setenv("RNF_HOME", str(tmp_path / "home"))
+    tool = TeardownTool(
+        name="golden-tool", version="1.0.0", repo="rn-forge/golden-tool", **fields
+    )
+    monkeypatch.setattr(sys.modules[__name__], "TEARDOWN_PRODUCT", tool, raising=False)
+    app = build_tool_app(
+        {
+            "cli": {"name": "golden-tool"},
+            "lifecycle": {"product": f"{TEARDOWN_MODULE}:TEARDOWN_PRODUCT"},
+        }
+    )
+    archive = tmp_path / "golden-tool-1.0.0.tar.gz"
+    payload = b"#!/bin/sh\n"
+    with tarfile.open(archive, "w:gz") as tar:
+        info = tarfile.TarInfo("golden-tool-1.0.0/bin/golden-tool")
+        info.size = len(payload)
+        tar.addfile(info, io.BytesIO(payload))
+    install = ["self", "install", "--archive", str(archive), "--version", "1.0.0"]
+    assert app.run(install) == ExitCode.OK
+    return app, tool
+
+
+def test_a_refusing_teardown_fails_the_uninstall_and_keeps_the_product(
+    monkeypatch, tmp_path
+):
+    mode = console.mode
+    try:
+        app, tool = _installed_app(monkeypatch, tmp_path, refuse=True)
+        assert app.run(["self", "uninstall", "--yes"]) == ExitCode.FAILURE
+        assert tool.calls == ["teardown"]
+        assert (tmp_path / "home/golden-tool").exists()
+    finally:
+        console.set_mode(mode)
+
+
+def test_a_declined_uninstall_does_not_call_teardown(monkeypatch, tmp_path):
+    mode = console.mode
+    try:
+        app, tool = _installed_app(monkeypatch, tmp_path)
+        monkeypatch.setattr(console, "confirm", lambda *args, **kwargs: False)
+        assert app.run(["self", "uninstall"]) == ExitCode.INTERRUPTED
+        assert tool.calls == []
+        assert (tmp_path / "home/golden-tool").exists()
+    finally:
+        console.set_mode(mode)

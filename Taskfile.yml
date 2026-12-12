@@ -22,8 +22,8 @@ env:
 # this file alone. go-task passes these to each included file; a namespace file
 # that declared its own would shadow them.
 vars:
-  KILN: 'uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@b1cb7bc213af96cce81da496308b15502014aa54" kiln'
-  DEVOPS: 'uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@b1cb7bc213af96cce81da496308b15502014aa54" kiln-devops'
+  KILN: 'uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@81bf73c1b2817f9b3428a8e7fbadaffaab5e10d3" kiln'
+  DEVOPS: 'uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@81bf73c1b2817f9b3428a8e7fbadaffaab5e10d3" kiln-devops'
 
 includes:
   quality: tasks/quality.yml

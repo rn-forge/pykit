@@ -65,6 +65,21 @@ PRODUCT = GoldenTool(name="golden-tool", version=__version__, repo="rn-forge/gol
 | `preflight()` | nothing | refuse an install before it writes anything |
 | `build(release_root, version_dir)` | copy the tree | build an environment in place |
 | `migrate(frm, to)` | nothing | move state between versions |
+| `teardown()` | nothing | remove what the tool keeps outside its home |
+
+`uninstall` calls `teardown()` after the confirmation and before it removes any
+link or directory. Raise `AppException` from it to refuse the uninstall; nothing
+is removed. For example, a tool that keeps a file under `~/.config/golden-tool`:
+
+```python
+class GoldenTool(ToolProduct):
+    def teardown(self) -> None:
+        (Path.home() / ".config" / "golden-tool" / "token").unlink(missing_ok=True)
+```
+
+This is a hook and not an extension because an extension runs before the verb's
+confirmation or after its action, never between, and after `uninstall` the
+tool's own environment is gone.
 
 Return an `info` finding from a passing check rather than nothing, so `doctor`
 shows that the check ran.
@@ -173,12 +188,15 @@ If restoring a displaced version fails, it survives in a unique transaction
 directory under `$RNF_HOME/<product>/.work`, at the reported path. `cleanup`
 keeps that directory and warns with its path; later installs leave it alone.
 Recover the previous version by hand, then remove the retained directory.
-`uninstall` still removes the whole product directory, including retained
-versions. For interruptions, the retained path is logged at error level.
+`uninstall` removes the versions, `current`, `state.json` and `.work`, including
+retained versions, and keeps the product's own files. For interruptions, the
+retained path is logged at error level.
 
 Other verbs:
 
 - `uninstall` and `cleanup` never touch `env.sh`.
+- `uninstall` keeps a product's data under `<product>/` and names that path in
+  its output.
 - `uninstall` does not assume the install ever completed.
 - `uninstall` removes a link only if it still points where the install put it.
 - A regular file standing where a link should go aborts the install instead of
@@ -236,6 +254,8 @@ app = build_tool_app(Path(__file__).parent / "cli.toml")
 | `product` | import path of the `ToolProduct` |
 | `verbs` | any of `install`, `upgrade`, `uninstall`, `cleanup`, `status`, `doctor` |
 | `namespace` | optional sub-command group the verbs are mounted under; default `self` |
+| `commands` | optional `[lifecycle.commands.<name>]` tables that extend a verb or add a command; see below |
+| `extend` | optional import path of a function whose options go on the lifecycle group and which runs before any verb; see below |
 
 `build_tool_app` always mounts the verbs as a group under the namespace, `self`
 unless declared: `golden-tool self doctor`, the same shape as `uv self update`
@@ -250,3 +270,89 @@ namespace, or an unimportable product raises before the application is built.
 `CliApp.from_surface`, then adds the verbs with `CliApp.add_typer`. A repository
 that declares `[lifecycle]` depends on `rn-forge-tooling`; one that only needs
 `[cli]` uses `CliApp.from_config` and does not.
+
+## Extending a verb
+
+A tool adds its own options to a verb, or a command of its own beside the verbs,
+with a `[lifecycle.commands.<name>]` table. Each entry holds exactly one of
+`extend` and `target`, an import path to a function:
+
+```toml
+[lifecycle.commands.install]
+extend = "golden_tool.lifecycle:install"
+
+[lifecycle.commands.repair]
+target = "golden_tool.lifecycle:repair"
+```
+
+An `extend` function adds options to `self install` and runs after the install
+has run and printed its record. It imports nothing from `typer`:
+
+```python
+from typing import Annotated
+
+from rn_forge.cli import Option
+
+
+def install(
+    source: Annotated[str | None, Option("--source", help="Where from.")] = None,
+) -> None:
+    """Record where the tool's files came from."""
+    if source:
+        record_source(source)
+```
+
+To act around the install, take a `BaseCommand`. Calling it runs the install and
+returns its `InstallResult`; what the function returns is printed instead:
+
+```python
+import dataclasses
+
+from rn_forge.cli import BaseCommand
+from rn_forge.tooling.install.lifecycle import InstallResult
+
+
+def install(base: BaseCommand) -> InstallResult:
+    """Install, then add a hint."""
+    result = base()
+    return dataclasses.replace(result, hint="Run golden-tool self doctor.")
+```
+
+A `target` function becomes `self repair`, listed after the verbs, with its
+docstring (up to the first `Args:` or `Returns:` line) as its help.
+
+The build raises, naming `[lifecycle.commands.<name>]`, when:
+
+- `target` names a verb, or `extend` names something that is not a verb;
+- an entry holds both keys, or neither;
+- an entry extends a verb that `verbs` leaves out;
+- a path cannot be imported, or does not name a callable.
+
+`[lifecycle] extend` does the same for the group itself: a plain function whose
+options become options of `self`, run before the verb, as in
+`golden-tool self --flag v status`. It imports nothing from `typer` and cannot
+take a `BaseCommand`, since the group has nothing to run. To hand a value to a
+verb, store it with `rn_forge.cli.CliState`.
+
+```toml
+[lifecycle]
+product = "golden_tool.product:PRODUCT"
+extend = "golden_tool.lifecycle:group"
+```
+
+```python
+from typing import Annotated
+
+from rn_forge.cli import Option
+
+
+def group(
+    flag: Annotated[str | None, Option("--flag", help="A group option.")] = None,
+) -> None:
+    """Record the flag before any verb runs."""
+    if flag:
+        record_flag(flag)
+```
+
+A step that belongs inside `uninstall`, between its confirmation and the
+removal, is the product's `teardown`, not an extension.

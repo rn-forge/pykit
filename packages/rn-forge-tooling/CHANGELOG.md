@@ -5,6 +5,34 @@ Notable changes to `rn-forge-tooling`, newest first, in the
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-09
+
+### Added
+
+- `rnf_home` takes the environment mapping it resolves against, expanding a
+  leading `~` with that mapping's `HOME`.
+- `[lifecycle.commands]`, which adds a tool's options to a lifecycle verb or a
+  command of its own beside the verbs.
+- `[lifecycle] extend`, which adds a tool's options to the lifecycle group.
+- `ToolProduct.teardown`, which `uninstall` calls before it removes anything,
+  for what a tool keeps outside its home.
+- `approve_blocking` takes `entries`, so `d` shows the keys a keys artifact
+  drops.
+
+### Changed
+
+- The lifecycle verbs return their results and print them through renderers.
+  `rn-forge-tooling` needs `rn-forge-cli` 0.2.7.
+- `uninstall` keeps a product's own files under its directory in the home and
+  reports their path; it removes only what the installer put there.
+- `ToolHome` refuses the product names `bin`, `completions` and `env.sh`, which
+  the home uses itself.
+
+### Fixed
+
+- The prompt and the `--force-all` line name a deletion or removal instead of
+  `Overwrite`; `d` says when there is no diff to show.
+
 ## [0.5.2] - 2026-12-08
 
 ### Added

@@ -29,14 +29,14 @@ partial responses (F12.9).
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F12.1 — `:batchGet` and `:batchUpdate`](../../specs/epics/E12-http-contract-extensions/F12.1-batch-get-update.md) | E12 | Closed |
-| [F12.2 — Soft delete](../../specs/epics/E12-http-contract-extensions/F12.2-soft-delete.md) | E12 | Closed |
-| [F12.3 — Multi-column sorting](../../specs/epics/E12-http-contract-extensions/F12.3-multi-column-sorting.md) | E12 | Closed |
-| [F12.9 — `readMask` partial responses](../../specs/epics/E12-http-contract-extensions/F12.9-read-mask.md) | E12 | Closed |
-| [F12.12 — Django `RequestUtils` name collision](../../specs/epics/E12-http-contract-extensions/F12.12-requestutils-name-collision.md) | E12 | Closed |
-| [F12.14 — JSON Merge Patch](../../specs/epics/E12-http-contract-extensions/F12.14-merge-patch.md) | E12 | Closed |
-| [F12.15 — FastAPI resource operations](../../specs/epics/E12-http-contract-extensions/F12.15-fastapi-resource-operations.md) | E12 | Closed |
-| [F12.16 — Expose `Content-Disposition` to browsers](../../specs/epics/E12-http-contract-extensions/F12.16-expose-content-disposition.md) | E12 | Closed |
+| [F12.1 — `:batchGet` and `:batchUpdate`](../../specs/epics/E11-E20/E12-http-contract-extensions/F12.1-batch-get-update.md) | E12 | Closed |
+| [F12.2 — Soft delete](../../specs/epics/E11-E20/E12-http-contract-extensions/F12.2-soft-delete.md) | E12 | Closed |
+| [F12.3 — Multi-column sorting](../../specs/epics/E11-E20/E12-http-contract-extensions/F12.3-multi-column-sorting.md) | E12 | Closed |
+| [F12.9 — `readMask` partial responses](../../specs/epics/E11-E20/E12-http-contract-extensions/F12.9-read-mask.md) | E12 | Closed |
+| [F12.12 — Django `RequestUtils` name collision](../../specs/epics/E11-E20/E12-http-contract-extensions/F12.12-requestutils-name-collision.md) | E12 | Closed |
+| [F12.14 — JSON Merge Patch](../../specs/epics/E11-E20/E12-http-contract-extensions/F12.14-merge-patch.md) | E12 | Closed |
+| [F12.15 — FastAPI resource operations](../../specs/epics/E11-E20/E12-http-contract-extensions/F12.15-fastapi-resource-operations.md) | E12 | Closed |
+| [F12.16 — Expose `Content-Disposition` to browsers](../../specs/epics/E11-E20/E12-http-contract-extensions/F12.16-expose-content-disposition.md) | E12 | Closed |
 
 <!-- END derived scope -->
 

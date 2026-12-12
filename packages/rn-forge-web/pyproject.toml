@@ -1,6 +1,6 @@
 [project]
 name = "rn-forge-web"
-version = "0.5.1"
+version = "0.5.2"
 description = "Framework-agnostic HTTP/API primitives built on rn-forge-commons"
 readme = "README.md"
 authors = [{ name = "Rohit Narayanan", email = "rohit.nn@gmail.com" }]
@@ -68,7 +68,7 @@ markers = ["unit: fast isolated tests"]
 dev = [
     "assertpy>=2.36.0",
     "opentelemetry-instrumentation-asgi>=0.65b0",
-    "opentelemetry-sdk>=1.44",
+    "opentelemetry-sdk>=1.45.3",
     "pyright>=1.1.411",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.4.1.post1",

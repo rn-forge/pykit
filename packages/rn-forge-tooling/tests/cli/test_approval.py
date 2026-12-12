@@ -12,6 +12,7 @@ from rn_forge.commons.generation import (
     ArtifactKind,
     Change,
     Plan,
+    StateEntry,
 )
 from rn_forge.commons.runtime.console import OutputMode, console
 from rn_forge.tooling.cli.approval import approve_blocking
@@ -97,7 +98,8 @@ def test_approve_blocking_enter_approves_a_missing_file(monkeypatch):
 
 def test_approve_blocking_d_prints_the_diff_and_asks_again(monkeypatch, capsys):
     monkeypatch.setattr(
-        "rn_forge.commons.generation.diff", lambda root, change: "-old\n+new\n"
+        "rn_forge.commons.generation.diff",
+        lambda root, change, entries=None: "-old\n+new\n",
     )
     plan = Plan(changes=(make_plan().changes[0],))
     prompts = answer_with(monkeypatch, ["d", "y"])
@@ -145,3 +147,83 @@ def test_approve_blocking_ask_false_never_prompts(monkeypatch):
     result = approve_blocking(Path("."), make_plan())
     with pytest.raises(AppException):
         result.check()
+
+
+@pytest.mark.parametrize(
+    "entries",
+    [None, {"a": StateEntry("a.txt", ArtifactKind.MANAGED, "h")}],
+)
+def test_approve_blocking_d_passes_entries(monkeypatch, entries):
+    seen: list[object] = []
+
+    def fake_diff(_root, _change, *, entries=None):
+        seen.append(entries)
+        return "-old\n+new\n"
+
+    monkeypatch.setattr("rn_forge.commons.generation.diff", fake_diff)
+    plan = Plan(changes=(make_plan().changes[0],))
+    answer_with(monkeypatch, ["d", "y"])
+    if entries is None:
+        approve_blocking(Path("."), plan, ask=True)
+    else:
+        approve_blocking(Path("."), plan, ask=True, entries=entries)
+    assert seen == [entries]
+    if entries is not None:
+        assert seen[0] is entries
+
+
+def test_approve_blocking_names_a_delete_intent(monkeypatch, capsys):
+    change = Change(
+        "a", "a.txt", ArtifactKind.MANAGED, Action.DRIFT, intent=Action.DELETE
+    )
+    plan = Plan(changes=(change,))
+    prompts = answer_with(monkeypatch, ["y"])
+    approve_blocking(Path("."), plan, ask=True)
+    assert prompts == [console.escape("Delete a.txt (drift)? [y/N/a/d]")]
+    forbid_prompt(monkeypatch)
+    approve_blocking(Path("."), plan, force_all=True)
+    out = capsys.readouterr().out
+    assert "Deleting a.txt (drift)" in out
+    assert "Overwriting" not in out
+
+
+@pytest.mark.parametrize(
+    ("kind", "path", "wording", "line"),
+    [
+        (
+            ArtifactKind.BLOCK,
+            "a.md",
+            "Remove the block from a.md (drift)? [y/N/a/d]",
+            "Removing the block from a.md (drift)",
+        ),
+        (
+            ArtifactKind.KEYS,
+            "s.json",
+            "Remove the owned keys from s.json (drift)? [y/N/a/d]",
+            "Removing the owned keys from s.json (drift)",
+        ),
+    ],
+)
+def test_approve_blocking_names_a_removal(
+    monkeypatch, capsys, kind, path, wording, line
+):
+    change = Change("k", path, kind, Action.DRIFT, intent=Action.REMOVE)
+    plan = Plan(changes=(change,))
+    prompts = answer_with(monkeypatch, ["y"])
+    approve_blocking(Path("."), plan, ask=True)
+    assert prompts == [console.escape(wording)]
+    forbid_prompt(monkeypatch)
+    approve_blocking(Path("."), plan, force_all=True)
+    assert line in capsys.readouterr().out
+
+
+def test_approve_blocking_d_without_a_diff_says_so(monkeypatch, capsys):
+    monkeypatch.setattr(
+        "rn_forge.commons.generation.diff", lambda root, change, entries=None: ""
+    )
+    plan = Plan(changes=(make_plan().changes[0],))
+    prompts = answer_with(monkeypatch, ["d", "y"])
+    result = approve_blocking(Path("."), plan, ask=True)
+    assert "No diff to show for a.txt" in capsys.readouterr().out
+    assert len(prompts) == 2
+    assert result.changes[0].approved

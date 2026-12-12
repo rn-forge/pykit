@@ -5,15 +5,28 @@ $RNF_HOME/                  default ~/.rn-forge
   env.sh                    owned by the home; written by every installer
   bin/<command>             links, one per command a product puts on PATH
   completions/_<command>    links, one zsh completion script per command
-  <product>/                the product's own; its layout is its business
+  <product>/                one directory per product
+    versions/, current      the installer's
+    state.json              the installer's
+    ...                     the product's data and everything else
 ```
 
 - **Location.** `$RNF_HOME`, or `~/.rn-forge` when that is unset or empty.
+
+- **Top level.** The home holds `env.sh`, `bin/`, `completions/` and one
+  directory per product, and nothing else. `bin`, `completions` and `env.sh`
+  cannot be product names.
 
 - **Ownership.** A product writes only inside `<product>/` and the links it
   declares under `bin/` and `completions/`. It never removes `env.sh`, `bin/`
   or `completions/`, and it removes only links that still point where it put
   them.
+
+- **Inside `<product>/`.** The installer owns `versions/`, `current`,
+  `state.json`, `.work/` and `.lock`; the product owns everything else. A
+  product's data (configuration, state, backups, caches) goes there, never in
+  a top-level directory of its own or one shared with other products.
+  `uninstall` removes what the installer owns and keeps the product's data.
 
 - **Links** point through the product's `current`, so an upgrade or rollback
   never touches them.

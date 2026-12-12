@@ -8,18 +8,18 @@
 
 `rn-forge-commons` closes the gaps that make a consumer import `rich` or
 `subprocess` itself, found in the macsetup review
-([E39](../../specs/epics/E39-consumer-gaps-from-macsetup-review/index.md)): a
-public markup escape on the console, a process runner seam with a test double,
+([E39](../../specs/epics/E31-E40/E39-consumer-gaps-from-macsetup-review/index.md)):
+a public markup escape on the console, a process runner seam with a test double,
 and a guide to both. Each of commons, cli and tooling ships `replaces.toml`, a
 map of the raw imports it replaces, and commons re-exports the library types its
 replacements return
-([E40](../../specs/epics/E40-replacement-map-and-opportunity-skill/index.md)).
+([E40](../../specs/epics/E31-E40/E40-replacement-map-and-opportunity-skill/index.md)).
 `rn-forge-web` gains `ProblemError`, a base for an application's problem
 hierarchy, and camelCases problem extension keys
-([E41](../../specs/epics/E41-application-error-base/index.md)). Long work in a
-local-first application gets an async job runner in commons and an optional
-durable queue in `rn-forge-sqlalchemy`
-([F17.6](../../specs/epics/E17-local-first-web-app-extraction/F17.6-durable-job-queue.md)).
+([E41](../../specs/epics/E41-E50/E41-application-error-base/index.md)). Long
+work in a local-first application gets an async job runner in commons and an
+optional durable queue in `rn-forge-sqlalchemy`
+([F17.6](../../specs/epics/E11-E20/E17-local-first-web-app-extraction/F17.6-durable-job-queue.md)).
 
 [Back to releases](../index.md) ·
 [Release runbook](../../runbooks/releasing-packages.md) ·
@@ -35,14 +35,14 @@ durable queue in `rn-forge-sqlalchemy`
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F17.6 — Durable in-process job queue](../../specs/epics/E17-local-first-web-app-extraction/F17.6-durable-job-queue.md) | E17 | Closed |
-| [F39.1 — Markup escape on the console](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.1-markup-escape-on-the-console.md) | E39 | Closed |
-| [F39.2 — Process runner seam in commons](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.2-process-runner-seam.md) | E39 | Closed |
-| [F39.3 — Consumer guidance](../../specs/epics/E39-consumer-gaps-from-macsetup-review/F39.3-consumer-guidance.md) | E39 | Closed |
-| [F40.1 — Replacement map](../../specs/epics/E40-replacement-map-and-opportunity-skill/F40.1-replacement-map.md) | E40 | Closed |
-| [F40.2 — Type re-exports](../../specs/epics/E40-replacement-map-and-opportunity-skill/F40.2-type-re-exports.md) | E40 | Closed |
-| [F40.3 — Opportunity skill](../../specs/epics/E40-replacement-map-and-opportunity-skill/F40.3-opportunity-skill.md) | E40 | Closed |
-| [F41.1 — Problem error base](../../specs/epics/E41-application-error-base/F41.1-problem-error-base.md) | E41 | Closed |
+| [F17.6 — Durable in-process job queue](../../specs/epics/E11-E20/E17-local-first-web-app-extraction/F17.6-durable-job-queue.md) | E17 | Closed |
+| [F39.1 — Markup escape on the console](../../specs/epics/E31-E40/E39-consumer-gaps-from-macsetup-review/F39.1-markup-escape-on-the-console.md) | E39 | Closed |
+| [F39.2 — Process runner seam in commons](../../specs/epics/E31-E40/E39-consumer-gaps-from-macsetup-review/F39.2-process-runner-seam.md) | E39 | Closed |
+| [F39.3 — Consumer guidance](../../specs/epics/E31-E40/E39-consumer-gaps-from-macsetup-review/F39.3-consumer-guidance.md) | E39 | Closed |
+| [F40.1 — Replacement map](../../specs/epics/E31-E40/E40-replacement-map-and-opportunity-skill/F40.1-replacement-map.md) | E40 | Closed |
+| [F40.2 — Type re-exports](../../specs/epics/E31-E40/E40-replacement-map-and-opportunity-skill/F40.2-type-re-exports.md) | E40 | Closed |
+| [F40.3 — Opportunity skill](../../specs/epics/E31-E40/E40-replacement-map-and-opportunity-skill/F40.3-opportunity-skill.md) | E40 | Closed |
+| [F41.1 — Problem error base](../../specs/epics/E41-E50/E41-application-error-base/F41.1-problem-error-base.md) | E41 | Closed |
 
 <!-- END derived scope -->
 
@@ -55,7 +55,7 @@ durable queue in `rn-forge-sqlalchemy`
 ## Breaking changes
 
 - `rn-forge-web`: problem extension keys are camelCased on the wire
-  ([S41.1.1](../../specs/epics/E41-application-error-base/F41.1-problem-error-base.md#s4111-extension-keys-are-camelcase-on-the-wire)).
+  ([S41.1.1](../../specs/epics/E41-E50/E41-application-error-base/F41.1-problem-error-base.md#s4111-extension-keys-are-camelcase-on-the-wire)).
   An application that publishes snake_case extension keys sees them
   camelCased.
 - `rn-forge-auth`, `rn-forge-django`, `rn-forge-fastapi` and
