@@ -887,6 +887,8 @@ flags over it. <code>apply</code> is not: it rejects the mutually-exclusive
 the merged result back onto the root context. A caller that only wants to <em>know</em>
 the options — a test, or a command driving its own <code>AppConsole</code> — stops after
 <code>from_context</code>.</p>
+<p>Values of a tool's own types travel through <code>CliState</code>, not <code>CliOptions</code>; see
+<a href="declaring.html#values-across-levels">Values across levels</a>.</p>
 <p><code>dry_run</code> and <code>yes</code> ride along on the same object, so a command that writes
 anything reads both off the context instead of threading them through.</p>
 <h2 id="cli-overrides">CLI overrides<a class="headerlink" href="#cli-overrides" title="Permanent link">&para;</a></h2>

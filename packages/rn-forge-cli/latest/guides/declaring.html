@@ -494,6 +494,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#extending-a-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Extending a command
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Extending a command">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#at-the-root-on-a-group-on-a-library-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        At the root, on a group, on a library command
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#values-across-levels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Values across levels
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#refusing-a-flag-combination" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -856,6 +895,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#extending-a-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Extending a command
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Extending a command">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#at-the-root-on-a-group-on-a-library-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        At the root, on a group, on a library command
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#values-across-levels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Values across levels
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#refusing-a-flag-combination" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -975,6 +1053,10 @@ and <code>CliApp</code> supplies the app, the standard options and exit-code han
 <td>the installed distribution whose version <code>--version</code> prints; without it, no <code>--version</code></td>
 </tr>
 <tr>
+<td><code>extend</code></td>
+<td>import path of a function that adds options to the root and runs after the standard root setup on every invocation; see <a href="#extending-a-command">Extending a command</a></td>
+</tr>
+<tr>
 <td><code>commands[].name</code></td>
 <td>the name the command is invoked by</td>
 </tr>
@@ -985,6 +1067,10 @@ and <code>CliApp</code> supplies the app, the standard options and exit-code han
 <tr>
 <td><code>commands[].help</code></td>
 <td>help text, used as written; defaults to the target's docstring, cut before its first section</td>
+</tr>
+<tr>
+<td><code>commands[].extend</code></td>
+<td>import path of a function that adds options to the command, or to the group when the target is a <code>Typer</code></td>
 </tr>
 </tbody>
 </table>
@@ -1040,7 +1126,135 @@ options a second time.</p>
 </code></pre></div>
 
 <p>The root's options and exit codes apply to the group's commands, and <code>Option</code>
-and <code>Argument</code> markers work on them.</p>
+and <code>Argument</code> markers work on them. A <code>CliGroup</code> may also have a callback,
+registered with <code>@repo_app.callback()</code>, whose parameters take the same markers.</p>
+<h2 id="extending-a-command">Extending a command<a class="headerlink" href="#extending-a-command" title="Permanent link">&para;</a></h2>
+<p>A tool adds options and behaviour to a command it did not write with
+<code>extend(base, extension)</code>. The extension is a plain function whose keyword
+parameters, declared with <code>Option</code>, become extra options after the base's own.
+The base's name and help text are kept.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.cli</span><span class="w"> </span><span class="kn">import</span> <span class="n">CliApp</span><span class="p">,</span> <span class="n">Option</span><span class="p">,</span> <span class="n">extend</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">CliApp</span><span class="p">(</span><span class="s2">&quot;demo&quot;</span><span class="p">,</span> <span class="s2">&quot;A demo.&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">note</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Option</span><span class="p">(</span><span class="s2">&quot;--note&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;A note.&quot;</span><span class="p">)]</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;note: </span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+
+<span class="n">app</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="s2">&quot;x&quot;</span><span class="p">)(</span><span class="n">extend</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">note</span><span class="p">))</span>
+</code></pre></div>
+
+<p>Without a <code>BaseCommand</code> parameter the base runs first, its result is rendered,
+and then the extension runs. The extension does not run when the base raises or
+its renderer returns a non-zero exit code.</p>
+<p>An extension that takes a parameter annotated <code>BaseCommand</code> decides when the
+base runs:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.cli</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseCommand</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">note_after</span><span class="p">(</span><span class="n">base</span><span class="p">:</span> <span class="n">BaseCommand</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Option</span><span class="p">(</span><span class="s2">&quot;--note&quot;</span><span class="p">)]</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">base</span><span class="p">(</span><span class="n">force</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># run the base with one input changed</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;note: </span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="s2"> for </span><span class="si">{</span><span class="n">base</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;name&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>base()</code> returns the base's result unrendered, <code>base(name=value)</code> replaces one
+of the base's parameters and <code>base.params</code> is a read-only mapping of the parsed
+base values. A name that is not a base parameter raises <code>AppException</code>. An
+extension may leave <code>base()</code> uncalled; the base's options are still accepted.</p>
+<p>A library command separates its result from its output with <code>@renders(render)</code>:
+the function returns a result and <code>render(result)</code> prints it, as text or JSON. A
+non-zero <code>int</code> from <code>render</code> becomes the exit code after it printed.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.cli</span><span class="w"> </span><span class="kn">import</span> <span class="n">renders</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="n">report</span><span class="p">:</span> <span class="n">Report</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+
+
+<span class="nd">@renders</span><span class="p">(</span><span class="n">show</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">report_command</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;n&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Report</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">Report</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Under a <code>BaseCommand</code> extension the result is rendered once, after the extension
+returns: its returned value, which must be of the type the base returns, or else
+the last <code>base()</code> result.</p>
+<p>An extension cannot remove or change the base's options, take an <code>Argument</code>,
+reuse a base parameter's name or flag, or print another kind of result; <code>extend</code>
+raises <code>AppException</code> naming the parameter at registration.</p>
+<h3 id="at-the-root-on-a-group-on-a-library-command">At the root, on a group, on a library command<a class="headerlink" href="#at-the-root-on-a-group-on-a-library-command" title="Permanent link">&para;</a></h3>
+<p>Each level takes an extension declared in the TOML. The functions are plain and
+import nothing from <code>typer</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.cli</span><span class="w"> </span><span class="kn">import</span> <span class="n">CliOptions</span><span class="p">,</span> <span class="n">Option</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">root</span><span class="p">(</span><span class="n">profile</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Option</span><span class="p">(</span><span class="s2">&quot;--profile&quot;</span><span class="p">)]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Runs after the standard root setup, on every invocation.&quot;&quot;&quot;</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">CliOptions</span><span class="o">.</span><span class="n">current</span><span class="p">()</span><span class="o">.</span><span class="n">json_output</span><span class="p">,</span> <span class="n">profile</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">repo_flag</span><span class="p">(</span><span class="n">flag</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Option</span><span class="p">(</span><span class="s2">&quot;--flag&quot;</span><span class="p">)]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Runs before any command of the group.&quot;&quot;&quot;</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">report_note</span><span class="p">(</span><span class="n">note</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Option</span><span class="p">(</span><span class="s2">&quot;--note&quot;</span><span class="p">)]</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Runs after a command another package provides.&quot;&quot;&quot;</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="k">[cli]</span>
+<span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;demo&quot;</span>
+<span class="n">extend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;demo.cli:root&quot;</span><span class="w">                   </span><span class="c1"># demo --profile p ...</span>
+
+<span class="k">[[cli.commands]]</span>
+<span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;repo&quot;</span>
+<span class="n">target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;demo.commands:repo_app&quot;</span>
+<span class="n">extend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;demo.cli:repo_flag&quot;</span><span class="w">              </span><span class="c1"># demo repo --flag v sync</span>
+
+<span class="k">[[cli.commands]]</span>
+<span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;report&quot;</span>
+<span class="n">target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;some_library.cli:report&quot;</span><span class="w">         </span><span class="c1"># a command another package provides</span>
+<span class="n">extend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;demo.cli:report_note&quot;</span><span class="w">            </span><span class="c1"># demo report --note x</span>
+</code></pre></div>
+
+<p>The root extension runs after the standard setup, so <code>CliOptions.current()</code>
+already holds the root flags. A group extension runs after the group's own
+callback, when it has one, and before the group's commands. Root and group
+extensions cannot take a <code>BaseCommand</code> parameter; the build fails with an
+<code>AppException</code> naming the key. An extension that cannot be imported or is not
+callable fails the build the same way.</p>
+<p>In code, <code>CliApp("demo", extend=fn)</code> does the same for the root, <code>extend</code> does
+it for a command, and <code>CliGroup.callback</code> with markers does it for a group.</p>
+<h3 id="values-across-levels">Values across levels<a class="headerlink" href="#values-across-levels" title="Permanent link">&para;</a></h3>
+<p><code>CliState</code> hands a value of the tool's own type from the root or a group to the
+commands below it, or from a command extension to the base it calls:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.cli</span><span class="w"> </span><span class="kn">import</span> <span class="n">CliState</span><span class="p">,</span> <span class="n">Option</span>
+
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Settings</span><span class="p">:</span>
+    <span class="n">profile</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">root</span><span class="p">(</span><span class="n">profile</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Option</span><span class="p">(</span><span class="s2">&quot;--profile&quot;</span><span class="p">)]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">CliState</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">Settings</span><span class="p">(</span><span class="n">profile</span><span class="o">=</span><span class="n">profile</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sync</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">settings</span> <span class="o">=</span> <span class="n">CliState</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">Settings</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">settings</span><span class="o">.</span><span class="n">profile</span> <span class="k">if</span> <span class="n">settings</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>get</code> returns <code>None</code> when nothing of that exact type was put, and a second <code>put</code>
+of the same type replaces the first. Both raise <code>RuntimeError</code> outside a running
+command. <code>CliOptions</code> keeps the standard flags; <code>CliState</code> holds the tool's own.</p>
 <h2 id="refusing-a-flag-combination">Refusing a flag combination<a class="headerlink" href="#refusing-a-flag-combination" title="Permanent link">&para;</a></h2>
 <p>A command reads the standard flags and refuses a combination without a <code>Context</code>
 or an import from <code>typer</code>. <code>UsageError</code> exits with code 2 and prints the

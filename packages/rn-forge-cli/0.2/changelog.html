@@ -686,6 +686,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#027-2026-12-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.2.7] - 2026-12-10
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.2.7] - 2026-12-10">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#026-2026-12-08" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -698,7 +726,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added" class="md-nav__link">
+  <a href="#added_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -754,7 +782,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added_1" class="md-nav__link">
+  <a href="#added_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -793,7 +821,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added_2" class="md-nav__link">
+  <a href="#added_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -821,7 +849,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added_3" class="md-nav__link">
+  <a href="#added_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -1055,6 +1083,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#027-2026-12-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [0.2.7] - 2026-12-10
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[0.2.7] - 2026-12-10">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#026-2026-12-08" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1067,7 +1123,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added" class="md-nav__link">
+  <a href="#added_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -1123,7 +1179,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added_1" class="md-nav__link">
+  <a href="#added_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -1162,7 +1218,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added_2" class="md-nav__link">
+  <a href="#added_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -1190,7 +1246,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added_3" class="md-nav__link">
+  <a href="#added_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -1402,8 +1458,20 @@
 <p>Notable changes to <code>rn-forge-cli</code>, newest first, in the
 <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a> format.</p>
 <h2 id="unreleased">[Unreleased]<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
-<h2 id="026-2026-12-08">[0.2.6] - 2026-12-08<a class="headerlink" href="#026-2026-12-08" title="Permanent link">&para;</a></h2>
+<h2 id="027-2026-12-10">[0.2.7] - 2026-12-10<a class="headerlink" href="#027-2026-12-10" title="Permanent link">&para;</a></h2>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>extend</code>, <code>BaseCommand</code> and <code>renders</code>, which let a tool add options and
+  behaviour to a command it did not write, and let a library command return
+  its result and print it through a renderer.</li>
+<li>The <code>extend</code> key in <code>[cli]</code> and in <code>[[cli.commands]]</code>, <code>CliApp</code>'s <code>extend</code>
+  argument, and <code>Option</code> and <code>Argument</code> markers on <code>CliGroup.callback</code>, which
+  add options to the root, a group or a declared command.</li>
+<li><code>CliState</code>, which carries a tool's own values from the root or a group to the
+  commands below it.</li>
+</ul>
+<h2 id="026-2026-12-08">[0.2.6] - 2026-12-08<a class="headerlink" href="#026-2026-12-08" title="Permanent link">&para;</a></h2>
+<h3 id="added_1">Added<a class="headerlink" href="#added_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>The <code>--no-color</code> root option, <code>NoColorOption</code> and <code>CliOptions.no_color</code>, which
   switch the console to <code>PLAIN</code> unless <code>--json</code> or <code>--quiet</code> is given.</li>
@@ -1418,7 +1486,7 @@
   <code>TypeVar</code>; no behaviour change.</li>
 </ul>
 <h2 id="024-2026-12-06">[0.2.4] - 2026-12-06<a class="headerlink" href="#024-2026-12-06" title="Permanent link">&para;</a></h2>
-<h3 id="added_1">Added<a class="headerlink" href="#added_1" title="Permanent link">&para;</a></h3>
+<h3 id="added_2">Added<a class="headerlink" href="#added_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>rn_forge/cli/replaces.toml</code>, shipped as package data, listing the <code>typer</code>
   names that <code>Option</code>, <code>Argument</code> and <code>CliGroup</code> replace.</li>
@@ -1428,7 +1496,7 @@
 <li>Requires <code>typer&gt;=0.29.3</code>.</li>
 </ul>
 <h2 id="023-2026-12-03">[0.2.3] - 2026-12-03<a class="headerlink" href="#023-2026-12-03" title="Permanent link">&para;</a></h2>
-<h3 id="added_2">Added<a class="headerlink" href="#added_2" title="Permanent link">&para;</a></h3>
+<h3 id="added_3">Added<a class="headerlink" href="#added_3" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>Option</code> and <code>Argument</code> markers that declare a command parameter's flags, help
   or positional form without importing <code>typer</code>.</li>
@@ -1436,7 +1504,7 @@
   importing <code>typer</code>.</li>
 </ul>
 <h2 id="022-2026-11-22">[0.2.2] - 2026-11-22<a class="headerlink" href="#022-2026-11-22" title="Permanent link">&para;</a></h2>
-<h3 id="added_3">Added<a class="headerlink" href="#added_3" title="Permanent link">&para;</a></h3>
+<h3 id="added_4">Added<a class="headerlink" href="#added_4" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>CliApp(version=...)</code> adds an eager <code>--version</code> that prints
   <code>&lt;name&gt; &lt;version&gt;</code>.</li>

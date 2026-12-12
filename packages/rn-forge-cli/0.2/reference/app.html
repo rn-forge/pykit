@@ -606,6 +606,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rn_forge.cli.app.CliApp.callback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;callback
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rn_forge.cli.app.CliApp.command" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -665,6 +676,17 @@
   
     <nav class="md-nav" aria-label=" CliGroup">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rn_forge.cli.app.CliGroup.callback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;callback
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#rn_forge.cli.app.CliGroup.command" class="md-nav__link">
@@ -981,6 +1003,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rn_forge.cli.app.CliApp.callback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;callback
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rn_forge.cli.app.CliApp.command" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1040,6 +1073,17 @@
   
     <nav class="md-nav" aria-label=" CliGroup">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rn_forge.cli.app.CliGroup.callback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;callback
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#rn_forge.cli.app.CliGroup.command" class="md-nav__link">
@@ -1217,7 +1261,7 @@
 
 
 <h3 id="rn_forge.cli.app.CliApp" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>              <code class=" language-python"><span class="n">CliApp</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">default_log_level</span><span class="o">=</span><span class="n">LogLevel</span><span class="o">.</span><span class="n">VERBOSE</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">typer_kwargs</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>              <code class=" language-python"><span class="n">CliApp</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">default_log_level</span><span class="o">=</span><span class="n">LogLevel</span><span class="o">.</span><span class="n">VERBOSE</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">extend</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">typer_kwargs</span><span class="p">)</span></code>
 
 <a href="#rn_forge.cli.app.CliApp" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -1326,6 +1370,25 @@ Without one the app has no <code>--version</code> option.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
+                <code>extend</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Callable">Callable</span>[..., <span title="typing.Any">Any</span>] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A function whose <code>Option</code> parameters become extra root
+options. It runs after the standard root setup on every
+invocation, so :meth:<code>CliOptions.current</code> already holds the
+root flags. It cannot take a <code>BaseCommand</code> parameter.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                 <code>**typer_kwargs</code>
             </td>
             <td>
@@ -1417,6 +1480,49 @@ generated console script (<code>sys.exit(app())</code>) gets the mapping in
               <div class="doc-md-description">
                 <p>The target cannot be imported, or is neither a
 :class:<code>typer.Typer</code> nor callable.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rn_forge.cli.app.CliApp.callback" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class=" language-python"><span class="n">callback</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></code>
+
+<a href="#rn_forge.cli.app.CliApp.callback" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Register the group's callback, translating <code>Option</code>/<code>Argument</code> markers.</p>
+<p>Takes the arguments of :meth:<code>typer.Typer.callback</code> and returns the
+decorated function unchanged.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="rn_forge.commons.exceptions.AppException">AppException</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A parameter carries more than one declaration.</p>
               </div>
             </td>
           </tr>
@@ -1682,8 +1788,9 @@ distribution, or a command's target cannot be imported.</p>
 <span class="n">def</span><span class="w"> </span><span class="n">repo_sync</span><span class="p">(</span><span class="k">path</span><span class="err">:</span><span class="w"> </span><span class="k">Path</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="k">None</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">None</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="k">None</span><span class="err">:</span><span class="w"> </span><span class="p">...</span>
 </code></pre></div>
 
-<p>It has no callback, so the root application's options and exit-code mapping
-apply to its commands. <code>Option</code> and <code>Argument</code> markers work on them.</p>
+<p>The root application's options and exit-code mapping apply to its commands.
+<code>Option</code> and <code>Argument</code> markers work on its commands and on a callback
+registered with :meth:<code>callback</code>.</p>
 
         <p>Initialize the group.</p>
 <p><code>no_args_is_help=True</code> and <code>pretty_exceptions_show_locals=False</code>
@@ -1756,6 +1863,49 @@ are set by default and may be overridden through <em>typer_kwargs</em>.</p>
 
 
 
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rn_forge.cli.app.CliGroup.callback" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class=" language-python"><span class="n">callback</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></code>
+
+<a href="#rn_forge.cli.app.CliGroup.callback" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Register the group's callback, translating <code>Option</code>/<code>Argument</code> markers.</p>
+<p>Takes the arguments of :meth:<code>typer.Typer.callback</code> and returns the
+decorated function unchanged.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="rn_forge.commons.exceptions.AppException">AppException</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A parameter carries more than one declaration.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-function">
 
