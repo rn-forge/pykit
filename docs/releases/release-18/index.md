@@ -71,10 +71,11 @@ day. Versions in the tree: `rn-forge-commons` 0.10.9, `rn-forge-django` 0.7.6,
 `rn-forge-cli` 0.2.7 for E47, `rn-forge-data` 0.1.9 for E51, and
 `rn-forge-tooling` 0.5.3 for F18.9, E47, E49 and E50.
 
-kiln is pinned to `91c7059b` (`feature/v1`) at the cut. Its standard skips the
-Sonar scan when `plan` selects no package, so a change that touches only `docs/`
-no longer runs it, and its release runbook (`docs/runbooks/releasing.md`) now
-says how a release branch absorbs Dependabot updates.
+kiln is pinned to `81bf73c1` (`feature/v1`). Its standard skips the Sonar scan
+when `plan` selects no package, so a change that touches only `docs/` no longer
+runs it, and its release runbook (`docs/runbooks/releasing.md`) now says how a
+release branch absorbs Dependabot updates. `kiln upgrade` now reconciles the way
+`kiln apply` does, and specs keep epics in range folders.
 
 Dependabot pull requests:
 
@@ -92,6 +93,8 @@ git log --format='%h %ad %s' --date=short -E --grep='[EFS](18\.9|4[6-9]|5[01])'
 ```
 
 ```text
+ac2647b2 2026-12-11 S51.1.1, F51.1, E51 close
+a63382f2 2026-12-11 E51, F51.1 into Release 18, S51.1.1 brief
 ffb78bb8 2026-12-10 F50.1, E50 close
 3a5bd16a 2026-12-10 S50.1.3
 d888ee5f 2026-12-10 S50.1.2

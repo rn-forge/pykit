@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -108,8 +109,12 @@ _WHERE = (
 @pytest.mark.scaffold
 class TestScaffoldInstall:
     def test_one_wheel_is_built_for_every_workspace_package(self, built_wheels):
-        packages = {path.name for path in (_WORKSPACE / "packages").glob("rn-forge-*")}
-        assert len(packages) == 10
+        workspace = tomllib.loads((_WORKSPACE / "pyproject.toml").read_text())
+        packages = {
+            Path(member).name
+            for member in workspace["tool"]["uv"]["workspace"]["members"]
+        }
+        assert packages
         assert set(built_wheels) == packages
 
     def test_installs_the_built_distributions_outside_the_workspace(
