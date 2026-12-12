@@ -9,7 +9,7 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F52.1 — Kiln pin and the `docs` suite](F52.1-kiln-pin-and-docs-suite.md) | Active | release-19 | 2 New |
+| [F52.1 — Kiln pin and the `docs` suite](F52.1-kiln-pin-and-docs-suite.md) | Active | release-19 | 1 New · 1 Closed |
 
 <!-- END derived features -->
 
