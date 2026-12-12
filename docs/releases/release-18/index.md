@@ -84,6 +84,11 @@ Dependabot pull requests:
   ([F46.1](../../specs/epics/E41-E50/E46-release-18-maintenance/F46.1-dependency-updates.md)).
   Dependabot closes it once `main` carries it.
 
+The cut's `main` run failed `validate` before `release`, so nothing was
+published: `pip-audit` found seven CVEs in django 6.1.3. The fix is taken
+forward on `feature/release-18-shipped`: `rn-forge-django` 0.7.6, still
+unreleased, requires `django>=6.1.4`, and the lock moves to 6.1.4.
+
 ## Commits
 
 Commits whose subject names a scope ID, newest first:
