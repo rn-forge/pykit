@@ -21,9 +21,8 @@ Console output honours `NO_COLOR` and `--no-color`, uses named styles and status
 symbols, and gains `panel` and `kv`
 ([F45.1](../../specs/epics/E41-E50/E45-console-presentation/F45.1-console-styles-and-colour.md)).
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md) ·
-[Security evidence](security.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
+· [Security evidence](security.md)
 
 ## Entry criteria
 

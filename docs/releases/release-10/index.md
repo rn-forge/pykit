@@ -10,8 +10,7 @@
 `rn-forge-data` reads and writes large XLSX tables faster
 ([E25](../../specs/epics/E21-E30/E25-typed-state-and-xlsx-speed/index.md)).
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
 
 ## Entry criteria
 

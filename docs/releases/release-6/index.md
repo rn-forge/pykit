@@ -29,8 +29,7 @@ an additive release of a package needs no release of the packages that depend on
 it. kiln's adoption of this release is kiln's own work; pykit's cutover onto
 kiln is [Release 7](../release-7/index.md).
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
 
 ## Entry criteria
 

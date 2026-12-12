@@ -12,9 +12,8 @@ The open Sonar issues on `main` are fixed or given a recorded reason. For kiln,
 the replacement map bans the five document parsers as whole modules
 ([F40.4](../../specs/epics/E31-E40/E40-replacement-map-and-opportunity-skill/F40.4-document-parser-module-bans.md)).
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md) ·
-[Security evidence](security.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
+· [Security evidence](security.md)
 
 ## Entry criteria
 

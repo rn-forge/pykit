@@ -9,8 +9,7 @@ pykit's first coordinated set of package tags. The only tags that exist today
 are single-package tags for `rn-forge-commons` and `rn-forge-django`, up to
 `v0.2.2`.
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
 
 ## Entry criteria
 

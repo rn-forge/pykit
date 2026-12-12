@@ -11,8 +11,7 @@ remediation: CI plans its jobs from the workspace manifests, releases become
 safe to rerun, scope is generated from feature metadata, and Sonar findings are
 resolved with local feedback and correct branch attribution.
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
 
 ## Entry criteria
 

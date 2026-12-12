@@ -19,9 +19,8 @@ package is published to PyPI
 ([E21](../../specs/epics/E21-E30/E21-pypi-distribution/index.md)). pykit's
 cutover onto kiln is [Release 8](../release-8/index.md).
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md) ·
-[Security evidence](security.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
+· [Security evidence](security.md)
 
 ## Entry criteria
 

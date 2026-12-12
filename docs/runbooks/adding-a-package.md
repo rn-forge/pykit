@@ -44,7 +44,7 @@ setup.
 1. Validate the new package's tests, lint, types, import contracts and
    documentation. A local workspace build does not show that the package
    installs outside the workspace; a release proves that
-   ([releasing packages](releasing-packages.md)).
+   ([releasing packages](releasing.md)).
 
 If applications will install the package, add a scaffolded-application test for
 it, as

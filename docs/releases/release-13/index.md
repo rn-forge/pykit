@@ -14,9 +14,8 @@ that use `rn-forge-web` take the new floor. The release also moves the kiln pin
 and clears the open Sonar issues
 ([E35](../../specs/epics/E31-E40/E35-release-13-maintenance/index.md)).
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md) ·
-[Security evidence](security.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
+· [Security evidence](security.md)
 
 ## Entry criteria
 

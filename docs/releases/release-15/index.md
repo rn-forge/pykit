@@ -21,9 +21,8 @@ work in a local-first application gets an async job runner in commons and an
 optional durable queue in `rn-forge-sqlalchemy`
 ([F17.6](../../specs/epics/E11-E20/E17-local-first-web-app-extraction/F17.6-durable-job-queue.md)).
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md) ·
-[Security evidence](security.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
+· [Security evidence](security.md)
 
 ## Entry criteria
 

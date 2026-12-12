@@ -25,9 +25,8 @@ product names it uses itself, and `uninstall` keeps a product's data
 which Excel shows as a dropdown
 ([E51](../../specs/epics/E51-E60/E51-spreadsheet-dropdowns/index.md)).
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md) ·
-[Security evidence](security.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
+· [Security evidence](security.md)
 
 ## Entry criteria
 

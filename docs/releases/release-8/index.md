@@ -15,8 +15,7 @@ F17.5,
 and adds log redaction and server-sent events (F6.1 and F6.2,
 [E6](../../specs/epics/E1-E10/E6-consumer-reuse/index.md)).
 
-[Back to releases](../index.md) ·
-[Release runbook](../../runbooks/releasing-packages.md)
+[Back to releases](../index.md) · [Release runbook](../../runbooks/releasing.md)
 
 ## Entry criteria
 
