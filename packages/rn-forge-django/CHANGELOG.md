@@ -9,6 +9,7 @@ Notable changes to `rn-forge-django`, newest first, in the
 
 ### Changed
 
+- Requires `django>=6.1.4`, which fixes seven CVEs in 6.1.3.
 - The `dev` group requires `opentelemetry-sdk>=1.45.3`.
 
 ## [0.7.5] - 2026-12-07
