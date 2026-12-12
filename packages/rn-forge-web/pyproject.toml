@@ -67,7 +67,7 @@ markers = ["unit: fast isolated tests"]
 [dependency-groups]
 dev = [
     "assertpy>=2.36.0",
-    "opentelemetry-instrumentation-asgi>=0.65b0",
+    "opentelemetry-instrumentation-asgi>=0.67b1",
     "opentelemetry-sdk>=1.45.3",
     "pyright>=1.1.411",
     "pytest>=9.2.0",
@@ -83,7 +83,7 @@ docs = [
     "mkdocs>=1.6.1",
     "mkdocs-material>=9.8.1",
     "mkdocstrings[python]>=1.0.8",
-    "opentelemetry-instrumentation-asgi>=0.65b0",
+    "opentelemetry-instrumentation-asgi>=0.67b1",
     "rn-forge-auth>=0.1.0,<0.3",
     "rn-forge-web[security]",
 ]
