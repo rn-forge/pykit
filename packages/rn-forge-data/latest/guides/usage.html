@@ -709,6 +709,14 @@ sheet's columns and default formats.</p>
 
 <p><code>ExcelUtils.FORMAT_CURRENCY</code>, <code>FORMAT_DATE</code> and <code>FORMAT_PERCENTAGE</code> are ready
 made formats.</p>
+<p><code>ExcelUtils.add_list_validation</code> restricts a range to a fixed list of values,
+which Excel shows as a dropdown. The joined values may total at most 255
+characters, and a value cannot contain <code>,</code> or <code>"</code>.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">sheet</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="s2">&quot;id&quot;</span><span class="p">,</span> <span class="s2">&quot;status&quot;</span><span class="p">])</span>
+<span class="n">ExcelUtils</span><span class="o">.</span><span class="n">add_list_validation</span><span class="p">(</span><span class="n">sheet</span><span class="p">,</span> <span class="s2">&quot;B2:B100&quot;</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;Reported&quot;</span><span class="p">,</span> <span class="s2">&quot;To validate&quot;</span><span class="p">])</span>
+<span class="n">ExcelUtils</span><span class="o">.</span><span class="n">write_workbook</span><span class="p">(</span><span class="n">workbook</span><span class="p">,</span> <span class="s2">&quot;build/orders.xlsx&quot;</span><span class="p">)</span>
+</code></pre></div>
+
 <h2 id="exporting-a-dataset">Exporting a dataset<a class="headerlink" href="#exporting-a-dataset" title="Permanent link">&para;</a></h2>
 <p><code>write_xlsx</code> writes a <code>tablib.Dataset</code> to <code>.xlsx</code> bytes with a number format per
 column, which tablib's own xlsx writer does not offer. It iterates the dataset
