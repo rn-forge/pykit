@@ -692,7 +692,10 @@
   env.sh                    owned by the home; written by every installer
   bin/&lt;command&gt;             links, one per command a product puts on PATH
   completions/_&lt;command&gt;    links, one zsh completion script per command
-  &lt;product&gt;/                the product&#39;s own; its layout is its business
+  &lt;product&gt;/                one directory per product
+    versions/, current      the installer&#39;s
+    state.json              the installer&#39;s
+    ...                     the product&#39;s data and everything else
 </code></pre></div>
 
 <ul>
@@ -700,10 +703,22 @@
 <p><strong>Location.</strong> <code>$RNF_HOME</code>, or <code>~/.rn-forge</code> when that is unset or empty.</p>
 </li>
 <li>
+<p><strong>Top level.</strong> The home holds <code>env.sh</code>, <code>bin/</code>, <code>completions/</code> and one
+  directory per product, and nothing else. <code>bin</code>, <code>completions</code> and <code>env.sh</code>
+  cannot be product names.</p>
+</li>
+<li>
 <p><strong>Ownership.</strong> A product writes only inside <code>&lt;product&gt;/</code> and the links it
   declares under <code>bin/</code> and <code>completions/</code>. It never removes <code>env.sh</code>, <code>bin/</code>
   or <code>completions/</code>, and it removes only links that still point where it put
   them.</p>
+</li>
+<li>
+<p><strong>Inside <code>&lt;product&gt;/</code>.</strong> The installer owns <code>versions/</code>, <code>current</code>,
+  <code>state.json</code>, <code>.work/</code> and <code>.lock</code>; the product owns everything else. A
+  product's data (configuration, state, backups, caches) goes there, never in
+  a top-level directory of its own or one shared with other products.
+  <code>uninstall</code> removes what the installer owns and keeps the product's data.</p>
 </li>
 <li>
 <p><strong>Links</strong> point through the product's <code>current</code>, so an upgrade or rollback

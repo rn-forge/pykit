@@ -537,6 +537,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#extending-a-verb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Extending a verb
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -888,6 +899,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#extending-a-verb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Extending a verb
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -999,8 +1021,24 @@ changes what they resolve to without touching them.</p>
 <td>nothing</td>
 <td>move state between versions</td>
 </tr>
+<tr>
+<td><code>teardown()</code></td>
+<td>nothing</td>
+<td>remove what the tool keeps outside its home</td>
+</tr>
 </tbody>
 </table>
+<p><code>uninstall</code> calls <code>teardown()</code> after the confirmation and before it removes any
+link or directory. Raise <code>AppException</code> from it to refuse the uninstall; nothing
+is removed. For example, a tool that keeps a file under <code>~/.config/golden-tool</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GoldenTool</span><span class="p">(</span><span class="n">ToolProduct</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">teardown</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="p">(</span><span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">&quot;.config&quot;</span> <span class="o">/</span> <span class="s2">&quot;golden-tool&quot;</span> <span class="o">/</span> <span class="s2">&quot;token&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<p>This is a hook and not an extension because an extension runs before the verb's
+confirmation or after its action, never between, and after <code>uninstall</code> the
+tool's own environment is gone.</p>
 <p>Return an <code>info</code> finding from a passing check rather than nothing, so <code>doctor</code>
 shows that the check ran.</p>
 <h2 id="installing-on-a-new-machine">Installing on a new machine<a class="headerlink" href="#installing-on-a-new-machine" title="Permanent link">&para;</a></h2>
@@ -1110,11 +1148,14 @@ after recovery, with recovery failures logged at error level.</p>
 directory under <code>$RNF_HOME/&lt;product&gt;/.work</code>, at the reported path. <code>cleanup</code>
 keeps that directory and warns with its path; later installs leave it alone.
 Recover the previous version by hand, then remove the retained directory.
-<code>uninstall</code> still removes the whole product directory, including retained
-versions. For interruptions, the retained path is logged at error level.</p>
+<code>uninstall</code> removes the versions, <code>current</code>, <code>state.json</code> and <code>.work</code>, including
+retained versions, and keeps the product's own files. For interruptions, the
+retained path is logged at error level.</p>
 <p>Other verbs:</p>
 <ul>
 <li><code>uninstall</code> and <code>cleanup</code> never touch <code>env.sh</code>.</li>
+<li><code>uninstall</code> keeps a product's data under <code>&lt;product&gt;/</code> and names that path in
+  its output.</li>
 <li><code>uninstall</code> does not assume the install ever completed.</li>
 <li><code>uninstall</code> removes a link only if it still points where the install put it.</li>
 <li>A regular file standing where a link should go aborts the install instead of
@@ -1228,6 +1269,14 @@ instead of <code>rn-forge-cli</code>'s own <code>CliApp.from_config</code>:</p>
 <td><code>namespace</code></td>
 <td>optional sub-command group the verbs are mounted under; default <code>self</code></td>
 </tr>
+<tr>
+<td><code>commands</code></td>
+<td>optional <code>[lifecycle.commands.&lt;name&gt;]</code> tables that extend a verb or add a command; see below</td>
+</tr>
+<tr>
+<td><code>extend</code></td>
+<td>optional import path of a function whose options go on the lifecycle group and which runs before any verb; see below</td>
+</tr>
 </tbody>
 </table>
 <p><code>build_tool_app</code> always mounts the verbs as a group under the namespace, <code>self</code>
@@ -1241,6 +1290,80 @@ namespace, or an unimportable product raises before the application is built.</p
 <code>CliApp.from_surface</code>, then adds the verbs with <code>CliApp.add_typer</code>. A repository
 that declares <code>[lifecycle]</code> depends on <code>rn-forge-tooling</code>; one that only needs
 <code>[cli]</code> uses <code>CliApp.from_config</code> and does not.</p>
+<h2 id="extending-a-verb">Extending a verb<a class="headerlink" href="#extending-a-verb" title="Permanent link">&para;</a></h2>
+<p>A tool adds its own options to a verb, or a command of its own beside the verbs,
+with a <code>[lifecycle.commands.&lt;name&gt;]</code> table. Each entry holds exactly one of
+<code>extend</code> and <code>target</code>, an import path to a function:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">[lifecycle.commands.install]</span>
+<span class="n">extend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;golden_tool.lifecycle:install&quot;</span>
+
+<span class="k">[lifecycle.commands.repair]</span>
+<span class="n">target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;golden_tool.lifecycle:repair&quot;</span>
+</code></pre></div>
+
+<p>An <code>extend</code> function adds options to <code>self install</code> and runs after the install
+has run and printed its record. It imports nothing from <code>typer</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.cli</span><span class="w"> </span><span class="kn">import</span> <span class="n">Option</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">install</span><span class="p">(</span>
+    <span class="n">source</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Option</span><span class="p">(</span><span class="s2">&quot;--source&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Where from.&quot;</span><span class="p">)]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Record where the tool&#39;s files came from.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">source</span><span class="p">:</span>
+        <span class="n">record_source</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+</code></pre></div>
+
+<p>To act around the install, take a <code>BaseCommand</code>. Calling it runs the install and
+returns its <code>InstallResult</code>; what the function returns is printed instead:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.cli</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseCommand</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.tooling.install.lifecycle</span><span class="w"> </span><span class="kn">import</span> <span class="n">InstallResult</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">install</span><span class="p">(</span><span class="n">base</span><span class="p">:</span> <span class="n">BaseCommand</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InstallResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Install, then add a hint.&quot;&quot;&quot;</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">base</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">hint</span><span class="o">=</span><span class="s2">&quot;Run golden-tool self doctor.&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>A <code>target</code> function becomes <code>self repair</code>, listed after the verbs, with its
+docstring (up to the first <code>Args:</code> or <code>Returns:</code> line) as its help.</p>
+<p>The build raises, naming <code>[lifecycle.commands.&lt;name&gt;]</code>, when:</p>
+<ul>
+<li><code>target</code> names a verb, or <code>extend</code> names something that is not a verb;</li>
+<li>an entry holds both keys, or neither;</li>
+<li>an entry extends a verb that <code>verbs</code> leaves out;</li>
+<li>a path cannot be imported, or does not name a callable.</li>
+</ul>
+<p><code>[lifecycle] extend</code> does the same for the group itself: a plain function whose
+options become options of <code>self</code>, run before the verb, as in
+<code>golden-tool self --flag v status</code>. It imports nothing from <code>typer</code> and cannot
+take a <code>BaseCommand</code>, since the group has nothing to run. To hand a value to a
+verb, store it with <code>rn_forge.cli.CliState</code>.</p>
+<div class="codehilite"><pre><span></span><code><span class="k">[lifecycle]</span>
+<span class="n">product</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;golden_tool.product:PRODUCT&quot;</span>
+<span class="n">extend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;golden_tool.lifecycle:group&quot;</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.cli</span><span class="w"> </span><span class="kn">import</span> <span class="n">Option</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">group</span><span class="p">(</span>
+    <span class="n">flag</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Option</span><span class="p">(</span><span class="s2">&quot;--flag&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;A group option.&quot;</span><span class="p">)]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Record the flag before any verb runs.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">flag</span><span class="p">:</span>
+        <span class="n">record_flag</span><span class="p">(</span><span class="n">flag</span><span class="p">)</span>
+</code></pre></div>
+
+<p>A step that belongs inside <code>uninstall</code>, between its confirmation and the
+removal, is the product's <code>teardown</code>, not an extension.</p>
 
 
 

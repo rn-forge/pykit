@@ -1214,6 +1214,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#rn_forge.tooling.install.PythonTool.teardown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;teardown
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1490,6 +1501,17 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;preflight
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rn_forge.tooling.install.ToolProduct.teardown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;teardown
       
     </span>
   </a>
@@ -2087,6 +2109,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#rn_forge.tooling.install.product.ToolProduct.teardown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;teardown
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2192,6 +2225,17 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;preflight
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rn_forge.tooling.install.python.PythonTool.teardown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;teardown
       
     </span>
   </a>
@@ -3563,6 +3607,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#rn_forge.tooling.install.PythonTool.teardown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;teardown
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3839,6 +3894,17 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;preflight
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rn_forge.tooling.install.ToolProduct.teardown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;teardown
       
     </span>
   </a>
@@ -4436,6 +4502,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#rn_forge.tooling.install.product.ToolProduct.teardown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;teardown
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4541,6 +4618,17 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;preflight
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rn_forge.tooling.install.python.PythonTool.teardown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;teardown
       
     </span>
   </a>
@@ -6560,7 +6648,7 @@ response carries no valid SHA.</p>
 
 
 <h3 id="rn_forge.tooling.install.InstallResult" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>              <code class=" language-python"><span class="n">InstallResult</span><span class="p">(</span><span class="n">product</span><span class="p">,</span> <span class="n">outcome</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">previous</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">hint</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>              <code class=" language-python"><span class="n">InstallResult</span><span class="p">(</span><span class="n">product</span><span class="p">,</span> <span class="n">outcome</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">previous</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">hint</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">kept</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
@@ -6682,6 +6770,23 @@ or <code>None</code> when nothing was installed.</p>
               <div class="doc-md-description">
                 <p>How to source <code>env.sh</code>, when <code>bin/</code> is not on <code>PATH</code> after
 an install; <code>None</code> otherwise.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>kept</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The product's directory under the home, when <code>uninstall</code> left
+the product's own files in it; <code>None</code> otherwise.</p>
               </div>
             </td>
             <td>
@@ -8831,6 +8936,48 @@ to abandon the install; the previous version stays active.</p>
 
 </div>
 
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rn_forge.tooling.install.PythonTool.teardown" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class=" language-python"><span class="n">teardown</span><span class="p">()</span></code>
+
+<a href="#rn_forge.tooling.install.PythonTool.teardown" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Called by <code>uninstall</code> before any link or directory is removed. Default: nothing.</p>
+<p>Override it to remove what the tool keeps outside its home.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="rn_forge.commons.exceptions.AppException">AppException</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>To refuse the uninstall; nothing is removed.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
 
 
   </div>
@@ -9047,7 +9194,8 @@ change to the environment.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p><em>name</em> is not a single path segment.</p>
+                <p><em>name</em> is not a single path segment, or is a name the
+home reserves, compared without regard to case.</p>
               </div>
             </td>
           </tr>
@@ -9704,6 +9852,48 @@ to abandon the install; the previous version stays active.</p>
 
 </div>
 
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rn_forge.tooling.install.ToolProduct.teardown" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class=" language-python"><span class="n">teardown</span><span class="p">()</span></code>
+
+<a href="#rn_forge.tooling.install.ToolProduct.teardown" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Called by <code>uninstall</code> before any link or directory is removed. Default: nothing.</p>
+<p>Override it to remove what the tool keeps outside its home.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="rn_forge.commons.exceptions.AppException">AppException</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>To refuse the uninstall; nothing is removed.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
 
 
   </div>
@@ -10319,14 +10509,78 @@ recovery failures and retained path logged at error level.</p>
 
 
 <h3 id="rn_forge.tooling.install.rnf_home" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class=" language-python"><span class="n">rnf_home</span><span class="p">()</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class=" language-python"><span class="n">rnf_home</span><span class="p">(</span><span class="n">env</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#rn_forge.tooling.install.rnf_home" class="headerlink" title="Permanent link">&para;</a></h3>
 
 
     <div class="doc doc-contents ">
 
-        <p>Return <code>$RNF_HOME</code>, or <code>~/.rn-forge</code> when it is unset or empty.</p>
+        <p>Return the rn-forge home: <code>RNF_HOME</code>, or <code>~/.rn-forge</code> when it is unset or empty.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>env</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The environment to resolve against; defaults to <code>os.environ</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="pathlib.Path">Path</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>An absolute path. A leading <code>~</code> expands to that environment's</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="pathlib.Path">Path</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>HOME</code>, or to the process's home when <code>HOME</code> is unset or empty.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
     </div>
@@ -10362,11 +10616,38 @@ recovery failures and retained path logged at error level.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Remove the product's links and its whole directory under the home.</p>
+        <p>Remove the product's links and what the installer put in its directory.</p>
+<p>The installer owns <code>versions/</code>, <code>current</code>, <code>state.json</code> and <code>.work/</code>
+in the product's directory; everything else there is the product's data and
+stays. The directory itself goes only when nothing is left in it.</p>
 <p>Works over an install that never completed: nothing here assumes
 <code>current</code> or <code>state.json</code> exists. A link is removed only when it still
 points where this product put it — a path someone has since replaced with
-their own file or link is left alone.</p>
+their own file or link is left alone. A directory holding none of what the
+installer owns counts as not installed and is left untouched.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="rn_forge.commons.exceptions.AppException">AppException</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The product's <code>teardown</code> refused; nothing was removed.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
     </div>
@@ -10829,7 +11110,8 @@ change to the environment.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p><em>name</em> is not a single path segment.</p>
+                <p><em>name</em> is not a single path segment, or is a name the
+home reserves, compared without regard to case.</p>
               </div>
             </td>
           </tr>
@@ -11228,14 +11510,78 @@ source is remote input, and <code>../..</code> is a version string too.</p>
 
 
 <h3 id="rn_forge.tooling.install.home.rnf_home" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class=" language-python"><span class="n">rnf_home</span><span class="p">()</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class=" language-python"><span class="n">rnf_home</span><span class="p">(</span><span class="n">env</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#rn_forge.tooling.install.home.rnf_home" class="headerlink" title="Permanent link">&para;</a></h3>
 
 
     <div class="doc doc-contents ">
 
-        <p>Return <code>$RNF_HOME</code>, or <code>~/.rn-forge</code> when it is unset or empty.</p>
+        <p>Return the rn-forge home: <code>RNF_HOME</code>, or <code>~/.rn-forge</code> when it is unset or empty.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>env</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The environment to resolve against; defaults to <code>os.environ</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="pathlib.Path">Path</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>An absolute path. A leading <code>~</code> expands to that environment's</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="pathlib.Path">Path</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>HOME</code>, or to the process's home when <code>HOME</code> is unset or empty.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
     </div>
@@ -11838,6 +12184,48 @@ to abandon the install; the previous version stays active.</p>
 
 </div>
 
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rn_forge.tooling.install.product.ToolProduct.teardown" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class=" language-python"><span class="n">teardown</span><span class="p">()</span></code>
+
+<a href="#rn_forge.tooling.install.product.ToolProduct.teardown" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Called by <code>uninstall</code> before any link or directory is removed. Default: nothing.</p>
+<p>Override it to remove what the tool keeps outside its home.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="rn_forge.commons.exceptions.AppException">AppException</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>To refuse the uninstall; nothing is removed.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
 
 
   </div>
@@ -12115,6 +12503,48 @@ to abandon the install; the previous version stays active.</p>
             <td>
               <div class="doc-md-description">
                 <p><code>uv</code> was not found.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rn_forge.tooling.install.python.PythonTool.teardown" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class=" language-python"><span class="n">teardown</span><span class="p">()</span></code>
+
+<a href="#rn_forge.tooling.install.python.PythonTool.teardown" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Called by <code>uninstall</code> before any link or directory is removed. Default: nothing.</p>
+<p>Override it to remove what the tool keeps outside its home.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="rn_forge.commons.exceptions.AppException">AppException</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>To refuse the uninstall; nothing is removed.</p>
               </div>
             </td>
           </tr>
@@ -13812,7 +14242,7 @@ produces compact output.</p>
 
 
 <h3 id="rn_forge.tooling.install.lifecycle.InstallResult" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>              <code class=" language-python"><span class="n">InstallResult</span><span class="p">(</span><span class="n">product</span><span class="p">,</span> <span class="n">outcome</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">previous</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">hint</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>              <code class=" language-python"><span class="n">InstallResult</span><span class="p">(</span><span class="n">product</span><span class="p">,</span> <span class="n">outcome</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">previous</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">hint</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">kept</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
@@ -13934,6 +14364,23 @@ or <code>None</code> when nothing was installed.</p>
               <div class="doc-md-description">
                 <p>How to source <code>env.sh</code>, when <code>bin/</code> is not on <code>PATH</code> after
 an install; <code>None</code> otherwise.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>kept</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The product's directory under the home, when <code>uninstall</code> left
+the product's own files in it; <code>None</code> otherwise.</p>
               </div>
             </td>
             <td>
@@ -15859,11 +16306,38 @@ recovery failures and retained path logged at error level.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Remove the product's links and its whole directory under the home.</p>
+        <p>Remove the product's links and what the installer put in its directory.</p>
+<p>The installer owns <code>versions/</code>, <code>current</code>, <code>state.json</code> and <code>.work/</code>
+in the product's directory; everything else there is the product's data and
+stays. The directory itself goes only when nothing is left in it.</p>
 <p>Works over an install that never completed: nothing here assumes
 <code>current</code> or <code>state.json</code> exists. A link is removed only when it still
 points where this product put it — a path someone has since replaced with
-their own file or link is left alone.</p>
+their own file or link is left alone. A directory holding none of what the
+installer owns counts as not installed and is left untouched.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="rn_forge.commons.exceptions.AppException">AppException</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The product's <code>teardown</code> refused; nothing was removed.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
     </div>

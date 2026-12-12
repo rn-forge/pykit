@@ -803,7 +803,7 @@
 file with a hand edit (<code>drift</code>), one the generator never wrote (<code>conflict</code>) or
 one that has gone (<code>missing</code>). <code>approve_blocking</code> is the shared half of an apply
 verb that lets the user resolve them. It calls <code>rn-forge-commons</code>' <code>approve</code> and
-adds the flag wording, the <code>Overwriting</code> lines and the prompt.</p>
+adds the flag wording, the <code>--force-all</code> lines and the prompt.</p>
 <h2 id="declaring-the-flags">Declaring the flags<a class="headerlink" href="#declaring-the-flags" title="Permanent link">&para;</a></h2>
 <p>The verb declares <code>--force</code> (repeatable) and <code>--force-all</code> with the markers from
 <code>rn-forge-cli</code>, decides whether it may ask, and hands all three to
@@ -824,10 +824,16 @@ adds the flag wording, the <code>Overwriting</code> lines and the prompt.</p>
     <span class="n">json_output</span><span class="p">:</span> <span class="n">JsonOption</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
-    <span class="n">planned</span> <span class="o">=</span> <span class="n">build_plan</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>  <span class="c1"># the tool&#39;s own plan</span>
+    <span class="n">entries</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">load</span><span class="p">()</span>  <span class="c1"># the state entries the tool gave `plan`</span>
+    <span class="n">planned</span> <span class="o">=</span> <span class="n">build_plan</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">entries</span><span class="p">)</span>  <span class="c1"># the tool&#39;s own plan</span>
     <span class="n">ask</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdin</span><span class="o">.</span><span class="n">isatty</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">json_output</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">dry_run</span>
     <span class="n">planned</span> <span class="o">=</span> <span class="n">approve_blocking</span><span class="p">(</span>
-        <span class="n">root</span><span class="p">,</span> <span class="n">planned</span><span class="p">,</span> <span class="n">force</span><span class="o">=</span><span class="n">force</span> <span class="ow">or</span> <span class="p">(),</span> <span class="n">force_all</span><span class="o">=</span><span class="n">force_all</span><span class="p">,</span> <span class="n">ask</span><span class="o">=</span><span class="n">ask</span>
+        <span class="n">root</span><span class="p">,</span>
+        <span class="n">planned</span><span class="p">,</span>
+        <span class="n">force</span><span class="o">=</span><span class="n">force</span> <span class="ow">or</span> <span class="p">(),</span>
+        <span class="n">force_all</span><span class="o">=</span><span class="n">force_all</span><span class="p">,</span>
+        <span class="n">ask</span><span class="o">=</span><span class="n">ask</span><span class="p">,</span>
+        <span class="n">entries</span><span class="o">=</span><span class="n">entries</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">planned</span><span class="o">.</span><span class="n">check</span><span class="p">()</span>
     <span class="n">generation</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">planned</span><span class="p">)</span>
@@ -842,13 +848,24 @@ run without a terminal and without a flag stops there.</p>
   <code>AppException</code> whose message starts with <code>--force</code>.</li>
 <li><code>--force-all</code> approves every blocking change and prints
   <code>Overwriting &lt;path&gt; (&lt;action&gt;)</code> for each one approved, <code>--force</code> names
-  included. It never asks.</li>
+  included. A deletion prints <code>Deleting</code>, a block removal
+  <code>Removing the block from</code> and a keys removal <code>Removing the owned keys from</code>.
+  It never asks.</li>
+<li><code>entries</code> is the mapping the tool gave <code>plan</code>; <code>d</code> passes it to the diff so a
+  keys artifact shows the keys it drops.</li>
 <li><code>ask=True</code> without <code>--force-all</code> asks about each change still blocking.</li>
 </ul>
 <h2 id="the-prompt">The prompt<a class="headerlink" href="#the-prompt" title="Permanent link">&para;</a></h2>
 <div class="codehilite"><pre><span></span><code>Overwrite Taskfile.yml (drift)? [y/N/a/d]
 </code></pre></div>
 
+<p>The first word follows what approving does:</p>
+<ul>
+<li><code>Overwrite &lt;path&gt;</code> for a file written over.</li>
+<li><code>Delete &lt;path&gt;</code> for a file removed.</li>
+<li><code>Remove the block from &lt;path&gt;</code> for a managed block taken out.</li>
+<li><code>Remove the owned keys from &lt;path&gt;</code> for owned keys taken out.</li>
+</ul>
 <table>
 <thead>
 <tr>
@@ -871,7 +888,7 @@ run without a terminal and without a flag stops there.</p>
 </tr>
 <tr>
 <td><code>d</code></td>
-<td>Show the diff, then ask again.</td>
+<td>Show the diff, then ask again; a change with nothing to diff says so.</td>
 </tr>
 <tr>
 <td>Enter</td>
