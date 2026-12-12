@@ -38,17 +38,28 @@ None.
 
 ## Progress
 
-E52 and E53 joined the scope on 2026-12-12.
+E52 and E53 joined the scope on 2026-12-12 and closed the same day. kiln is
+pinned to `356c962b` (`feature/v1`), and the six tests that read pykit's
+documentation run as the `docs` workspace suite. Dependabot #67 is taken on the
+branch and is closed once the cut merges. Versions in the tree: `rn-forge-auth`
+0.2.6, `rn-forge-commons` 0.10.10, `rn-forge-data` 0.1.10, `rn-forge-django`
+0.7.7, `rn-forge-fastapi` 0.5.9 and `rn-forge-web` 0.5.3. Next is the cut.
 
 ## Commits
 
 Commits whose subject names a scope ID, newest first:
 
 ```bash
-git log --format='%h %ad %s' --date=short -E --grep='[EFS]5[23]'
+git log --format='%h %ad %s' --date=short -E --grep='(^|[ ,])[EFS]5[23](\.|,| |$)'
 ```
 
 ```text
+b103d9fb 2026-12-12 S53.1.1, F53.1, E53 close
+1f7a4986 2026-12-12 S52.1.2, F52.1, E52 close
+0ee9a7f9 2026-12-12 S52.1.2, S53.1.1 briefs
+c13a3205 2026-12-12 S52.1.1
+32345a13 2026-12-12 S52.1.1 brief, F52.1 and F53.1 active
+1e37f399 2026-12-12 Release 19 scope: E52, F52.1, E53, F53.1
 ```
 
 ## Exit criteria
