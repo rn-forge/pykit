@@ -2,13 +2,14 @@
 
 |  |  |
 | -- | -- |
-| **State** | New |
+| **State** | Active |
+| **Start Date** | 2026-12-12 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F53.1 — Dependency updates](F53.1-dependency-updates.md) | New | release-19 | 1 New |
+| [F53.1 — Dependency updates](F53.1-dependency-updates.md) | Active | release-19 | 1 New |
 
 <!-- END derived features -->
 

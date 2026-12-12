@@ -18,13 +18,8 @@ Jump to:
 | Epic | State | Features | Iterations |
 | -- | -- | -- | -- |
 | [E15 — Package boundaries](E11-E20/E15-package-boundaries/index.md) | Active | 4 New · 3 Closed | release-4, release-17 |
-
-### New
-
-| Epic | State | Features | Iterations |
-| -- | -- | -- | -- |
-| [E52 — Docs-only changes in CI](E51-E60/E52-docs-only-ci/index.md) | New | 1 New | release-19 |
-| [E53 — Release 19 maintenance](E51-E60/E53-release-19-maintenance/index.md) | New | 1 New | release-19 |
+| [E52 — Docs-only changes in CI](E51-E60/E52-docs-only-ci/index.md) | Active | 1 Active | release-19 |
+| [E53 — Release 19 maintenance](E51-E60/E53-release-19-maintenance/index.md) | Active | 1 Active | release-19 |
 
 ### Deferred
 
@@ -113,7 +108,7 @@ Jump to:
 | Epic | State | Features | Iterations |
 | -- | -- | -- | -- |
 | [E51 — Dropdowns in generated workbooks](E51-E60/E51-spreadsheet-dropdowns/index.md) | Closed | 1 Closed | release-18 |
-| [E52 — Docs-only changes in CI](E51-E60/E52-docs-only-ci/index.md) | New | 1 New | release-19 |
-| [E53 — Release 19 maintenance](E51-E60/E53-release-19-maintenance/index.md) | New | 1 New | release-19 |
+| [E52 — Docs-only changes in CI](E51-E60/E52-docs-only-ci/index.md) | Active | 1 Active | release-19 |
+| [E53 — Release 19 maintenance](E51-E60/E53-release-19-maintenance/index.md) | Active | 1 Active | release-19 |
 
 <!-- END derived epics -->
