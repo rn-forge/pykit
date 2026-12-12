@@ -62,7 +62,10 @@ rn-forge-web = { workspace = true }
 [tool.pytest.ini_options]
 addopts = "-ra --import-mode=importlib"
 asyncio_mode = "auto"
-markers = ["unit: fast isolated tests"]
+markers = [
+    "unit: fast isolated tests",
+    "docs: reads this repository's own docs/, mkdocs.yml or top-level Markdown",
+]
 
 [dependency-groups]
 dev = [

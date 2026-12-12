@@ -2,14 +2,15 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-12 |
+| **Closed Date** | 2026-12-12 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F52.1 — Kiln pin and the `docs` suite](F52.1-kiln-pin-and-docs-suite.md) | Active | release-19 | 1 New · 1 Closed |
+| [F52.1 — Kiln pin and the `docs` suite](F52.1-kiln-pin-and-docs-suite.md) | Closed | release-19 | 2 Closed |
 
 <!-- END derived features -->
 

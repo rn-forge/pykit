@@ -82,6 +82,7 @@ addopts = "-ra --import-mode=importlib"
 markers = [
     "unit: fast isolated tests",
     "broker: needs Keycloak at RN_FORGE_AUTH_KEYCLOAK_URL",
+    "docs: reads this repository's own docs/, mkdocs.yml or top-level Markdown",
 ]
 
 [dependency-groups]

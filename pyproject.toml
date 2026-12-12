@@ -78,12 +78,15 @@ markers = [
     "broker: needs Keycloak at RN_FORGE_AUTH_KEYCLOAK_URL (rn-forge-auth)",
     "scaffold: installs built wheels into a scaffolded application (slow)",
     "security_control: demonstrates the security control with the given rn_forge.auth.conformance case ID",
+    "docs: reads this repository's own docs/, mkdocs.yml or top-level Markdown",
 ]
 
 [tool.workspace-ci.suites]
 # Each suite is its own job over the whole workspace. Package jobs deselect the
-# scaffold tests through each member's own pytest addopts.
+# scaffold tests through each member's own pytest addopts; they still run the
+# docs tests.
 scaffold = ["-q", "-m", "scaffold"]
+docs = ["-q", "-m", "docs"]
 
 [tool.ruff.lint]
 # Bandit's checks, including the Django ones (S308, S703).

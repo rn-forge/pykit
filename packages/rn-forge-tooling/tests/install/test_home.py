@@ -35,6 +35,7 @@ def test_the_layout_names_env_and_completions(tmp_path):
     assert "<home>" in ENV_TEMPLATE
 
 
+@pytest.mark.docs
 def test_env_template_matches_the_contract_page(tmp_path):
     blocks = re.findall(r"```sh\n(.*?)```", HOME_PAGE.read_text(), re.DOTALL)
     assert len(blocks) == 1
