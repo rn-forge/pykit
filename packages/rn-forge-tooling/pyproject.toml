@@ -52,6 +52,7 @@ rn-forge-tooling = { workspace = true }
 addopts = "-ra --import-mode=importlib -m 'not scaffold'"
 markers = [
     "scaffold: installs built wheels into a scaffolded application (slow)",
+    "docs: reads this repository's own docs/, mkdocs.yml or top-level Markdown",
 ]
 
 [dependency-groups]

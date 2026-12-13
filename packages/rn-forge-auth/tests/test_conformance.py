@@ -29,6 +29,7 @@ def test_ids_are_unique_and_kebab_case() -> None:
     assert all(re.fullmatch(r"[a-z]+(-[a-z]+)*", i) for i in ids)
 
 
+@pytest.mark.docs
 def test_there_is_one_case_per_row_of_the_design_table() -> None:
     if not DESIGN.exists():
         pytest.skip("the design document is not part of an installed package")

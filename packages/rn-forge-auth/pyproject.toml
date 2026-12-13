@@ -1,6 +1,6 @@
 [project]
 name = "rn-forge-auth"
-version = "0.2.5"
+version = "0.2.6"
 description = "Authentication primitives for Python programming"
 readme = "README.md"
 authors = [{ name = "Rohit Narayanan", email = "rohit.nn@gmail.com" }]
@@ -24,7 +24,7 @@ dependencies = ["rn-forge-commons>=0.8.0,<0.11", "rn-forge-web>=0.5.0,<0.6"]
 # ID tokens with Authlib's core over joserfc. Authlib's OAuth2Session needs
 # requests, which Authlib does not declare.
 oidc = [
-    "authlib>=1.9.5",
+    "authlib>=1.9.11",
     "joserfc>=1.8.0",
     "pyjwt[crypto]>=2.15.1",
     "requests>=2.34.2",
@@ -82,6 +82,7 @@ addopts = "-ra --import-mode=importlib"
 markers = [
     "unit: fast isolated tests",
     "broker: needs Keycloak at RN_FORGE_AUTH_KEYCLOAK_URL",
+    "docs: reads this repository's own docs/, mkdocs.yml or top-level Markdown",
 ]
 
 [dependency-groups]

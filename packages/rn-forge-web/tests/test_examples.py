@@ -115,6 +115,7 @@ async def call(app, case):
 # --- the executed proof ---------------------------------------------------
 
 
+@pytest.mark.docs
 @pytest.mark.asyncio
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c.id)
 async def test_the_asgi_example_conforms(asgi_app, case):
@@ -161,6 +162,7 @@ def test_the_replay_cases_declare_their_prerequisite():
             assert_that(case.depends_on).contains("idempotency.first-call-executes")
 
 
+@pytest.mark.docs
 @pytest.mark.asyncio
 async def test_the_example_serves_every_path_the_table_uses(asgi_app):
     """A case added for an endpoint the reference app does not serve must fail here."""
@@ -173,6 +175,7 @@ async def test_the_example_serves_every_path_the_table_uses(asgi_app):
 # --- the symbol-checked examples ------------------------------------------
 
 
+@pytest.mark.docs
 @pytest.mark.parametrize("name", ["asgi_app", "django_app", "fastapi_app"])
 def test_every_imported_symbol_exists_in_the_public_api(name):
     tree = ast.parse((EXAMPLES / f"{name}.py").read_text())
@@ -188,6 +191,7 @@ def test_every_imported_symbol_exists_in_the_public_api(name):
     assert_that(sorted(imported - set(rn_forge.web.__all__))).is_empty()
 
 
+@pytest.mark.docs
 @pytest.mark.parametrize("name", ["asgi_app", "django_app", "fastapi_app"])
 def test_every_example_parses(name):
     ast.parse((EXAMPLES / f"{name}.py").read_text())

@@ -66,7 +66,7 @@
     },
     ".github/workflows/ci.yml": {
       "begin_marker": null,
-      "content_hash": "a206ef4148bdb79f16477cba8ebd361065ad4b0e54d23437957ee97b4af851af",
+      "content_hash": "72743923f831c6b1281956e57801c1da98e1741ed3d95b669c0684b6ce4d3eec",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -138,7 +138,7 @@
     },
     "Taskfile.yml": {
       "begin_marker": null,
-      "content_hash": "3aefb7563afee4ce3fcc36118e8f1db3994b8a69ee61f97d269f3286c5ce727c",
+      "content_hash": "773cf7ccfe791dc93a9133072534fd9b16bdf2fd94fceda02d8a252dc7d47d49",
       "end_marker": null,
       "key_paths": null,
       "kind": "managed",
@@ -418,7 +418,7 @@
     }
   },
   "metadata": {
-    "config_hash": "6dd0af0674af1d561d31e3e225a6d7f915fa4ad278532ae71cf1b87dd82b05a4",
+    "config_hash": "87aa5910181a2b885e8c32fca17e8afe076c46c09e6bc08c39fe9da3bb69ed47",
     "config_provenance": {
       "archetype.python-lib.import_contracts": {
         "layer": "repo",
@@ -536,7 +536,7 @@
       },
       "kiln.ref": {
         "layer": "repo",
-        "value": "81bf73c1b2817f9b3428a8e7fbadaffaab5e10d3"
+        "value": "356c962bb5750571af9f751f48048f94dd7bbc9e"
       },
       "kiln.track": {
         "layer": "repo",

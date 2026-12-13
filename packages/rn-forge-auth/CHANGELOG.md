@@ -5,6 +5,12 @@ Notable changes to `rn-forge-auth`, newest first, in the
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-12
+
+### Changed
+
+- The `oidc` extra requires `authlib>=1.9.11`.
+
 ## [0.2.5] - 2026-12-07
 
 ### Changed
