@@ -66,7 +66,7 @@ addopts = "-ra --import-mode=importlib"
 [dependency-groups]
 dev = [
     "assertpy>=2.36.0",
-    "pandas-stubs>=3.1.0.261029",
+    "pandas-stubs>=3.1.2.261202",
     "pyright>=1.1.411",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
