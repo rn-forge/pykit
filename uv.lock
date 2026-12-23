@@ -9,7 +9,6 @@ resolution-markers = [
 
 [manifest]
 members = [
-    "pykit",
     "rn-forge-auth",
     "rn-forge-cli",
     "rn-forge-commons",
@@ -19,6 +18,65 @@ members = [
     "rn-forge-sqlalchemy",
     "rn-forge-tooling",
     "rn-forge-web",
+]
+
+[manifest.dependency-groups]
+dev = [
+    { name = "actionlint-py", specifier = ">=1.7" },
+    { name = "aiosqlite", specifier = ">=0.21" },
+    { name = "alembic", specifier = ">=1.20.1" },
+    { name = "assertpy", specifier = ">=2.36.0" },
+    { name = "asyncpg", specifier = ">=0.32.0" },
+    { name = "coverage", extras = ["toml"], specifier = ">=7.6" },
+    { name = "django-stubs", specifier = ">=6.1.2" },
+    { name = "google-yamlfmt", specifier = ">=0.21.0" },
+    { name = "import-linter", specifier = ">=2.16" },
+    { name = "opentelemetry-instrumentation-asgi", specifier = ">=0.67b1" },
+    { name = "opentelemetry-sdk", specifier = ">=1.45.3" },
+    { name = "pandas-stubs", specifier = ">=3.1.2.261202" },
+    { name = "pip-audit", specifier = ">=2.10" },
+    { name = "pip-licenses", specifier = ">=5" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.5" },
+    { name = "pyright", specifier = ">=1.1" },
+    { name = "pytest", specifier = ">=9.2.0" },
+    { name = "pytest-asyncio", specifier = ">=1.4.1.post1" },
+    { name = "pytest-cov", specifier = ">=7.1" },
+    { name = "pytest-django", specifier = ">=4.14.0" },
+    { name = "pytest-randomly", specifier = ">=4.1.0" },
+    { name = "rn-forge-auth", extras = ["oidc"], editable = "packages/rn-forge-auth" },
+    { name = "rn-forge-cli", editable = "packages/rn-forge-cli" },
+    { name = "rn-forge-commons", extras = ["all"], editable = "packages/rn-forge-commons" },
+    { name = "rn-forge-data", extras = ["pandas"], editable = "packages/rn-forge-data" },
+    { name = "rn-forge-django", extras = ["all"], editable = "packages/rn-forge-django" },
+    { name = "rn-forge-fastapi", extras = ["sse", "transfer"], editable = "packages/rn-forge-fastapi" },
+    { name = "rn-forge-sqlalchemy", editable = "packages/rn-forge-sqlalchemy" },
+    { name = "rn-forge-tooling", editable = "packages/rn-forge-tooling" },
+    { name = "rn-forge-web", extras = ["security"], editable = "packages/rn-forge-web" },
+    { name = "ruff", specifier = ">=0.17.4" },
+    { name = "taplo", specifier = ">=0.9" },
+    { name = "types-authlib", specifier = ">=1.9.10.20261123" },
+    { name = "zizmor", specifier = ">=1.33.1" },
+]
+docs = [
+    { name = "mdformat", specifier = ">=1.0.0" },
+    { name = "mdformat-front-matters", specifier = ">=2.2.0" },
+    { name = "mdformat-gfm", specifier = ">=0.4" },
+    { name = "mdformat-mkdocs", specifier = ">=5.3.0" },
+    { name = "mike", specifier = ">=2.1.3" },
+    { name = "mkdocs", specifier = ">=1.6.1" },
+    { name = "mkdocs-material", specifier = ">=9.8.1" },
+    { name = "mkdocs-monorepo-plugin", specifier = ">=1.1" },
+    { name = "mkdocstrings", extras = ["python"], specifier = ">=1.0.8" },
+]
+workspace = [
+    { name = "rn-forge-auth", extras = ["oidc"], editable = "packages/rn-forge-auth" },
+    { name = "rn-forge-cli", editable = "packages/rn-forge-cli" },
+    { name = "rn-forge-commons", extras = ["all"], editable = "packages/rn-forge-commons" },
+    { name = "rn-forge-django", extras = ["all"], editable = "packages/rn-forge-django" },
+    { name = "rn-forge-fastapi", extras = ["sse", "transfer"], editable = "packages/rn-forge-fastapi" },
+    { name = "rn-forge-sqlalchemy", editable = "packages/rn-forge-sqlalchemy" },
+    { name = "rn-forge-tooling", editable = "packages/rn-forge-tooling" },
+    { name = "rn-forge-web", extras = ["security"], editable = "packages/rn-forge-web" },
 ]
 
 [[package]]
@@ -1919,131 +1977,6 @@ wheels = [
 [package.optional-dependencies]
 crypto = [
     { name = "cryptography" },
-]
-
-[[package]]
-name = "pykit"
-version = "0.1.0"
-source = { virtual = "." }
-
-[package.dev-dependencies]
-dev = [
-    { name = "actionlint-py" },
-    { name = "aiosqlite" },
-    { name = "alembic" },
-    { name = "assertpy" },
-    { name = "asyncpg" },
-    { name = "coverage" },
-    { name = "django-stubs" },
-    { name = "google-yamlfmt" },
-    { name = "import-linter" },
-    { name = "opentelemetry-instrumentation-asgi" },
-    { name = "opentelemetry-sdk" },
-    { name = "pandas-stubs" },
-    { name = "pip-audit" },
-    { name = "pip-licenses" },
-    { name = "psycopg", extra = ["binary"] },
-    { name = "pyright" },
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "pytest-cov" },
-    { name = "pytest-django" },
-    { name = "pytest-randomly" },
-    { name = "rn-forge-auth", extra = ["oidc"] },
-    { name = "rn-forge-cli" },
-    { name = "rn-forge-commons", extra = ["all"] },
-    { name = "rn-forge-data", extra = ["pandas"] },
-    { name = "rn-forge-django", extra = ["all"] },
-    { name = "rn-forge-fastapi", extra = ["sse", "transfer"] },
-    { name = "rn-forge-sqlalchemy" },
-    { name = "rn-forge-tooling" },
-    { name = "rn-forge-web", extra = ["security"] },
-    { name = "ruff" },
-    { name = "taplo" },
-    { name = "types-authlib" },
-    { name = "zizmor" },
-]
-docs = [
-    { name = "mdformat" },
-    { name = "mdformat-front-matters" },
-    { name = "mdformat-gfm" },
-    { name = "mdformat-mkdocs" },
-    { name = "mike" },
-    { name = "mkdocs" },
-    { name = "mkdocs-material" },
-    { name = "mkdocs-monorepo-plugin" },
-    { name = "mkdocstrings", extra = ["python"] },
-]
-workspace = [
-    { name = "rn-forge-auth", extra = ["oidc"] },
-    { name = "rn-forge-cli" },
-    { name = "rn-forge-commons", extra = ["all"] },
-    { name = "rn-forge-django", extra = ["all"] },
-    { name = "rn-forge-fastapi", extra = ["sse", "transfer"] },
-    { name = "rn-forge-sqlalchemy" },
-    { name = "rn-forge-tooling" },
-    { name = "rn-forge-web", extra = ["security"] },
-]
-
-[package.metadata]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "actionlint-py", specifier = ">=1.7" },
-    { name = "aiosqlite", specifier = ">=0.21" },
-    { name = "alembic", specifier = ">=1.20.1" },
-    { name = "assertpy", specifier = ">=2.36.0" },
-    { name = "asyncpg", specifier = ">=0.32.0" },
-    { name = "coverage", extras = ["toml"], specifier = ">=7.6" },
-    { name = "django-stubs", specifier = ">=6.1.2" },
-    { name = "google-yamlfmt", specifier = ">=0.21.0" },
-    { name = "import-linter", specifier = ">=2.16" },
-    { name = "opentelemetry-instrumentation-asgi", specifier = ">=0.67b1" },
-    { name = "opentelemetry-sdk", specifier = ">=1.45.3" },
-    { name = "pandas-stubs", specifier = ">=3.1.2.261202" },
-    { name = "pip-audit", specifier = ">=2.10" },
-    { name = "pip-licenses", specifier = ">=5" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.5" },
-    { name = "pyright", specifier = ">=1.1" },
-    { name = "pytest", specifier = ">=9.2.0" },
-    { name = "pytest-asyncio", specifier = ">=1.4.1.post1" },
-    { name = "pytest-cov", specifier = ">=7.1" },
-    { name = "pytest-django", specifier = ">=4.14.0" },
-    { name = "pytest-randomly", specifier = ">=4.1.0" },
-    { name = "rn-forge-auth", extras = ["oidc"], editable = "packages/rn-forge-auth" },
-    { name = "rn-forge-cli", editable = "packages/rn-forge-cli" },
-    { name = "rn-forge-commons", extras = ["all"], editable = "packages/rn-forge-commons" },
-    { name = "rn-forge-data", extras = ["pandas"], editable = "packages/rn-forge-data" },
-    { name = "rn-forge-django", extras = ["all"], editable = "packages/rn-forge-django" },
-    { name = "rn-forge-fastapi", extras = ["sse", "transfer"], editable = "packages/rn-forge-fastapi" },
-    { name = "rn-forge-sqlalchemy", editable = "packages/rn-forge-sqlalchemy" },
-    { name = "rn-forge-tooling", editable = "packages/rn-forge-tooling" },
-    { name = "rn-forge-web", extras = ["security"], editable = "packages/rn-forge-web" },
-    { name = "ruff", specifier = ">=0.17.4" },
-    { name = "taplo", specifier = ">=0.9" },
-    { name = "types-authlib", specifier = ">=1.9.10.20261123" },
-    { name = "zizmor", specifier = ">=1.33.1" },
-]
-docs = [
-    { name = "mdformat", specifier = ">=1.0.0" },
-    { name = "mdformat-front-matters", specifier = ">=2.2.0" },
-    { name = "mdformat-gfm", specifier = ">=0.4" },
-    { name = "mdformat-mkdocs", specifier = ">=5.3.0" },
-    { name = "mike", specifier = ">=2.1.3" },
-    { name = "mkdocs", specifier = ">=1.6.1" },
-    { name = "mkdocs-material", specifier = ">=9.8.1" },
-    { name = "mkdocs-monorepo-plugin", specifier = ">=1.1" },
-    { name = "mkdocstrings", extras = ["python"], specifier = ">=1.0.8" },
-]
-workspace = [
-    { name = "rn-forge-auth", extras = ["oidc"], editable = "packages/rn-forge-auth" },
-    { name = "rn-forge-cli", editable = "packages/rn-forge-cli" },
-    { name = "rn-forge-commons", extras = ["all"], editable = "packages/rn-forge-commons" },
-    { name = "rn-forge-django", extras = ["all"], editable = "packages/rn-forge-django" },
-    { name = "rn-forge-fastapi", extras = ["sse", "transfer"], editable = "packages/rn-forge-fastapi" },
-    { name = "rn-forge-sqlalchemy", editable = "packages/rn-forge-sqlalchemy" },
-    { name = "rn-forge-tooling", editable = "packages/rn-forge-tooling" },
-    { name = "rn-forge-web", extras = ["security"], editable = "packages/rn-forge-web" },
 ]
 
 [[package]]

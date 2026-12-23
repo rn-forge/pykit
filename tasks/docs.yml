@@ -38,3 +38,9 @@ tasks:
     desc: Regenerate the docs' derived regions.
     cmds:
       - '{{.KILN}} generate docs .'
+
+  clean:
+    desc: Remove the rendered docs site (.docs-site/).
+    internal: true
+    cmds:
+      - rm -rf .docs-site

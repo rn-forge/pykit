@@ -80,6 +80,23 @@ tasks:
         --ignore 'rn-forge-web'
         --ignore 'text-unidecode'
 
+  clean:
+    desc: Remove the Python tool caches, coverage.xml, every __pycache__ and the virtualenv.
+    internal: true
+    cmds:
+      - rm -rf .pytest_cache .ruff_cache .uv-cache .import_linter_cache coverage.xml .venv
+      - find . -type d -name __pycache__ -not -path './.venv/*' -exec rm -rf {} +
+
+  sync:
+    desc: Re-install exactly what uv.lock lists, then prune the repository's uv cache.
+    internal: true
+    cmds:
+      - task: install
+      # `kiln upgrade` sets KILN_SKIP_PRUNE: its own uvx holds the cache
+      # shared, and a prune would wait on it forever.
+      - cmd: uv cache prune
+        if: '[ -z "${KILN_SKIP_PRUNE:-}" ]'
+
   format:
     desc: Fix and format every workspace package in place with ruff.
     internal: true
@@ -183,22 +200,7 @@ tasks:
             echo "::error::$package is not a package" >&2
             exit 1
           fi
-          case "$bump" in
-            patch|minor|major) bumpargs="--bump $bump" ;;
-            *) if printf '%s' "$bump" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then bumpargs="$bump"; else
-              echo "::error::pass patch, minor, major or x.y.z" >&2
-              exit 1
-            fi ;;
-          esac
-          changelog="$dir/CHANGELOG.md"
-          if [ -f "$changelog" ]; then
-            {{.DEVOPS}} notes "$changelog" Unreleased > /dev/null || exit 1
-          fi
-          uv version $bumpargs --package "$package" || exit 1
-          version="$(uv version --short --package "$package")"
-          if [ -f "$changelog" ]; then
-            {{.DEVOPS}} changelog "$changelog" "$version" || exit 1
-          fi
+          {{.DEVOPS}} bump "$dir/CHANGELOG.md" "$bump" --package "$package" || exit 1
         fi
       - task: :quality:format:markdown
         if: '[ "$(printf "%s" "{{.CLI_ARGS}}" | wc -w)" -ge 2 ]'

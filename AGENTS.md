@@ -41,16 +41,15 @@ documentation and [the reader index](docs/index.md) to find published content.
 
 This repo is generated and checked by [kiln](https://github.com/rn-forge/kiln).
 What it is and how to set it up are in [README.md](README.md). The standard,
-rendered for this repo's archetype and docs profile, is
+rendered for this repo's archetype, is
 [.rn-forge/kiln/standard.md](.rn-forge/kiln/standard.md). Read it before
 changing anything structural.
 
-- **Archetype:** `python-lib` · **Docs profile:** `mkdocs` · **CI:** GitHub
-  Actions, Sonar on
+- **Archetype:** `python-lib` · **CI:** GitHub Actions, Sonar on
 - **Entrypoint:** `task`. Never invoke `uv`, `pytest`, `ruff`, `pyright`,
-  `mkdocs` or `kiln` directly, in a workflow or in a document — the ten root
-  verbs are
-  `setup validate lint format typecheck test test:coverage build clean version`,
+  `mkdocs`, `lint-imports` or `kiln` directly, in a workflow or in a document
+  — the eleven root verbs are
+  `setup sync validate lint format typecheck test test:coverage build clean version`,
   plus `docs:build docs:serve docs:generate`.
 - **Generated files** carry a provenance header naming kiln. They are owned by
   kiln, not by this repo: edit `.rn-forge/kiln/config.toml` and run

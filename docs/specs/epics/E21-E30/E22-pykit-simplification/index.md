@@ -34,9 +34,9 @@ observable contract unless a separate decision explicitly changes it.
 
 The [review and proposed design](design.md) explains the evidence, priorities,
 tradeoffs and measurement plan. Features are in
-[Release 9](../../../../releases/release-9/index.md); implementation is limited
-to its stories, and the epic authorizes no dependency addition, publishing or
-history rewrite.
+[Release 9](../../../../releases/R1-R10/release-9/index.md); implementation is
+limited to its stories, and the epic authorizes no dependency addition,
+publishing or history rewrite.
 
 ## Order
 

@@ -17,7 +17,7 @@ name: CI
 # docs:     deploys each released package's versioned site and the root site to Pages once the barrier and the release stages have passed.
 #
 # Every step goes through `task`; `kiln doctor`'s ci-entrypoint rule fails the
-# build if a step invokes uv/pytest/ruff/pyright/mkdocs/kiln directly. kiln runs
+# build if a step invokes uv/pytest/ruff/pyright/mkdocs/lint-imports/kiln directly. kiln runs
 # here only as the version `[kiln] ref` pins, read-only, through
 # `task validate`: it checks the tree against the committed
 # .rn-forge/kiln/state.json and never runs `kiln apply`.
@@ -206,6 +206,17 @@ jobs:
           path: ok/
           retention-days: 1
 
+      # `upload-artifact` skips hidden files unless told otherwise, and coverage's
+      # data files are named `.coverage.<name>`.
+      - name: Upload the coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-${{ matrix.name }}
+          path: .coverage.*
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
   # For a package with `[tool.workspace-ci.integration.<service>]` tables: its
   # tests again, with the service containers `task ci:integration` starts around
   # them. A job's `services` cannot vary with the matrix leg, so the task starts
@@ -261,7 +272,19 @@ jobs:
       - name: Run the suite
         env:
           SUITE_ARGS: ${{ matrix.args }}
+          SUITE_NAME: ${{ matrix.name }}
         run: task ci:suites
+
+      # `upload-artifact` skips hidden files unless told otherwise, and coverage's
+      # data files are named `.coverage.<name>`.
+      - name: Upload the coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-suite-${{ matrix.name }}
+          path: .coverage.*
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
 
   sonar:
     needs: [validate, plan, test, integration, smoke, suites]
@@ -275,6 +298,8 @@ jobs:
       contents: read
       pull-requests: read
     uses: ./.github/workflows/_sonar.yml # zizmor: ignore[self-repository] actionlint rejects the $/ form
+    with:
+      packages: ${{ needs.plan.outputs.packages }}
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 

@@ -2,8 +2,8 @@
 version: "3"
 
 # The only entrypoint. Nobody — human, agent or CI — invokes `uv`, `pytest`,
-# `ruff`, `pyright`, `mkdocs` or `kiln` directly; `kiln doctor`'s `ci-entrypoint`
-# check enforces that for every workflow file.
+# `ruff`, `pyright`, `mkdocs`, `lint-imports` or `kiln` directly; `kiln
+# doctor`'s `ci-entrypoint` check enforces that for every workflow file.
 #
 # This file holds wrappers only: every task below is a list of calls into
 # tasks/*.yml. Anything that shells out lives in the namespace file that owns
@@ -22,8 +22,8 @@ env:
 # this file alone. go-task passes these to each included file; a namespace file
 # that declared its own would shadow them.
 vars:
-  KILN: 'uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@356c962bb5750571af9f751f48048f94dd7bbc9e" kiln'
-  DEVOPS: 'uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@356c962bb5750571af9f751f48048f94dd7bbc9e" kiln-devops'
+  KILN: 'uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@4b4950627b5050d9d0fadc49df9370539ec1ec90" kiln'
+  DEVOPS: 'uvx --from "rn-forge-kiln @ git+https://github.com/rn-forge/kiln@4b4950627b5050d9d0fadc49df9370539ec1ec90" kiln-devops'
 
 includes:
   quality: tasks/quality.yml
@@ -38,7 +38,12 @@ tasks:
   setup:
     desc: Install the project and its dev + docs dependency groups.
     cmds:
-      - task: python:install
+      - task: sync
+
+  sync:
+    desc: Re-install exactly what the lock files list, and prune the toolchain caches in the repository.
+    cmds:
+      - task: python:sync
 
   validate:
     desc: The aggregate gate — lint, typecheck, test, docs build. Any failure fails.
@@ -121,6 +126,9 @@ tasks:
       - task: python:version
 
   clean:
-    desc: Remove build outputs, caches, and the rendered docs site.
+    desc: Remove build outputs, caches, the docs site and the installed environments, after asking; run task setup after.
+    prompt: 'Remove build outputs, caches and the installed environments? Run task setup after.'
     cmds:
       - task: workspace:clean
+      - task: docs:clean
+      - task: python:clean
