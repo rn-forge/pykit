@@ -80,7 +80,7 @@ dev = [
     # The guide examples, which the tests run, import rn-forge-auth.
     "rn-forge-auth>=0.1.0,<0.3",
     "rn-forge-web[security]",
-    "ruff>=0.17.4",
+    "ruff>=0.17.7",
 ]
 docs = [
     "mkdocs>=1.6.1",
