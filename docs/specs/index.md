@@ -11,24 +11,25 @@ Backlog sections below are derived from the epic, feature and release pages by
 
 | Release | Status | Features |
 | -- | -- | -- |
-| [Release 18 — Dependency updates, approval wording and extensible commands](../releases/release-18/index.md) | shipped (2026-12-12) | 8 Closed |
-| [Release 17 — Approving changes, menus and Typer-free command context](../releases/release-17/index.md) | shipped (2026-12-09) | 5 Closed |
-| [Release 16 — kiln pin, dependency updates and Sonar debt](../releases/release-16/index.md) | shipped (2026-12-07) | 3 Closed |
-| [Release 15 — Commons seams for consumers](../releases/release-15/index.md) | shipped (2026-12-06) | 8 Closed |
-| [Release 14 — Tool lifecycle under self](../releases/release-14/index.md) | shipped (2026-12-03) | 4 Closed |
-| [Release 13 — Explicit client errors](../releases/release-13/index.md) | shipped (2026-12-03) | 3 Closed |
-| [Release 12 — Dependency updates in the release cut](../releases/release-12/index.md) | shipped (2026-11-24) | 6 Closed |
-| [Release 11 — Dependency updates, Sonar debt and key-path artifacts](../releases/release-11/index.md) | shipped (2026-11-21) | 4 Closed |
-| [Release 10 — Typed application state and faster XLSX transfer](../releases/release-10/index.md) | shipped (2026-11-19) | 2 Closed |
-| [Release 9 — pykit simplification](../releases/release-9/index.md) | shipped (2026-11-18) | 19 Closed |
-| [Release 8 — kiln adoption and local-first extraction](../releases/release-8/index.md) | shipped (2026-11-14) | 12 Closed |
-| [Release 7 — authentication and PyPI distribution](../releases/release-7/index.md) | shipped (2026-10-30) | 16 Closed |
-| [Release 6 — kit upgrades for kiln](../releases/release-6/index.md) | shipped (2026-10-25) | 7 Closed |
-| [Release 5 — rn-forge-devops meets kiln's CI contract](../releases/release-5/index.md) | shipped (2026-10-18) | 2 Closed |
-| [Release 4 — kiln readiness](../releases/release-4/index.md) | shipped (2026-10-16) | 4 Closed |
-| [Release 3 — HTTP contract extensions](../releases/release-3/index.md) | shipped (2026-10-12) | 8 Closed |
-| [Release 2 — workspace automation](../releases/release-2/index.md) | shipped (2026-10-03) | 4 Closed |
-| [Release 1 — the first coordinated tags](../releases/release-1/index.md) | shipped (2026-09-28) | 9 Closed |
+| [Release 19 — Docs-only CI and dependency updates](../releases/R11-R20/release-19/index.md) | in progress | 2 Closed |
+| [Release 18 — Dependency updates, approval wording and extensible commands](../releases/R11-R20/release-18/index.md) | shipped (2026-12-12) | 8 Closed |
+| [Release 17 — Approving changes, menus and Typer-free command context](../releases/R11-R20/release-17/index.md) | shipped (2026-12-09) | 5 Closed |
+| [Release 16 — kiln pin, dependency updates and Sonar debt](../releases/R11-R20/release-16/index.md) | shipped (2026-12-07) | 3 Closed |
+| [Release 15 — Commons seams for consumers](../releases/R11-R20/release-15/index.md) | shipped (2026-12-06) | 8 Closed |
+| [Release 14 — Tool lifecycle under self](../releases/R11-R20/release-14/index.md) | shipped (2026-12-03) | 4 Closed |
+| [Release 13 — Explicit client errors](../releases/R11-R20/release-13/index.md) | shipped (2026-12-03) | 3 Closed |
+| [Release 12 — Dependency updates in the release cut](../releases/R11-R20/release-12/index.md) | shipped (2026-11-24) | 6 Closed |
+| [Release 11 — Dependency updates, Sonar debt and key-path artifacts](../releases/R11-R20/release-11/index.md) | shipped (2026-11-21) | 4 Closed |
+| [Release 10 — Typed application state and faster XLSX transfer](../releases/R1-R10/release-10/index.md) | shipped (2026-11-19) | 2 Closed |
+| [Release 9 — pykit simplification](../releases/R1-R10/release-9/index.md) | shipped (2026-11-18) | 19 Closed |
+| [Release 8 — kiln adoption and local-first extraction](../releases/R1-R10/release-8/index.md) | shipped (2026-11-14) | 12 Closed |
+| [Release 7 — authentication and PyPI distribution](../releases/R1-R10/release-7/index.md) | shipped (2026-10-30) | 16 Closed |
+| [Release 6 — kit upgrades for kiln](../releases/R1-R10/release-6/index.md) | shipped (2026-10-25) | 7 Closed |
+| [Release 5 — rn-forge-devops meets kiln's CI contract](../releases/R1-R10/release-5/index.md) | shipped (2026-10-18) | 2 Closed |
+| [Release 4 — kiln readiness](../releases/R1-R10/release-4/index.md) | shipped (2026-10-16) | 4 Closed |
+| [Release 3 — HTTP contract extensions](../releases/R1-R10/release-3/index.md) | shipped (2026-10-12) | 8 Closed |
+| [Release 2 — workspace automation](../releases/R1-R10/release-2/index.md) | shipped (2026-10-03) | 4 Closed |
+| [Release 1 — the first coordinated tags](../releases/R1-R10/release-1/index.md) | shipped (2026-09-28) | 9 Closed |
 
 ## Backlog
 

@@ -5,6 +5,17 @@ Notable changes to `rn-forge-auth`, newest first, in the
 
 ## [Unreleased]
 
+### Changed
+
+- `FakeOidcProvider.close()` returns in milliseconds instead of waiting up to
+  half a second for the server thread to stop.
+
+## [0.2.6] - 2026-12-12
+
+### Changed
+
+- The `oidc` extra requires `authlib>=1.9.11`.
+
 ## [0.2.5] - 2026-12-07
 
 ### Changed

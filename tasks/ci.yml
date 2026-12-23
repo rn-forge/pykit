@@ -7,7 +7,7 @@ version: "3"
 # What the CI workflow calls for a python-lib repo's per-package pipeline. These
 # are public tasks, not `internal`: a workflow step runs them from the command
 # line, which go-task refuses for an internal task. They are CI's, not a
-# developer's; the ten root verbs do not change.
+# developer's; the eleven root verbs do not change.
 
 tasks:
   lint:workflows:
@@ -58,6 +58,20 @@ tasks:
     cmds:
       - '{{.DEVOPS}} sonar-target'
 
+  sonar:coverage:
+    desc: "CI only: Cover the packages no job measured, then combine every .coverage.* file into coverage.xml (SELECTED = the plan's packages, as JSON)."
+    cmds:
+      - |
+        set -euo pipefail
+        selected=$(jq -r '.[].dir' <<<"$SELECTED")
+        for dir in packages/rn-forge-commons packages/rn-forge-cli packages/rn-forge-django packages/rn-forge-fastapi packages/rn-forge-sqlalchemy packages/rn-forge-tooling packages/rn-forge-web packages/rn-forge-data packages/rn-forge-auth; do
+          if ! grep -qxF "$dir" <<<"$selected"; then
+            COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.${dir##*/}" uv run --directory "$dir" --package "${dir##*/}" coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q || [ $? -eq 5 ]
+          fi
+        done
+        uv run coverage combine
+        uv run coverage xml -o coverage.xml
+
   release:umbrella:
     desc: "CI only: Create a GitHub release for each shipped release page that has none."
     cmds:
@@ -94,13 +108,13 @@ tasks:
       - uv run --directory "$PACKAGE_DIR" --package {{.CLI_ARGS}} pyright src
       - |
         eval "set -- $PYTEST_ARGS"
-        uv run --directory "$PACKAGE_DIR" --package {{.CLI_ARGS}} pytest -q "$@"
+        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.{{.CLI_ARGS}}" uv run --directory "$PACKAGE_DIR" --package {{.CLI_ARGS}} coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source src -m pytest -q "$@"
 
   integration:
     desc: "CI only: A member's tests against the service containers it declares (-- <package>)."
     silent: true
     cmds:
-      - '{{.DEVOPS}} integration {{.CLI_ARGS}}'
+      - '{{.DEVOPS}} integration --coverage {{.CLI_ARGS}}'
 
   smoke:
     desc: "CI only: Install one extra from the built wheel and import it (-- <package> [extra])."
@@ -113,7 +127,7 @@ tasks:
     cmds:
       - |
         eval "set -- $SUITE_ARGS"
-        uv run pytest "$@"
+        COVERAGE_FILE="{{.ROOT_DIR}}/.coverage.suite.$SUITE_NAME" uv run coverage run --rcfile "{{.ROOT_DIR}}/pyproject.toml" --source packages/rn-forge-commons/src,packages/rn-forge-cli/src,packages/rn-forge-django/src,packages/rn-forge-fastapi/src,packages/rn-forge-sqlalchemy/src,packages/rn-forge-tooling/src,packages/rn-forge-web/src,packages/rn-forge-data/src,packages/rn-forge-auth/src -m pytest "$@"
 
   verify-release:
     desc: "CI only: Install the release from PyPI, outside the repository, and import it."

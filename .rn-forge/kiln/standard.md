@@ -3,9 +3,9 @@
 # The repository standard — pykit
 
 This is `docs/reference/standard-repo.md` from the kiln repo, rendered with this
-repo's archetype, docs profile and task surface filled in. It is the normative
-text for anyone — human or agent — working here. The reasoning behind each rule
-is a kiln ADR; this file states the rule.
+repo's archetype and task surface filled in. It is the normative text for anyone
+— human or agent — working here. The reasoning behind each rule is a kiln ADR;
+this file states the rule.
 
 - **Archetype:** `python-lib` — a uv workspace of published library packages
   (`packages/rn-forge-commons`, `packages/rn-forge-cli`,
@@ -14,8 +14,6 @@ is a kiln ADR; this file states the rule.
   `packages/rn-forge-web`, `packages/rn-forge-data`,
   `packages/rn-forge-auth`), each with its own `src/` layout, per-package
   test, and a `<package>-v<version>` release tag.
-- **Docs profile:** `mkdocs` — the full area model, a derived nav, and a strict
-  site build inside `task validate`.
 - **CI:** GitHub Actions, Sonar on, release to PyPI by trusted publishing, per
   package.
 
@@ -29,7 +27,7 @@ The developer surface for this repo is exactly:
 | Verb | What it does |
 | -- | -- |
 | `task build` | Build one package's wheel and sdist into dist/ (pass -- \<package>), or every package's. |
-| `task clean` | Remove build outputs, caches, and the rendered docs site. |
+| `task clean` | Remove build outputs, caches, the docs site and the installed environments, after asking; run task setup after. |
 | `task docs:build` | Build the MkDocs site into .docs-site/ (or $1 when given). |
 | `task docs:generate` | Regenerate the docs' derived regions. |
 | `task docs:serve` | Serve the docs site locally with live reload on http://127.0.0.1:8080. |
@@ -41,6 +39,7 @@ The developer surface for this repo is exactly:
 | `task lint` | Every lint — Python, imports, Markdown, TOML and YAML formatting, kiln's checks (generated files, task layout, CI, dependencies, docs), workflow security, dependency vulnerabilities, dependency licences. |
 | `task setup` | Install the project and its dev + docs dependency groups. |
 | `task sonar:local` | Run the coverage tests and scan the checked-out branch on SonarCloud, awaiting the quality gate. Needs SONAR_TOKEN and sonar-scanner on PATH; pass --dry-run after -- to print the commands. |
+| `task sync` | Re-install exactly what the lock files list, and prune the toolchain caches in the repository. |
 | `task test` | Run each package's pytest suite, or one package's with pytest arguments (pass -- \<package> [args]). |
 | `task test:coverage` | Run each package's tests with coverage, combined into one XML report (used by CI/Sonar). |
 | `task typecheck` | Type-check each package in pyright strict mode. |
@@ -64,6 +63,7 @@ developer has no reason to call it:
 | `task ci:release:umbrella` | CI only: Create a GitHub release for each shipped release page that has none. |
 | `task ci:secret-scan` | CI only: Scan the git history for secrets with the pinned gitleaks (downloads it on first run, so it is not part of lint). |
 | `task ci:smoke` | CI only: Install one extra from the built wheel and import it (-- \<package> [extra]). |
+| `task ci:sonar:coverage` | CI only: Cover the packages no job measured, then combine every .coverage.\* file into coverage.xml (SELECTED = the plan's packages, as JSON). |
 | `task ci:sonar:target` | CI only: Print the Sonar branch argument for this run as a $GITHUB_OUTPUT line. |
 | `task ci:suites` | CI only: Run one workspace-wide pytest suite. |
 | `task ci:test` | CI only: Lint, typecheck and test one member (-- \<package>, with PACKAGE_DIR). |
@@ -136,7 +136,7 @@ files and fenced blocks remain kiln's responsibility. The one exception is
 `pyproject.toml`'s ruff `TID251` keys (§4), which `kiln apply` rewrites and
 `kiln doctor`'s `banned-api` checks.
 
-Adding a package means adding it to `[archetype.python-lib] packages` in
+Adding a package means adding it to `[archetype] packages` in
 `.rn-forge/kiln/config.toml` and running `kiln apply` — the release matrix and
 the Sonar paths follow from that list, and are never hand-edited.
 
@@ -283,13 +283,12 @@ nothing checks them.
 ## 8. Configuration
 
 `.rn-forge/kiln/config.toml` is the one committed input. Kiln owns only its
-`.rn-forge/kiln/` namespace and ignores sibling directories. Configuration is
-resolved once: `kiln new --config <path|git-url[@ref]>` deep-merges kiln
-defaults, each source layer and flags — lists replace — and records a `git+`
-source in a `[source]` table; a local file is read and not recorded.
-`kiln apply` and `kiln doctor` read only the committed file. `task kiln:upgrade`
-re-resolves the source with the kiln it moves to, and keeps a key edited here as
-a repo override.
+`.rn-forge/kiln/` namespace and ignores sibling directories. It is sparse: a key
+set here is active, and every other key is commented out with kiln's current
+default, which it follows. `kiln new --config <path>` reads a local file as the
+starting choices and does not record it. `kiln apply` and `kiln doctor` read
+only the committed file. `task kiln:upgrade` re-renders it with the kiln it
+moves to, keeping the keys set here.
 
 ## 9. kiln's architecture baseline
 
@@ -316,12 +315,12 @@ model.
 | pytest | `task test` | S |
 | Services, smoke, suites | `task ci:*` | D: a package declares them |
 | Adapters check | `task ci:adapters` | S |
-| Docs strict build | `task docs:build` | D: `[docs] profile = "mkdocs"` |
+| Docs strict build | `task docs:build` | D: every repository |
 | `dependency-review` | action | S |
 | Sonar | `sonar` job | C: `[ci] sonar`, default `true` |
 | Release | `release` job | C: `[ci] release`, default `tag-exists`; `pypi` for `python-lib`; `nx-dispatch` or `npm` for `node-lib`; `none` |
 | `verify-release` | `task ci:verify-release` | D: a release mode other than `none` |
-| Docs deploy | `docs` job | D: `[docs] profile = "mkdocs"` |
+| Docs deploy | `docs` job | D: every repository |
 | `ci-ok` | none | S |
 | `licenses` | `task python:lint:licenses` | C: `[ci.checks] licenses`, default `true`; a table sets `deny` and `ignore` |
 | `secret-scan` | `task ci:secret-scan` | C: `[ci.checks] secret-scan`, default `true` |

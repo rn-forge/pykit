@@ -4,8 +4,10 @@
 
 ## Belongs here
 
-- One page per release, `release-<n>/index.md`: its metadata table, then these
-  sections in this order:
+- One page per release, `R<a>-R<b>/release-<n>/index.md`, in the range folder of
+  ten that holds its number (`R1-R10/`, `R11-R20/`, …), created with the
+  range's first release; `release-0/` stays at the top of `releases/`. The
+  page holds its metadata table, then these sections in this order:
     - **Entry criteria**: what must hold before work on the release starts.
     - **Scope**: the derived Scope table, then, when there is any, a
       `### Done before this release` table: done epics that predate the story
@@ -82,7 +84,7 @@ A release page opens like this:
 
 | Here | Azure DevOps |
 | -- | -- |
-| `release-<n>` and its title | an Iteration under the Iteration Path |
+| `R<a>-R<b>/release-<n>` and its title | an Iteration under the Iteration Path |
 | `Start Date`, `Finish Date` | the Iteration's dates |
 | `Status` | no field: ADO derives past, current and future from dates |
 | The Scope table | an iteration query |
@@ -90,7 +92,8 @@ A release page opens like this:
 
 ## Changing this area
 
-1. Cut a release page when there is scope to put on it, not ahead of time.
+1. Cut a release page, in its range folder, when there is scope to put on it,
+   not ahead of time.
 1. Fill the sections above, and list it in `index.md`, newest first.
 1. Put a feature on it by setting the feature's `Iteration`; take it off by
    clearing it. Then run `task docs:generate`.

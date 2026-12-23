@@ -1,6 +1,8 @@
 ---
 name: pykit-opportunities
-description: Use from a pykit checkout to scan other repositories for raw imports pykit already replaces and for boilerplate pykit could own, and to write a ranked report of candidates.
+description: Use from a pykit checkout to scan other repositories for raw 
+  imports pykit already replaces and for boilerplate pykit could own, and to 
+  write a ranked report of candidates.
 ---
 
 # pykit opportunities

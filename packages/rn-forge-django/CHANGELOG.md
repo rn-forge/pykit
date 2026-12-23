@@ -5,6 +5,14 @@ Notable changes to `rn-forge-django`, newest first, in the
 
 ## [Unreleased]
 
+## [0.7.7] - 2026-12-12
+
+### Changed
+
+- `FixtureManager` reads a sheet's rows by position instead of
+  `DataFrame.iterrows`, which pandas-stubs marks deprecated. The fixtures it
+  writes do not change.
+
 ## [0.7.6] - 2026-12-09
 
 ### Changed

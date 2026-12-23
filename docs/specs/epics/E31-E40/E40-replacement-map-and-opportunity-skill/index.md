@@ -49,9 +49,9 @@ closed the gaps (a console escape, a process runner) that made a consumer import
 
 ## Release
 
-E40 ships in [Release 15](../../../../releases/release-15/index.md) (owner,
-2026-12-05), with E39: commons, cli and tooling go to pypi.org together, because
-kiln pins the map and the type re-exports from PyPI. F40.3 is not part of any
-package release: the skill is a file in this repository.
+E40 ships in [Release 15](../../../../releases/R11-R20/release-15/index.md)
+(owner, 2026-12-05), with E39: commons, cli and tooling go to pypi.org together,
+because kiln pins the map and the type re-exports from PyPI. F40.3 is not part
+of any package release: the skill is a file in this repository.
 
 [Back to the work index](../../../index.md)

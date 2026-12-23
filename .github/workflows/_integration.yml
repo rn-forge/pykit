@@ -44,6 +44,17 @@ jobs:
       - name: Test against the declared services
         run: task ci:integration -- ${{ matrix.name }}
 
+      # `upload-artifact` skips hidden files unless told otherwise, and coverage's
+      # data files are named `.coverage.<name>`.
+      - name: Upload the coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-${{ matrix.name }}-integration
+          path: .coverage.*
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
       - name: Record the check
         run: mkdir ok && touch "ok/${{ matrix.marker }}"
 

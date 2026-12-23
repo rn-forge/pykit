@@ -341,6 +341,12 @@ nav:
           - E51 — Dropdowns in generated workbooks:
               - specs/epics/E51-E60/E51-spreadsheet-dropdowns/index.md
               - F51.1 — `ExcelUtils.add_list_validation` limits cells to a list of values: specs/epics/E51-E60/E51-spreadsheet-dropdowns/F51.1-list-validation.md
+          - E52 — Docs-only changes in CI:
+              - specs/epics/E51-E60/E52-docs-only-ci/index.md
+              - F52.1 — Kiln pin and the `docs` suite: specs/epics/E51-E60/E52-docs-only-ci/F52.1-kiln-pin-and-docs-suite.md
+          - E53 — Release 19 maintenance:
+              - specs/epics/E51-E60/E53-release-19-maintenance/index.md
+              - F53.1 — Dependency updates: specs/epics/E51-E60/E53-release-19-maintenance/F53.1-dependency-updates.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md

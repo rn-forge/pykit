@@ -5,6 +5,12 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ## [Unreleased]
 
+## [0.10.10] - 2026-12-12
+
+### Changed
+
+- The `settings` and `all` extras require `pydantic-settings>=2.16.4`.
+
 ## [0.10.9] - 2026-12-09
 
 ### Changed

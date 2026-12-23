@@ -113,7 +113,7 @@ A feature, `epics/E<a>-E<b>/E<n>-<slug>/F<n>.<m>-<slug>.md`:
 | -- | -- |
 | **State** | New |
 | **Parent** | [E<n>](index.md) |
-| **Iteration** | [Release <r>](../../../../releases/release-<r>/index.md) |
+| **Iteration** | [Release <r>](../../../../releases/R<a>-R<b>/release-<r>/index.md) |
 | **Predecessors** | — |
 
 <!-- BEGIN derived stories -->
