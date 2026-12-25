@@ -1,0 +1,72 @@
+# Release 20 — Boundary logging and dependency updates
+
+|  |  |
+| -- | -- |
+| **Status** | in progress |
+| **Start Date** | 2026-12-23 |
+
+The packages log the requests, SQL statements, jobs, actor calls, commands and
+outbound calls they own, and an application turns each area up, down or off
+through its settings
+([E55](../../../specs/epics/E51-E60/E55-boundary-logging/index.md)). The
+Dependabot update deferred from Release 19 is taken
+([E54](../../../specs/epics/E51-E60/E54-release-20-maintenance/index.md)).
+
+[Back to releases](../../index.md) ·
+[Release runbook](../../../runbooks/releasing.md)
+
+## Entry criteria
+
+- Release 19 is shipped.
+
+## Scope
+
+<!-- BEGIN derived scope -->
+
+| Feature | Epic | State |
+| -- | -- | -- |
+| [F54.1 — Dependency updates](../../../specs/epics/E51-E60/E54-release-20-maintenance/F54.1-dependency-updates.md) | E54 | New |
+| [F55.1 — Logging settings and outputs](../../../specs/epics/E51-E60/E55-boundary-logging/F55.1-logging-settings.md) | E55 | New |
+| [F55.2 — Request logging](../../../specs/epics/E51-E60/E55-boundary-logging/F55.2-request-logging.md) | E55 | New |
+| [F55.3 — SQL logging](../../../specs/epics/E51-E60/E55-boundary-logging/F55.3-sql-logging.md) | E55 | New |
+| [F55.4 — Jobs, actors, commands and outbound calls](../../../specs/epics/E51-E60/E55-boundary-logging/F55.4-jobs-actor-process-client.md) | E55 | New |
+| [F55.5 — One trace ID per request and its jobs](../../../specs/epics/E51-E60/E55-boundary-logging/F55.5-correlation.md) | E55 | New |
+
+<!-- END derived scope -->
+
+## Decisions
+
+- [ADR-0020](../../../adr/ADR-0020.md), proposed: pykit logs every boundary it
+  owns by default, and a logger's level is its switch.
+
+## Breaking changes
+
+None.
+
+## Progress
+
+E54 joined the scope on 2026-12-23. Its one update,
+[#71](https://github.com/rn-forge/pykit/pull/71), changes dependency groups and
+the lock only, so it bumps no package version. Next is S54.1.1.
+
+E55 joined the scope on 2026-12-25. No E55 story starts until the owner accepts
+[ADR-0020](../../../adr/ADR-0020.md).
+
+## Commits
+
+Commits whose subject names a scope ID, newest first:
+
+```bash
+git log --format='%h %ad %s' --date=short -E --grep='(^|[ ,])[EFS]5[45](\.|,| |$)'
+```
+
+```text
+```
+
+## Exit criteria
+
+- Every feature on this page's Scope is `Closed`.
+- No Dependabot pull request is open against `main`, or each open one is listed
+  on this page under `## Deferred Dependabot pull requests`, with its reason.
+- `task docs:generate` leaves the working tree unchanged.
+- The main CI, including the Sonar gate, passes on the release's version bumps.

@@ -347,6 +347,17 @@ nav:
           - E53 — Release 19 maintenance:
               - specs/epics/E51-E60/E53-release-19-maintenance/index.md
               - F53.1 — Dependency updates: specs/epics/E51-E60/E53-release-19-maintenance/F53.1-dependency-updates.md
+          - E54 — Release 20 maintenance:
+              - specs/epics/E51-E60/E54-release-20-maintenance/index.md
+              - F54.1 — Dependency updates: specs/epics/E51-E60/E54-release-20-maintenance/F54.1-dependency-updates.md
+          - E55 — Boundary logging:
+              - specs/epics/E51-E60/E55-boundary-logging/index.md
+              - F55.1 — Logging settings and outputs: specs/epics/E51-E60/E55-boundary-logging/F55.1-logging-settings.md
+              - F55.2 — Request logging: specs/epics/E51-E60/E55-boundary-logging/F55.2-request-logging.md
+              - F55.3 — SQL logging: specs/epics/E51-E60/E55-boundary-logging/F55.3-sql-logging.md
+              - F55.4 — Jobs, actors, commands and outbound calls: specs/epics/E51-E60/E55-boundary-logging/F55.4-jobs-actor-process-client.md
+              - F55.5 — One trace ID per request and its jobs: specs/epics/E51-E60/E55-boundary-logging/F55.5-correlation.md
+              - E55 design — areas, settings and record shape: specs/epics/E51-E60/E55-boundary-logging/design.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md
