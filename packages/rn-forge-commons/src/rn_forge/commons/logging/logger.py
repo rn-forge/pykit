@@ -465,7 +465,8 @@ class AppLogger(VerboseLoggerBase):
             configure_root: Configure the root logger (``True``) or only the named
                 logger (``False``, useful inside libraries). Default ``True``.
             update_loggers: Map of ``{logger_name: level}`` overrides for third-party
-                loggers (e.g. ``{"django": logging.WARNING}``).
+                loggers (e.g. ``{"django": logging.WARNING}``). A level may be
+                below or above ``level``, and applies to the console and the file.
             enable_otel_correlation: Inject OTel trace/span IDs. Default ``False``.
             otel_optional: Suppress ``ImportError`` when ``opentelemetry`` is absent.
                 Default ``True``.
@@ -1063,10 +1064,16 @@ class AppLogger(VerboseLoggerBase):
         else:
             console_formatter_name = file_formatter_name = "file"
 
+        # NOTSET on an override means "inherit", so it does not lower the handlers.
+        handler_level = min(
+            [config.level]
+            + [lvl for lvl in config.update_loggers.values() if lvl != logging.NOTSET]
+        )
+
         if use_rich:
             console_handler: dict[str, Any] = {
                 "()": "rich.logging.RichHandler",
-                "level": config.level,
+                "level": handler_level,
                 "formatter": console_formatter_name,
                 "filters": handler_filters,
                 "console": _build_rich_console(config),
@@ -1080,7 +1087,7 @@ class AppLogger(VerboseLoggerBase):
         else:
             console_handler = {
                 "class": "logging.StreamHandler",
-                "level": config.level,
+                "level": handler_level,
                 "formatter": console_formatter_name,
                 "filters": handler_filters,
                 # Logs are diagnostics, not results. They go to stderr so that
@@ -1096,7 +1103,7 @@ class AppLogger(VerboseLoggerBase):
         if file_path:
             handlers["file"] = {
                 "class": "logging.FileHandler",
-                "level": config.level,
+                "level": handler_level,
                 "formatter": file_formatter_name,
                 "filters": handler_filters,
                 "filename": file_path,

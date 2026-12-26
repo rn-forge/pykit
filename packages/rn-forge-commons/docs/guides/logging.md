@@ -70,6 +70,27 @@ class Client:
         return {}
 ```
 
+## Levels per logger
+
+`update_loggers` sets the level of individual loggers, below or above the
+application's `level`. The console and the file both follow it:
+
+```python
+import logging
+from rn_forge.commons import AppLogger
+
+AppLogger.initialize(
+    root_logger_name="billing",
+    level=logging.INFO,
+    update_loggers={
+        "rn_forge.sql": logging.DEBUG,  # more verbose than the application
+        "urllib3": logging.WARNING,  # quieter than the application
+    },
+)
+```
+
+A logger with no level of its own inherits `level`.
+
 ## Secret redaction
 
 Redaction is **on by default**: `AppLogger.initialize()` registers a

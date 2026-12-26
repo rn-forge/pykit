@@ -5,6 +5,13 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ## [Unreleased]
 
+### Fixed
+
+- An `update_loggers` level below `level` takes effect on the console and the
+  file; the handlers no longer drop those records. A logger given a lower
+  level in code, outside `update_loggers`, was dropped by the handlers before;
+  once an override lowers them, its own level applies.
+
 ## [0.10.10] - 2026-12-12
 
 ### Changed

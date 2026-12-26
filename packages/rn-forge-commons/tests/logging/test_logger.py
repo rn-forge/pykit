@@ -917,6 +917,116 @@ def test_initialize_update_loggers(monkeypatch: pytest.MonkeyPatch) -> None:
     logging.getLogger().handlers.clear()
 
 
+def _initialize_with_overrides(
+    tmp_path: Path,
+    update_loggers: dict[str, int],
+    *,
+    root_logger_name: str,
+    configure_root: bool = True,
+    use_json: bool = False,
+    rich: bool = False,
+) -> Path:
+    log_path = tmp_path / "app.log"
+    AppLogger.initialize(
+        root_logger_name=root_logger_name,
+        level=logging.INFO,
+        file=str(log_path),
+        update_loggers=update_loggers,
+        configure_root=configure_root,
+        use_json=use_json,
+        enable_color=rich,
+        isatty=rich,
+        force_reconfigure=True,
+    )
+    return log_path
+
+
+@pytest.fixture
+def restore_named_loggers():
+    names: list[str] = []
+    yield names.append
+    for name in names:
+        logger = logging.getLogger(name)
+        logger.handlers.clear()
+        logger.propagate = True
+
+
+@pytest.mark.parametrize(
+    ("use_json", "rich"),
+    [(False, False), (True, False), (False, True)],
+    ids=["plain", "json", "rich"],
+)
+def test_a_logger_below_the_level_reaches_the_console_and_the_file(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], use_json: bool, rich: bool
+) -> None:
+    log_path = _initialize_with_overrides(
+        tmp_path,
+        {"lowered.verbose": logging.DEBUG},
+        root_logger_name="test",
+        use_json=use_json,
+        rich=rich,
+    )
+    logging.getLogger("lowered.verbose").debug("kept-detail")
+    logging.getLogger("lowered.quiet").debug("dropped-detail")
+    for output in (capsys.readouterr().err, log_path.read_text()):
+        assert "kept-detail" in output
+        assert "dropped-detail" not in output
+
+
+def test_a_logger_below_the_level_works_without_the_root(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    restore_named_loggers: Callable[[str], None],
+) -> None:
+    restore_named_loggers("lowered_named")
+    log_path = _initialize_with_overrides(
+        tmp_path,
+        {"lowered_named.verbose": logging.DEBUG},
+        root_logger_name="lowered_named",
+        configure_root=False,
+    )
+    logging.getLogger("lowered_named.verbose").debug("kept-detail")
+    logging.getLogger("lowered_named.quiet").debug("dropped-detail")
+    for output in (capsys.readouterr().err, log_path.read_text()):
+        assert "kept-detail" in output
+        assert "dropped-detail" not in output
+
+
+@pytest.mark.parametrize("configure_root", [True, False])
+def test_a_logger_above_the_level_still_drops_records(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    restore_named_loggers: Callable[[str], None],
+    configure_root: bool,
+) -> None:
+    root_name = f"raised_{configure_root}"
+    restore_named_loggers(root_name)
+    log_path = _initialize_with_overrides(
+        tmp_path,
+        {f"{root_name}.noisy": logging.WARNING},
+        root_logger_name=root_name,
+        configure_root=configure_root,
+    )
+    logger = logging.getLogger(f"{root_name}.noisy")
+    logger.info("dropped-detail")
+    logger.warning("kept-detail")
+    for output in (capsys.readouterr().err, log_path.read_text()):
+        assert "kept-detail" in output
+        assert "dropped-detail" not in output
+
+
+def test_handler_levels_ignore_overrides_that_are_not_lower(tmp_path: Path) -> None:
+    _initialize_with_overrides(
+        tmp_path,
+        {"unlowered.noisy": logging.WARNING, "unlowered.inherit": logging.NOTSET},
+        root_logger_name="test",
+    )
+    assert [handler.level for handler in logging.getLogger().handlers] == [
+        logging.INFO,
+        logging.INFO,
+    ]
+
+
 def test_initialize_enables_optional_hooks(monkeypatch: pytest.MonkeyPatch) -> None:
     seen: dict[str, bool] = {"otel": False}
 
