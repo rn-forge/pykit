@@ -139,7 +139,7 @@ markers = [
 [dependency-groups]
 dev = [
     "assertpy>=2.36.0",
-    "django-stubs>=6.0.7",
+    "django-stubs>=6.1.3",
     "opentelemetry-sdk>=1.45.3",
     # The PostgreSQL test job (RN_FORGE_DJANGO_TEST_DATABASE_URL); see tests/conftest.py.
     "psycopg[binary]>=3.3.5",
