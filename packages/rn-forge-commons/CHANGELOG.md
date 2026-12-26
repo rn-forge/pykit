@@ -5,6 +5,11 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ## [Unreleased]
 
+### Changed
+
+- The default redaction policy redacts API keys by key name, such as
+  `x-api-key`, `api_key` and `apiKey`.
+
 ### Fixed
 
 - An `update_loggers` level below `level` takes effect on the console and the

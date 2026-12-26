@@ -54,7 +54,8 @@ version. Next is S54.1.1.
 
 E55 joined the scope on 2026-12-25. No E55 story starts until the owner accepts
 [ADR-0020](../../../adr/ADR-0020.md), except S55.1.1 and S55.1.4, which the
-owner exempted on 2026-12-26 because they hold whatever it decides.
+owner exempted on 2026-12-26 because they hold whatever it decides. Both closed
+that day.
 
 ## Commits
 

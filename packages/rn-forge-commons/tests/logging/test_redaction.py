@@ -48,6 +48,12 @@ class TestKeyMatching:
             "x-csrf-token",
             "TOKEN",
             "tokens",
+            "x-api-key",
+            "X-API-Key",
+            "api_key",
+            "apiKey",
+            "xApiKey",
+            "api_keys",
         ],
     )
     def test_secret_keys_are_redacted(self, key: str) -> None:
@@ -55,7 +61,17 @@ class TestKeyMatching:
 
     @pytest.mark.parametrize(
         "key",
-        ["token_count", "tokenCount", "password_hint", "secret_santa", "cookie_jar"],
+        [
+            "token_count",
+            "tokenCount",
+            "password_hint",
+            "secret_santa",
+            "cookie_jar",
+            "key",
+            "sort_key",
+            "api_key_id",
+            "therapikey",
+        ],
     )
     def test_other_keys_are_kept(self, key: str) -> None:
         assert redact({key: "v"}) == {key: "v"}

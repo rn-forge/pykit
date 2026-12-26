@@ -5,11 +5,12 @@
 
 - **Keys.** A value stored under a key matching ``field_pattern`` is replaced
   wholesale, whatever its type, except ``None`` and ``""``, which are kept.
-  :meth:`RedactionPolicy.default` matches a key whose final segment is
-  ``authorization``, ``cookie``, ``password``, ``secret`` or ``token`` (plural
-  allowed), case-insensitively. Segments split on ``_``, ``-``, ``.`` and a
-  camelCase boundary, so ``access_token`` and ``accessToken`` match while
-  ``token_count`` does not.
+  :meth:`RedactionPolicy.default` matches a key that ends in the segment
+  ``authorization``, ``cookie``, ``password``, ``secret`` or ``token``, or in an
+  API key (``api_key``, ``x-api-key``, ``apiKey``), plural allowed,
+  case-insensitively. Segments split on ``_``, ``-``, ``.`` and a camelCase
+  boundary, so ``access_token`` and ``accessToken`` match while ``token_count``
+  and a bare ``key`` do not.
 - **Values.** Any string, under any key, has the credential in
   ``Bearer <token>`` and ``Basic <credential>`` replaced when
   ``scrub_credentials`` is set, and the password in ``scheme://user:password@host``
@@ -37,7 +38,7 @@ REDACTED: Final = "[redacted]"
 
 _DEFAULT_FIELD_PATTERN: Final = re.compile(
     r"(?:^|[_.-]|(?-i:(?<=[a-z])(?=[A-Z])))"
-    r"(?:authorization|cookie|password|secret|token)s?$",
+    r"(?:api[_.-]?key|authorization|cookie|password|secret|token)s?$",
     re.IGNORECASE,
 )
 # A credential must hold a digit, a symbol or an inner capital; a plain word after

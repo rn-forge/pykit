@@ -110,12 +110,13 @@ mutating what the caller passed:
 It decides what to redact in two ways:
 
 - **By key.** A value stored under a key whose *final segment* is
-  `authorization`, `cookie`, `password`, `secret` or `token` (plural allowed,
-  any case) is replaced wholesale with `[redacted]`, whatever its type.
-  Segments split on `_`, `-`, `.` and camelCase boundaries, so `access_token`,
-  `accessToken`, `client_secret`, `set-cookie` and `x-csrf-token` are redacted
-  while `token_count`, `password_hint` and `cookie_jar` are not. `None` and
-  `""` are kept.
+  `authorization`, `cookie`, `password`, `secret` or `token`, or that ends in
+  an API key (plural allowed, any case), is replaced wholesale with
+  `[redacted]`, whatever its type. Segments split on `_`, `-`, `.` and
+  camelCase boundaries, so `access_token`, `accessToken`, `client_secret`,
+  `set-cookie`, `x-csrf-token`, `x-api-key` and `apiKey` are redacted while
+  `token_count`, `password_hint`, `cookie_jar` and `sort_key` are not. `None`
+  and `""` are kept.
 - **By value.** In any string, under any key, the credential in `Bearer <token>`
   or `Basic <credential>` and the password in `scheme://user:password@host`
   are replaced, and so is the password in `scheme://:password@host`. The
