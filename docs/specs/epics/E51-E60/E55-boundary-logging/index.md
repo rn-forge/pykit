@@ -8,7 +8,7 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F55.1 — Logging settings and outputs](F55.1-logging-settings.md) | New | release-20 | 4 New |
+| [F55.1 — Logging settings and outputs](F55.1-logging-settings.md) | New | release-20 | 5 New |
 | [F55.2 — Request logging](F55.2-request-logging.md) | New | release-20 | 4 New |
 | [F55.3 — SQL logging](F55.3-sql-logging.md) | New | release-20 | 3 New |
 | [F55.4 — Jobs, actors, commands and outbound calls](F55.4-jobs-actor-process-client.md) | New | release-20 | 3 New |
@@ -22,7 +22,9 @@ through its settings. Every line of one request, and of the job it starts, can
 be found by one trace ID.
 
 Decision: [ADR-0020](../../../../adr/ADR-0020.md), proposed; no story starts
-until the owner accepts it. Shared design: [design.md](design.md).
+until the owner accepts it, except S55.1.1 and S55.1.4, which the owner exempted
+on 2026-12-26 because they hold whatever it decides. Shared design:
+[design.md](design.md).
 
 ## Context
 
@@ -36,10 +38,11 @@ almost nothing but start-up lines. What the packages do today:
 | SQL statement | nothing |
 | Job | a failed claim or callback; a handler's failure goes only to the job's own database log |
 | `ThreadActor` call | a failed or timed-out close |
-| `SubprocessRunner` | nothing |
-| `ResilientAsyncHttpClient` | circuit changes |
+| `SubprocessRunner` | nothing; the separate `Process` class logs its start and failures |
+| `ResilientAsyncHttpClient` | circuit changes; `httpx` itself logs each request's full URL at `INFO` |
 
-Four further defects were reproduced the same day, and the features fix them:
+Further defects were reproduced on 2026-12-25 and 2026-12-26, and the features
+fix them:
 
 - `update_loggers={"rn_forge.sql": DEBUG}` with an overall level of `INFO`
   prints nothing: the handlers are given the overall level and drop the record
@@ -49,6 +52,13 @@ Four further defects were reproduced the same day, and the features fix them:
   ([F55.1](F55.1-logging-settings.md)).
 - A SQLAlchemy error's message contains the statement's bound values, so a
   logged traceback can leak them ([F55.3](F55.3-sql-logging.md)).
+- PostgreSQL's unique-violation message contains the conflicting value even with
+  SQLAlchemy's `hide_parameters`, and no traceback is redacted
+  ([F55.1](F55.1-logging-settings.md)).
+- With `uvicorn.error` reaching the application's handlers, an unhandled
+  exception logs two tracebacks ([F55.2](F55.2-request-logging.md)).
+- `uvicorn.run(app)` configures logging after the application is built, and
+  undoes a level set in its constructor ([F55.2](F55.2-request-logging.md)).
 - A context variable set by a request is unset inside a `ThreadActor` call
   ([F55.5](F55.5-correlation.md)).
 

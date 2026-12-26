@@ -17,6 +17,15 @@ the decision; each feature settles its own part.
 - A failed SQL statement is a `WARNING`, because callers often expect one, such
   as a unique-key conflict. If nothing handles it, the 5xx or the failed job
   reports it at `ERROR`.
+- An unhandled exception is one traceback. Starlette re-raises it after pykit
+  has logged it, and uvicorn logs it again as `Exception in ASGI application`,
+  so the second copy is dropped when the first reached a handler.
+- pykit's existing loggers move under these names: `rn_forge.fastapi.problem`
+  and the Django problem handlers to `rn_forge.http`, the job worker to
+  `rn_forge.jobs`, `ThreadActor` to `rn_forge.actor`, `Process` and
+  `SubprocessRunner` to `rn_forge.process`, `ResilientAsyncHttpClient` to
+  `rn_forge.client`. Without this, `OFF` would leave some of an area's
+  records.
 - A command that exits non-zero stays at `DEBUG`. `SubprocessRunner` also runs
   inside command-line tools, where a non-zero exit is often an answer
   (`git diff --quiet`) and a warning would appear in the user's terminal.
@@ -39,18 +48,45 @@ prefix: with `env_prefix="APP_"`, `log_sql` is `APP_LOG_SQL`.
 | `log_file_backups` | `5` | rotated files kept |
 
 `settings.initialize_logging("app", file=...)` calls `AppLogger.initialize` with
-them. A change needs a restart.
+them, and passes on any other argument. A change needs a restart. It also:
+
+- keeps `log_http_bodies`, `log_sql_parameters` and `log_slow_ms` as one
+  process-wide, read-only value in `rn_forge.commons.logging`, which the
+  packages read each time they log. Until it is called, they see the defaults.
+- turns on trace IDs in log lines, which `AppLogger.initialize` leaves off.
+- appends each record's fields to text output.
+- sets the `httpx` logger to `WARNING`, because its `INFO` line prints the full
+  URL. An `update_loggers` entry for `httpx` wins.
 
 ## Records
 
 - The event name is the message, such as `request.complete`. Its fields are
-  `extra` attributes, so JSON output has them as keys. Text output appends
-  them as `key=value`.
+  `extra` attributes, so JSON output has them as keys. Text output, Rich
+  included, appends them as `key=value`.
 - HTTP fields use OpenTelemetry's names: `http.request.method`, `url.path`,
   `http.response.status_code`. Durations are `duration_ms`.
 - The query string is logged only at `DEBUG`, with its values redacted by key.
 - Each package reads the levels and switches when it logs, not when it is
   imported, so the order of set-up does not matter.
+
+## Redaction
+
+Four layers, in order. Each covers what the one before it cannot:
+
+1. **Do not log it.** Bodies and SQL parameters are off; the query string is
+   absent at `INFO`; a job's payload is never logged.
+1. **Ask the library to leave it out.** SQLAlchemy's `hide_parameters` is always
+   on. When `log_sql_parameters` is true, pykit adds the values to its own
+   records, so an exception's message never holds them.
+1. **Redact by key**, for structured fields.
+1. **Scrub known shapes** in messages and tracebacks: credentials, URL
+   passwords, and PostgreSQL's `Key (…)=(…)` and `Failing row contains (…)`.
+   This happens in the log filter, so it covers every engine and Django, and
+   leaves the exception itself unchanged.
+
+What remains: a value in free text, such as PostgreSQL's
+`invalid input syntax for type uuid: "…"`. The guide says so, and points to the
+log pipeline and access control for it.
 
 ## Assumptions
 

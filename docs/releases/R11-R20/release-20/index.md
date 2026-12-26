@@ -41,7 +41,9 @@ Dependabot update deferred from Release 19 is taken
 
 ## Breaking changes
 
-None.
+- pykit's boundary loggers are renamed to their area, such as
+  `rn_forge.fastapi.problem` to `rn_forge.http`. A level or filter set on an
+  old name must move.
 
 ## Progress
 
@@ -50,7 +52,8 @@ E54 joined the scope on 2026-12-23. Its one update,
 the lock only, so it bumps no package version. Next is S54.1.1.
 
 E55 joined the scope on 2026-12-25. No E55 story starts until the owner accepts
-[ADR-0020](../../../adr/ADR-0020.md).
+[ADR-0020](../../../adr/ADR-0020.md), except S55.1.1 and S55.1.4, which the
+owner exempted on 2026-12-26 because they hold whatever it decides.
 
 ## Commits
 
