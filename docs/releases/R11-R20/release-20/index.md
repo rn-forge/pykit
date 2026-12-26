@@ -26,7 +26,7 @@ Dependabot update deferred from Release 19 is taken
 | Feature | Epic | State |
 | -- | -- | -- |
 | [F54.1 — Dependency updates](../../../specs/epics/E51-E60/E54-release-20-maintenance/F54.1-dependency-updates.md) | E54 | New |
-| [F55.1 — Logging settings and outputs](../../../specs/epics/E51-E60/E55-boundary-logging/F55.1-logging-settings.md) | E55 | New |
+| [F55.1 — Logging settings and outputs](../../../specs/epics/E51-E60/E55-boundary-logging/F55.1-logging-settings.md) | E55 | Active |
 | [F55.2 — Request logging](../../../specs/epics/E51-E60/E55-boundary-logging/F55.2-request-logging.md) | E55 | New |
 | [F55.3 — SQL logging](../../../specs/epics/E51-E60/E55-boundary-logging/F55.3-sql-logging.md) | E55 | New |
 | [F55.4 — Jobs, actors, commands and outbound calls](../../../specs/epics/E51-E60/E55-boundary-logging/F55.4-jobs-actor-process-client.md) | E55 | New |
@@ -48,8 +48,9 @@ Dependabot update deferred from Release 19 is taken
 ## Progress
 
 E54 joined the scope on 2026-12-23. Its one update,
-[#71](https://github.com/rn-forge/pykit/pull/71), changes dependency groups and
-the lock only, so it bumps no package version. Next is S54.1.1.
+[#73](https://github.com/rn-forge/pykit/pull/73), which replaced #71 on
+2026-12-26, changes dependency groups and the lock only, so it bumps no package
+version. Next is S54.1.1.
 
 E55 joined the scope on 2026-12-25. No E55 story starts until the owner accepts
 [ADR-0020](../../../adr/ADR-0020.md), except S55.1.1 and S55.1.4, which the
