@@ -9,7 +9,7 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F55.1 — Logging settings and outputs](F55.1-logging-settings.md) | Active | release-20 | 2 New · 3 Closed |
+| [F55.1 — Logging settings and outputs](F55.1-logging-settings.md) | Active | release-20 | 1 New · 4 Closed |
 | [F55.2 — Request logging](F55.2-request-logging.md) | New | release-20 | 5 New |
 | [F55.3 — SQL logging](F55.3-sql-logging.md) | New | release-20 | 3 New |
 | [F55.4 — Jobs, actors, commands and outbound calls](F55.4-jobs-actor-process-client.md) | New | release-20 | 3 New |

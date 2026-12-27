@@ -1205,7 +1205,7 @@ def test_handler_selection_matrix(
     )
     root = logging.getLogger()
     assert len(root.handlers) == 1
-    assert type(root.handlers[0]) is expected_type
+    assert isinstance(root.handlers[0], expected_type)
 
 
 def test_file_handler_is_never_rich_even_with_color(tmp_path: Path) -> None:

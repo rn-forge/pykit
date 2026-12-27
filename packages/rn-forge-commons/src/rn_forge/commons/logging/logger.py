@@ -4,7 +4,7 @@
 initialization. Console output uses Rich when color is enabled on a TTY; file
 output retains the full plain-text format. :class:`EnrichFilter` adds caller,
 service, environment, and optional OpenTelemetry fields; :class:`RedactFilter`
-replaces secrets in messages, arguments and extra fields.
+replaces secrets in messages, arguments, extra fields and traceback text.
 """
 
 from __future__ import annotations
@@ -24,8 +24,10 @@ from pathlib import Path
 from typing import Any, cast
 
 import verboselogs
-from rich.console import Console
+from rich.console import Console, ConsoleRenderable
+from rich.logging import RichHandler
 from rich.theme import Theme
+from rich.traceback import Trace, Traceback
 from rn_forge.commons.lang.reflection import ReflectUtils
 from rn_forge.commons.lang.types import VerboseLoggerBase
 from rn_forge.commons.logging.redaction import REDACTED, RedactionPolicy, redact
@@ -208,9 +210,13 @@ class RedactFilter(logging.Filter):
 
     Redacts ``record.msg`` when it is a string, ``record.args`` (tuple or
     mapping, with non-string arguments kept as they are) and every ``extra``
-    field, using :func:`~rn_forge.commons.logging.redaction.redact`. It assigns
-    new objects to the record and never mutates what the caller passed.
-    Running it more than once on a record changes nothing further.
+    field, using :func:`~rn_forge.commons.logging.redaction.redact`. A record
+    with an exception gets its scrubbed traceback in ``record.exc_text``, which
+    :class:`logging.Formatter` prints in place of formatting ``exc_info``; a
+    formatter or handler that formats ``exc_info`` itself is not covered. It
+    assigns new objects to the record and never mutates what the caller passed,
+    ``exc_info`` and the exception included. Running it more than once on a
+    record changes nothing further.
     """
 
     def __init__(self, policy: RedactionPolicy | None = None) -> None:
@@ -225,8 +231,9 @@ class RedactFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
         """Redact *record* in place.
 
-        If redaction fails, the message is replaced by the redaction marker
-        rather than risk emitting a secret.
+        If redaction fails, the message, and the traceback text of a record with
+        an exception, are replaced by the redaction marker rather than risk
+        emitting a secret.
 
         Args:
             record: The log record to redact.
@@ -239,6 +246,8 @@ class RedactFilter(logging.Filter):
         except Exception:  # noqa: BLE001  # logging must not raise
             record.msg = REDACTED
             record.args = ()
+            if record.exc_info or record.exc_text:
+                record.exc_text = REDACTED
         return True
 
     def _redact_record(self, record: logging.LogRecord) -> None:
@@ -258,6 +267,57 @@ class RedactFilter(logging.Filter):
                 setattr(
                     record, name, redact(getattr(record, name), policy=policy, key=name)
                 )
+        text = record.exc_text
+        if not text and record.exc_info:
+            text = logging.Formatter().formatException(record.exc_info)
+        if text:
+            record.exc_text = policy.scrub(text)
+
+
+# ---------------------------------------------------------------------------
+# Redacting output — for what formats ``exc_info`` itself and ignores exc_text
+# ---------------------------------------------------------------------------
+def _scrub_trace(trace: Trace, policy: RedactionPolicy) -> None:
+    for stack in trace.stacks:
+        stack.exc_value = policy.scrub(stack.exc_value)
+        # A new list: this one is the exception's own ``__notes__``.
+        stack.notes = [policy.scrub(str(note)) for note in stack.notes]
+        error = stack.syntax_error
+        if error:
+            error.msg = policy.scrub(str(error.msg))
+            error.line = policy.scrub(error.line)
+            error.notes = [policy.scrub(str(note)) for note in error.notes]
+        for nested in stack.exceptions:
+            _scrub_trace(nested, policy)
+
+
+class _RedactingRichHandler(RichHandler):
+    def render(
+        self,
+        *,
+        record: logging.LogRecord,
+        traceback: Traceback | None,
+        message_renderable: ConsoleRenderable,
+    ) -> ConsoleRenderable:
+        if traceback:
+            _scrub_trace(traceback.trace, RedactionPolicy.default())
+        return super().render(
+            record=record,
+            traceback=traceback,
+            message_renderable=message_renderable,
+        )
+
+
+def _build_redacting_json_formatter(**kwargs: Any) -> logging.Formatter:
+    from pythonjsonlogger.json import JsonFormatter
+
+    policy = RedactionPolicy.default()
+
+    class RedactingJsonFormatter(JsonFormatter):
+        def formatException(self, ei: Any) -> str:
+            return policy.scrub(str(super().formatException(ei)))
+
+    return RedactingJsonFormatter(**kwargs)
 
 
 # ---------------------------------------------------------------------------
@@ -490,10 +550,10 @@ class AppLogger(VerboseLoggerBase):
                 RichHandler console path.
             rich_tracebacks: Install ``rich.traceback`` for the RichHandler
                 console path, without local variables. Default ``True``.
-            redact: Replace secrets in messages, arguments and extra fields with
-                :data:`~rn_forge.commons.logging.redaction.REDACTED` before any
-                handler formats them. Default ``True``. Exception tracebacks are
-                not redacted.
+            redact: Replace secrets in messages, arguments, extra fields and
+                traceback text with
+                :data:`~rn_forge.commons.logging.redaction.REDACTED` in what the
+                console and file handlers print. Default ``True``.
             file_max_bytes: Size at which the log file rotates. The file rotates
                 when this is above zero and *file_backups* is not zero. Default
                 ``0``.
@@ -1092,7 +1152,11 @@ class AppLogger(VerboseLoggerBase):
         if config.use_json:
             console_formatter_name = file_formatter_name = "json"
             formatters["json"] = {
-                "()": "pythonjsonlogger.json.JsonFormatter",
+                "()": (
+                    _build_redacting_json_formatter
+                    if config.redact
+                    else "pythonjsonlogger.json.JsonFormatter"
+                ),
                 "fmt": (
                     "%(asctime)s %(levelname)s %(name)s %(service)s %(env)s "
                     "%(caller)s %(message)s %(otelTraceID)s %(otelSpanID)s "
@@ -1114,7 +1178,7 @@ class AppLogger(VerboseLoggerBase):
 
         if use_rich:
             console_handler: dict[str, Any] = {
-                "()": "rich.logging.RichHandler",
+                "()": _RedactingRichHandler if config.redact else RichHandler,
                 "level": handler_level,
                 "formatter": console_formatter_name,
                 "filters": handler_filters,

@@ -129,20 +129,23 @@ A logger with no level of its own inherits `level`.
 ## Secret redaction
 
 Redaction is **on by default**: `AppLogger.initialize()` registers a
-`RedactFilter` on the console and file handlers, so JSON, Rich and plain output
-all apply it. Pass `redact=False` (or `LoggingConfig.build(redact=False)`) to
-turn it off. Enabling it changes log output, so a deployment that parses logs
-for a value now sees `[redacted]` in its place.
+`RedactFilter` on the console and file handlers, and JSON, Rich and plain output
+all apply it, tracebacks included. Pass `redact=False` (or
+`LoggingConfig.build(redact=False)`) to turn it off. Enabling it changes log
+output, so a deployment that parses logs for a value now sees `[redacted]` in
+its place.
 
-The filter redacts three things on each record, assigning new objects and never
+The filter redacts four things on each record, assigning new objects and never
 mutating what the caller passed:
 
 - the message, when it is a string;
 - `args`, keeping its tuple or mapping shape and any non-string values, so
   `%d`-style formatting still works;
-- every `extra` field.
+- every `extra` field;
+- the traceback text, which it puts in `record.exc_text`. The exception and
+  `record.exc_info` are not changed.
 
-It decides what to redact in two ways:
+It decides what to redact in three ways:
 
 - **By key.** A value stored under a key whose *final segment* is
   `authorization`, `cookie`, `password`, `secret` or `token`, or that ends in
@@ -159,6 +162,9 @@ It decides what to redact in two ways:
   digit, a symbol or an inner capital, so prose such as "bearer token expired"
   is kept, and so is a short all-lowercase token: log it under a matching key
   instead.
+- **PostgreSQL details.** In any string, the values in
+  `Key (<columns>)=(<values>)` and `Failing row contains (<values>)` are
+  replaced. The exception's class, the constraint and the column names stay.
 
 Nested dicts, lists and tuples are redacted at any depth. Use `redact()` to
 apply the same rules to your own data, and a `RedactionPolicy` to change them:
@@ -175,9 +181,33 @@ redact({"ssn": "123-45-6789", "user": "ann"}, policy=policy)
 `AppLogger.initialize()` always uses the default policy. To use another, build
 your own handlers and attach `RedactFilter(policy)` to them.
 
-**Exception tracebacks are not redacted.** Formatted tracebacks and exception
-messages can carry secrets and pass through unchanged; keep credentials out of
-exception text.
+Keeping a secret out of the log takes four layers, in this order. Each covers
+what the one before it cannot:
+
+1. **Do not log it.** Leave bodies, SQL parameters and job payloads out of your
+   records. This depends on each call: nothing catches a value you do log in
+   free text.
+1. **Ask the library to leave it out**, such as SQLAlchemy's `hide_parameters`,
+   so that the value never reaches an exception's message. It covers only what
+   that library adds, not what the database server puts in its error.
+1. **Redact by key**, for structured fields. It cannot see a secret inside a
+   string, or under a key the policy does not match.
+1. **Scrub known shapes** in messages and tracebacks. It cannot recognise a
+   value that has no known shape.
+
+What remains:
+
+- a value in free text, such as PostgreSQL's
+  `invalid input syntax for type uuid: "…"`, and PostgreSQL's messages in a
+  language other than English;
+- a secret written literally in source code, which Rich shows in its excerpt;
+- a handler of your own with a JSON or Rich formatter, even with `RedactFilter`,
+  because it formats the exception itself;
+- an uncaught exception, which the interpreter prints and no log handler sees;
+- spans: one sent to a tracing backend holds the full query string and the
+  exception's text. Close this in a wrapper around the exporter, since a
+  finished span cannot be edited in a span processor, or by a transformation
+  when the backend ingests.
 
 With the `structlog` extra,
 `rn_forge.commons.logging.structlog.redact_processor` redacts each event

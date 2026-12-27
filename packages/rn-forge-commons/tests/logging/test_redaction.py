@@ -7,9 +7,13 @@ import io
 import json
 import logging
 import re
+import sys
+from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import pytest
+from rich.logging import RichHandler
 from rn_forge.commons.logging import (
     REDACTED,
     AppLogger,
@@ -325,3 +329,226 @@ class TestStructlogProcessor:
         out = stream.getvalue()
         assert "hunter2" not in out
         assert "user='ann'" in out
+
+
+_OUTPUTS = ["plain", "json", "rich"]
+# Joined at run time: Rich prints the source lines around each frame.
+_PASSWORD = "hunt" + "er2"
+_TOKEN = "abc" + "123"
+_EMAIL = "ann" + "@x.org"
+
+
+class _Capture(logging.Handler):
+    def __init__(self) -> None:
+        super().__init__()
+        self.records: list[logging.LogRecord] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.records.append(record)
+
+
+@pytest.fixture
+def emitted(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+) -> Callable[..., tuple[str, str]]:
+    """Log from inside an ``except`` block; return the console and file text."""
+    monkeypatch.setenv("COLUMNS", "200")
+    monkeypatch.delenv("FORCE_COLOR", raising=False)
+
+    def run(
+        output: str,
+        fail: Callable[[], None],
+        message: str = "failed",
+        *,
+        redact: bool = True,
+    ) -> tuple[str, str]:
+        if output == "json":
+            pytest.importorskip("pythonjsonlogger")
+        path = tmp_path / "app.log"
+        AppLogger.initialize(
+            root_logger_name="redact_tb",
+            level=logging.INFO,
+            file=str(path),
+            use_json=output == "json",
+            enable_color=output == "rich",
+            isatty=output == "rich",
+            redact=redact,
+            force_reconfigure=True,
+        )
+        try:
+            fail()
+        except Exception as exc:  # noqa: BLE001  # every failure is logged
+            AppLogger.get_logger("redact_tb").exception(message, exc)
+        console, file = capsys.readouterr().err, path.read_text()
+        if output == "rich":
+            console = "".join(console.split())
+        return console, file
+
+    return run
+
+
+def _chained() -> None:
+    token = f"Bearer {_TOKEN}"
+    url = f"s://ann:{_PASSWORD}@db"
+    try:
+        raise ValueError(token)
+    except ValueError as exc:
+        raise RuntimeError(url) from exc
+
+
+class TestPostgresDetails:
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            (
+                "Key (email)=(ann@x.org) already exists.",
+                f"Key (email)=({REDACTED}) already exists.",
+            ),
+            (
+                "Key (lower(email), n)=(a). b), 3) already exists.",
+                f"Key (lower(email), n)=({REDACTED}) already exists.",
+            ),
+            (
+                'Key (a)=(v1) is not present in table "t".',
+                f'Key (a)=({REDACTED}) is not present in table "t".',
+            ),
+            (
+                'Key (a)=(v1) is still referenced from table "t".',
+                f'Key (a)=({REDACTED}) is still referenced from table "t".',
+            ),
+            (
+                "Key (r)=([1,2)) conflicts with existing key (r)=([1,3)).",
+                f"Key (r)=({REDACTED}) conflicts with existing key (r)=({REDACTED}).",
+            ),
+            (
+                "Failing row contains (1, null, two\nlines).\n[SQL: INSERT]",
+                f"Failing row contains ({REDACTED}).\n[SQL: INSERT]",
+            ),
+            (
+                "Failing row contains (1, x\nnext",
+                f"Failing row contains ({REDACTED}\nnext",
+            ),
+        ],
+    )
+    def test_a_policy_scrubs_postgres_details(self, text: str, expected: str) -> None:
+        policy = RedactionPolicy.default()
+        assert policy.scrub(text) == expected
+        assert policy.scrub(expected) == expected
+
+    def test_postgres_details_can_be_kept(self) -> None:
+        policy = RedactionPolicy(re.compile("^x$"), scrub_postgres_details=False)
+        text = "Key (a)=(v1) already exists. Failing row contains (1)."
+        assert policy.scrub(text) == text
+
+
+class TestTracebacks:
+    @pytest.mark.parametrize("output", _OUTPUTS)
+    def test_a_traceback_is_redacted(
+        self, output: str, emitted: Callable[..., tuple[str, str]]
+    ) -> None:
+        capture = _Capture()
+        raised: list[BaseException] = []
+
+        def fail() -> None:
+            logging.getLogger().addHandler(capture)
+            try:
+                _chained()
+            except RuntimeError as exc:
+                raised.extend([exc, exc.__cause__])  # pyright: ignore[reportArgumentType]
+                raise
+
+        for text in emitted(output, fail):
+            assert _PASSWORD not in text
+            assert _TOKEN not in text
+            assert "RuntimeError" in text
+            assert "ValueError" in text
+            assert REDACTED in text
+        assert [str(e) for e in raised] == [
+            f"s://ann:{_PASSWORD}@db",
+            f"Bearer {_TOKEN}",
+        ]
+        exc_info = capture.records[0].exc_info
+        assert exc_info is not None
+        assert exc_info[1] is raised[0]
+
+    @pytest.mark.parametrize("output", _OUTPUTS)
+    @pytest.mark.parametrize(
+        ("template", "kept"),
+        [
+            (
+                (
+                    'duplicate key value violates unique constraint "users_email_key"\n'
+                    "DETAIL:  Key (email)=({}) already exists."
+                ),
+                ["users_email_key", "(email)"],
+            ),
+            (
+                (
+                    'null value in column "name" of relation "users" violates '
+                    "not-null constraint\nDETAIL:  Failing row contains ({}, null)."
+                ),
+                ["name", "users"],
+            ),
+        ],
+    )
+    def test_postgres_values_leave_the_message_and_the_traceback(
+        self,
+        output: str,
+        template: str,
+        kept: list[str],
+        emitted: Callable[..., tuple[str, str]],
+    ) -> None:
+        def fail() -> None:
+            raise RuntimeError(template.format(_EMAIL))
+
+        for text in emitted(output, fail, "save failed: {}"):
+            assert _EMAIL not in text
+            assert "savefailed" in "".join(text.split())
+            for name in kept:
+                assert name in text
+
+    @pytest.mark.parametrize("output", _OUTPUTS)
+    def test_an_exception_group_and_its_notes_are_redacted(
+        self, output: str, emitted: Callable[..., tuple[str, str]]
+    ) -> None:
+        def fail() -> None:
+            nested = ValueError(f"Bearer {_TOKEN}")
+            group = ExceptionGroup("many", [nested])
+            group.add_note(f"s://ann:{_PASSWORD}@db")
+            raise group
+
+        for text in emitted(output, fail):
+            assert _TOKEN not in text
+            assert _PASSWORD not in text
+            assert "ValueError" in text
+            assert REDACTED in text
+
+    @pytest.mark.parametrize("output", _OUTPUTS)
+    def test_a_traceback_is_untouched_without_redaction(
+        self, output: str, emitted: Callable[..., tuple[str, str]]
+    ) -> None:
+        for text in emitted(output, _chained, redact=False):
+            assert _PASSWORD in text
+            assert _TOKEN in text
+        console = logging.getLogger().handlers[0]
+        if output == "rich":
+            assert type(console) is RichHandler
+        if output == "json":
+            from pythonjsonlogger.json import JsonFormatter
+
+            assert type(console.formatter) is JsonFormatter
+
+    def test_redaction_that_fails_hides_the_traceback(self) -> None:
+        class Boom(RedactionPolicy):
+            def scrub(self, text: str) -> str:
+                raise RuntimeError("boom")
+
+        try:
+            _chained()
+        except RuntimeError:
+            record = _record("x")
+            record.exc_info = sys.exc_info()
+        assert RedactFilter(Boom(re.compile("^x$"))).filter(record) is True
+        assert record.exc_text == REDACTED

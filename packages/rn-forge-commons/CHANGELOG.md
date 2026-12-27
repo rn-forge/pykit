@@ -11,6 +11,8 @@ Notable changes to `rn-forge-commons`, newest first, in the
   the log file by size.
 - `AppLogger.capture_server_log()` sends uvicorn's server records to the
   application's handlers.
+- `RedactionPolicy.scrub_postgres_details`, on by default, replaces the key and
+  row values PostgreSQL puts in an error.
 
 ### Changed
 
@@ -22,6 +24,7 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ### Fixed
 
+- Tracebacks are redacted in plain, JSON and Rich output, unless `redact=False`.
 - uvicorn's own error records reach the application's console and file.
 - An `update_loggers` level below `level` takes effect on the console and the
   file; the handlers no longer drop those records. A logger given a lower
