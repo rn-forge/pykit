@@ -946,6 +946,23 @@ fact, independent of any `status` field.
 `rn_forge.web` supplies `ResourceDeleted` and `ResourceNotDeleted` (both 409),
 `SHOW_DELETED_PARAM` and `require_live`.
 
+## 22. Request logging
+
+`RequestLogMiddleware` logs one `request.complete` record on `rn_forge.http` for
+each request. The message is the event name; the fields are:
+
+| Field | Value |
+| -- | -- |
+| `http.request.method` | the request method |
+| `url.path` | the path, without the query string |
+| `http.response.status_code` | the status sent; 500 when the application raised before a response started; absent when it ended without one |
+| `duration_ms` | how long the application took, in milliseconds |
+| `disconnected` | present, and `true`, only when the client left before the response was complete |
+
+The record is `INFO`, or `DEBUG` for a quiet path. A request with no response
+after `log_hung_seconds` also logs a `WARNING` `request.hung`, with the method
+and path.
+
 ## Conformance
 
 `rn_forge.web.conformance.CASES` is the executable form of this page. Each

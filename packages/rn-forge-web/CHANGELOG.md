@@ -5,6 +5,12 @@ Notable changes to `rn-forge-web`, newest first, in the
 
 ## [Unreleased]
 
+### Added
+
+- `RequestLogMiddleware`, a plain ASGI middleware that logs `request.complete`
+  on `rn_forge.http` for each request, with its method, path, status and
+  duration, and `request.hung` while a request has no response.
+
 ## [0.5.3] - 2026-12-12
 
 ### Changed
