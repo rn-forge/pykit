@@ -19,7 +19,11 @@ from rn_forge.commons import AppLogger
 from rn_forge.fastapi.cors import CorsPolicy, apply_cors
 from rn_forge.fastapi.health import health_router
 from rn_forge.fastapi.openapi import operation_id, repair_problem_schema
-from rn_forge.fastapi.problem import Log, register_problem_handlers
+from rn_forge.fastapi.problem import (
+    Log,
+    log_server_errors,
+    register_problem_handlers,
+)
 from rn_forge.web import (
     API_CATALOG_PATH,
     LEGACY_LIVENESS_PATH,
@@ -30,6 +34,7 @@ from rn_forge.web import (
     BodySizeLimitMiddleware,
     Check,
     ProblemRegistry,
+    RequestLogMiddleware,
     api_catalog_body,
     default_registry,
 )
@@ -61,8 +66,10 @@ class AppConfig:
             as the global response propagator. This alone decides whether
             server spans are recorded: ``FastApiApp`` turns off FastAPI's
             native tracing unless ``telemetry=`` is passed.
-        log: Optional sink for ``problem.server_error`` events, called for
-            every 5xx problem response with the exception under ``"exc"``.
+        log: Sink for ``problem.server_error`` events, called for every 5xx
+            problem response with the exception under ``"exc"``. Defaults to
+            :func:`~rn_forge.fastapi.problem.log_server_errors`; ``None``
+            turns it off.
         liveness_path: The liveness path.
         readiness_path: The readiness path.
         legacy_liveness_path: An alias of *liveness_path*, marked deprecated
@@ -87,7 +94,7 @@ class AppConfig:
     check_timeout: float | None = 2.0
     realm: str | None = None
     tracing: bool = True
-    log: Log | None = None
+    log: Log | None = field(default_factory=log_server_errors)
     liveness_path: str = LIVENESS_PATH
     readiness_path: str = READINESS_PATH
     legacy_liveness_path: str | None = LEGACY_LIVENESS_PATH
@@ -104,6 +111,10 @@ class FastApiApp(FastAPI):
     FastAPI is inherited rather than wrapped, so ``@app.get()``,
     ``add_middleware`` and the full :class:`~fastapi.FastAPI` constructor
     keyword set remain available.
+
+    Every request is logged on ``rn_forge.http`` by
+    :class:`~rn_forge.web.RequestLogMiddleware`, with the health paths at
+    ``DEBUG``; the level of that logger turns it off.
 
     At startup, when :class:`~rn_forge.commons.AppLogger` has configured the
     root logger, uvicorn's server records go to the application's handlers.
@@ -166,6 +177,16 @@ class FastApiApp(FastAPI):
             )
         if resolved.cors is not None:
             apply_cors(self, resolved.cors)
+        # Added last, so it is outermost and sees what the others answer.
+        quiet_paths = (
+            resolved.liveness_path,
+            resolved.readiness_path,
+            resolved.legacy_liveness_path,
+        )
+        self.add_middleware(
+            RequestLogMiddleware,
+            quiet_paths=[path for path in quiet_paths if path is not None],
+        )
         register_problem_handlers(
             self,
             registry=resolved.registry,

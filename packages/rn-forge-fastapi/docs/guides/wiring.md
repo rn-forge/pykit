@@ -70,21 +70,41 @@ resource.
    (`/orders/{order_id}/cancel`) is indistinguishable from a sub-collection
    and needs an explicit `operation_id=`.
 
-## Logging server errors
+## Request logging
 
-A 5xx problem body carries no detail, so the cause goes to the log.
-`AppConfig.log` is `None` by default and logs nothing; pass
-`log=log_server_errors()` to log each 5xx at `ERROR` with the original
-traceback, status, request path and trace id:
+`FastApiApp` logs on the `rn_forge.http` logger with no configuration:
+
+- one `request.complete` record at `INFO` for each request;
+- one `problem.server_error` record at `ERROR`, with the traceback, for each 5xx
+  problem response. A 4xx adds no error record.
+
+The fields of the request record are listed under
+[Request logging](https://rn-forge.github.io/pykit/packages/rn-forge-web/latest/guides/api-conventions.html#22-request-logging)
+in the API conventions of `rn-forge-web`. The error record carries
+`http.response.status_code`, `url.path` and, when there is one, `trace_id`.
+
+The `INFO` lines do not show until logging is initialised:
 
 ```python
-from rn_forge.fastapi import AppConfig, log_server_errors
+from rn_forge.commons.logging.settings import LogSettings
 
-AppConfig(registry=registry, log=log_server_errors())
+LogSettings().initialize_logging("app")
 ```
 
-It logs through `AppLogger.get_logger("rn_forge.fastapi.problem")`; pass an
-`AppLogger` to use another. A 4xx logs nothing.
+- **Health paths.** The liveness, readiness and legacy liveness paths log at
+  `DEBUG`.
+- **Level.** `LOG_HTTP=OFF` silences both records; `LOG_HTTP=WARNING`, or any
+  other level, changes what shows. There is no other switch for the request
+  record.
+- **Server errors.** `AppConfig(log=None)` turns the error record off.
+  `AppConfig(log=log_server_errors(logger))` writes it to another `AppLogger`.
+- **Hung requests.** A request with no response after `LOG_HUNG_SECONDS` logs a
+  `request.hung` warning. A worker that is killed cannot log, so the server's
+  own message is what reports it.
+- **uvicorn.** Its access line and its traceback still appear.
+- **Tracing.** Set `OTEL_PYTHON_FASTAPI_EXCLUDED_URLS` to leave the health paths
+  out of tracing. A probe handler should then make no traced call, because its
+  SQL and client spans would become separate traces.
 
 ## Routes
 

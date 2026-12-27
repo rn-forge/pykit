@@ -5,6 +5,17 @@ Notable changes to `rn-forge-fastapi`, newest first, in the
 
 ## [Unreleased]
 
+### Changed
+
+- `FastApiApp` logs on `rn_forge.http` by default, so upgrading adds these
+  lines: a `request.complete` record for each request, and a traceback for
+  each server error, because `AppConfig.log` now defaults to
+  `log_server_errors()`.
+- `log_server_errors()` logs on `rn_forge.http` instead of
+  `rn_forge.fastapi.problem`. The record's message is now
+  `problem.server_error`, and the status, path and trace ID are the `extra`
+  fields `http.response.status_code`, `url.path` and `trace_id`.
+
 ### Fixed
 
 - `FastApiApp` calls `AppLogger.capture_server_log()` at startup, so uvicorn's

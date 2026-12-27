@@ -249,14 +249,21 @@ def captured():
 
 def test_log_server_errors_logs_a_5xx_with_the_original_traceback(captured):
     logger, handler = captured
-    response = build(log=log_server_errors(logger)).get("/boom")
+    response = build(log=log_server_errors(logger)).get(
+        "/boom", headers={"traceparent": TRACEPARENT}
+    )
 
     assert_problem(response, 500)
     assert_that(response.text).does_not_contain("Traceback")
     assert_that(response.text).does_not_contain("division")
     [record] = handler.records
     assert_that(record.levelno).is_equal_to(logging.ERROR)
-    assert_that(record.getMessage()).contains("status=500", "instance=/boom")
+    assert_that(record.getMessage()).is_equal_to("problem.server_error")
+    assert_that(record.__dict__["http.response.status_code"]).is_equal_to(500)
+    assert_that(record.__dict__["url.path"]).is_equal_to("/boom")
+    assert_that(record.__dict__["trace_id"]).is_equal_to(
+        "4bf92f3577b34da6a3ce929d0e0e4736"
+    )
     assert record.exc_info is not None
     frames = traceback.format_exception(*record.exc_info)
     assert_that("".join(frames)).contains("in boom", "ZeroDivisionError")
@@ -271,5 +278,13 @@ def test_log_server_errors_records_nothing_for_a_4xx(captured):
     assert_that(handler.records).is_empty()
 
 
-def test_app_config_log_defaults_to_none():
-    assert_that(AppConfig().log).is_none()
+def test_log_server_errors_uses_the_http_logger(caplog: pytest.LogCaptureFixture):
+    build(tracing=False, log=log_server_errors()).get("/boom")
+
+    [record] = [r for r in caplog.records if r.exc_info]
+    assert_that(record.name).is_equal_to("rn_forge.http")
+    assert_that(record.__dict__).does_not_contain_key("trace_id")
+
+
+def test_app_config_logs_server_errors_by_default():
+    assert_that(AppConfig().log).is_not_none()

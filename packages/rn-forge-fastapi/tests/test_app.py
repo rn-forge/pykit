@@ -20,8 +20,11 @@ from rn_forge.fastapi import AppConfig, CorsPolicy, FastApiApp
 from rn_forge.web import (
     API_CATALOG_PATH,
     DOCS_PATH,
+    LEGACY_LIVENESS_PATH,
     LINKSET_MEDIA_TYPE,
+    LIVENESS_PATH,
     OPENAPI_PATH,
+    READINESS_PATH,
     CheckResult,
     ProblemType,
     default_registry,
@@ -347,3 +350,90 @@ def test_on_startup_handlers_and_lifespan_state_survive():
         assert_that(events).is_equal_to(["startup"])
     with TestClient(FastApiApp(routers=(router,), lifespan=lifespan)) as client:
         assert_that(client.get("/greeting").json()).is_equal_to({"greeting": "hello"})
+
+
+@pytest.fixture
+def http_log(caplog: pytest.LogCaptureFixture) -> pytest.LogCaptureFixture:
+    caplog.set_level(logging.DEBUG, logger="rn_forge.http")
+    return caplog
+
+
+def _completed(caplog: pytest.LogCaptureFixture) -> list[logging.LogRecord]:
+    return [
+        record
+        for record in caplog.records
+        if record.name == "rn_forge.http" and record.msg == "request.complete"
+    ]
+
+
+def _raising_app(config: AppConfig | None = None) -> TestClient:
+    router = APIRouter()
+
+    @router.get("/boom")
+    async def boom() -> None:
+        raise RuntimeError("boom")
+
+    app = FastApiApp(config, routers=(router,))
+    return TestClient(app, raise_server_exceptions=False)
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "body", "status"),
+    [
+        ("GET", "/openapi.json", None, 200),
+        ("GET", "/nope", None, 404),
+        ("POST", "/nope", b"x" * 1_048_577, 413),
+    ],
+)
+def test_requests_are_logged_by_default(http_log, method, path, body, status):
+    TestClient(FastApiApp()).request(method, path, content=body)
+
+    [record] = _completed(http_log)
+    assert_that(record.levelno).is_equal_to(logging.INFO)
+    assert_that(record.__dict__["http.response.status_code"]).is_equal_to(status)
+
+
+def test_a_cors_preflight_is_logged(http_log):
+    app = FastApiApp(AppConfig(cors=CorsPolicy(allow_origins=("https://example.com",))))
+    TestClient(app).options(
+        "/nope",
+        headers={
+            "Origin": "https://example.com",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+
+    [record] = _completed(http_log)
+    assert_that(record.__dict__["http.request.method"]).is_equal_to("OPTIONS")
+
+
+def test_a_route_that_raises_logs_one_traceback(http_log):
+    _raising_app().get("/boom")
+
+    [error] = [record for record in http_log.records if record.exc_info]
+    assert_that(error.levelno).is_equal_to(logging.ERROR)
+    [complete] = _completed(http_log)
+    assert_that(complete.__dict__["http.response.status_code"]).is_equal_to(500)
+
+
+@pytest.mark.parametrize(
+    ("config", "path"),
+    [
+        (AppConfig(), LIVENESS_PATH),
+        (AppConfig(), READINESS_PATH),
+        (AppConfig(), LEGACY_LIVENESS_PATH),
+        (AppConfig(liveness_path="/alive"), "/alive"),
+    ],
+)
+def test_health_paths_log_at_debug(http_log, config, path):
+    TestClient(FastApiApp(config)).get(path)
+
+    [record] = _completed(http_log)
+    assert_that(record.levelno).is_equal_to(logging.DEBUG)
+
+
+def test_log_none_logs_no_traceback(http_log):
+    _raising_app(AppConfig(log=None)).get("/boom")
+
+    assert_that([r for r in http_log.records if r.exc_info]).is_empty()
+    assert_that(_completed(http_log)).is_length(1)
