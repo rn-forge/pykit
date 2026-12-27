@@ -138,7 +138,9 @@ def test_django_still_logs_the_traceback(caplog, client_class) -> None:
 
 
 @pytest.mark.parametrize(("url", "status"), _OUTCOMES)
-def test_the_fields_match_the_asgi_middleware(caplog, url, status) -> None:
+def test_the_fields_match_the_asgi_middleware(caplog, http_logger, url, status) -> None:
+    http_logger.setLevel(logging.INFO)
+
     async def app(scope, receive, send):
         if status == 500:
             raise RuntimeError("boom")
