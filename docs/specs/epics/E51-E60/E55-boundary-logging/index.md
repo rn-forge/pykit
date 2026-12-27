@@ -10,21 +10,20 @@
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
 | [F55.1 — Logging settings and outputs](F55.1-logging-settings.md) | Active | release-20 | 3 New · 2 Closed |
-| [F55.2 — Request logging](F55.2-request-logging.md) | New | release-20 | 4 New |
+| [F55.2 — Request logging](F55.2-request-logging.md) | New | release-20 | 5 New |
 | [F55.3 — SQL logging](F55.3-sql-logging.md) | New | release-20 | 3 New |
 | [F55.4 — Jobs, actors, commands and outbound calls](F55.4-jobs-actor-process-client.md) | New | release-20 | 3 New |
-| [F55.5 — One trace ID per request and its jobs](F55.5-correlation.md) | New | release-20 | 3 New |
+| [F55.5 — One trace ID per request and its jobs](F55.5-correlation.md) | New | release-20 | 3 New · 1 Removed |
 
 <!-- END derived features -->
 
 An application built on pykit gets request, SQL, job, actor, command and
-outbound HTTP logs without writing code, and turns each one up, down or off
-through its settings. Every line of one request, and of the job it starts, can
-be found by one trace ID.
+outbound HTTP logs, and trace IDs, from one call at startup, and turns each one
+up, down or off through its settings. With tracing set up, every line of one
+request, and of the job it starts in the same process, can be found by one trace
+ID.
 
-Decision: [ADR-0020](../../../../adr/ADR-0020.md), proposed; no story starts
-until the owner accepts it, except S55.1.1 and S55.1.4, which the owner exempted
-on 2026-12-26 because they hold whatever it decides. Shared design:
+Decision: [ADR-0020](../../../../adr/ADR-0020.md). Shared design:
 [design.md](design.md).
 
 ## Context
@@ -67,3 +66,17 @@ fix them:
 
 - **SQL logging for Django.** Django has its own `django.db.backends` logger.
 - **Log shipping, metrics and exporters.** They belong to the deployment.
+- **Redacting spans.** A span sent to a backend holds the full query string, and
+  an exception event the exception's text. The logging guide names the gap and
+  the two places to close it: a wrapper around the exporter, since a finished
+  span cannot be edited in a span processor, or a transformation when the
+  backend ingests. A redacting wrapper in pykit waits for a consumer that
+  needs it.
+
+## Known limit
+
+One database supports one running `JobWorker`. On 2026-12-26 a second worker's
+`start()` marked the first one's running job as failed,
+`interrupted by restart`, and the job then succeeded. This predates E55, which
+does not fix it; with several replicas, the counts `start()` logs would be wrong
+([F55.4](F55.4-jobs-actor-process-client.md)).

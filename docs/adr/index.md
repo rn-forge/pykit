@@ -25,7 +25,7 @@ the [spec board](../specs/index.md) tracks work.
 | [ADR-0017: The rn-forge home is a written contract that every installer implements, and the home owns the shell hookup](ADR-0017.md) | Tool install home | accepted |
 | [ADR-0018: Typed settings wrap pydantic-settings behind a commons extra](ADR-0018.md) | Typed settings | accepted |
 | [ADR-0019: A product keeps everything under its own directory in the home, and uninstall keeps its data](ADR-0019.md) | Tool install home | accepted |
-| [ADR-0020: pykit logs every boundary it owns by default, and a logger's level is its switch](ADR-0020.md) | Boundary logging | proposed |
+| [ADR-0020: pykit logs every boundary it owns by default, and a logger's level is its switch](ADR-0020.md) | Boundary logging | accepted |
 
 <!-- BEGIN rn-forge kiln -->
 

@@ -36,14 +36,18 @@ Dependabot update deferred from Release 19 is taken
 
 ## Decisions
 
-- [ADR-0020](../../../adr/ADR-0020.md), proposed: pykit logs every boundary it
-  owns by default, and a logger's level is its switch.
+- [ADR-0020](../../../adr/ADR-0020.md): pykit logs every boundary it owns by
+  default, a logger's level is its switch, and one call at startup sets up
+  logging and tracing.
 
 ## Breaking changes
 
 - pykit's boundary loggers are renamed to their area, such as
   `rn_forge.fastapi.problem` to `rn_forge.http`. A level or filter set on an
   old name must move.
+- A `FastApiApp` with tracing on, which is the default, and no OpenTelemetry
+  provider fails at startup. Call `initialize_app()` or `setup_tracing()`,
+  configure a backend, or set `AppConfig(tracing=False)`.
 
 ## Progress
 
@@ -53,10 +57,9 @@ E54 joined the scope on 2026-12-23. Its one update,
 version. S54.1.1 took it and closed on 2026-12-26. The pull request itself stays
 open until this release reaches `main`.
 
-E55 joined the scope on 2026-12-25. No E55 story starts until the owner accepts
-[ADR-0020](../../../adr/ADR-0020.md), except S55.1.1 and S55.1.4, which the
-owner exempted on 2026-12-26 because they hold whatever it decides. Both closed
-that day.
+E55 joined the scope on 2026-12-25. S55.1.1 and S55.1.4 closed on 2026-12-26.
+The owner accepted [ADR-0020](../../../adr/ADR-0020.md) on 2026-12-27, so the
+other stories can start. Next are S55.1.2 and S55.1.5.
 
 ## Commits
 

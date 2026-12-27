@@ -7,7 +7,7 @@ the decision; each feature settles its own part.
 
 | Area logger | INFO | DEBUG | WARNING | ERROR |
 | -- | -- | -- | -- | -- |
-| `rn_forge.http` | request finished | request started, headers, query, health checks | — | 5xx, with traceback |
+| `rn_forge.http` | request finished | request started, headers, query, health checks | request hung | 5xx, with traceback |
 | `rn_forge.sql` | — | statement, duration, row count | slow or failed statement | — |
 | `rn_forge.jobs` | enqueued, started, finished | progress | cancelled; jobs recovered at start | failed, with traceback |
 | `rn_forge.actor` | — | each call: wait and run time | slow call | — |
@@ -19,7 +19,7 @@ the decision; each feature settles its own part.
   reports it at `ERROR`.
 - An unhandled exception is one traceback. Starlette re-raises it after pykit
   has logged it, and uvicorn logs it again as `Exception in ASGI application`,
-  so the second copy is dropped when the first reached a handler.
+  so `replace_server_access_log()` drops the second copy.
 - pykit's existing loggers move under these names: `rn_forge.fastapi.problem`
   and the Django problem handlers to `rn_forge.http`, the job worker to
   `rn_forge.jobs`, `ThreadActor` to `rn_forge.actor`, `Process` and
@@ -44,19 +44,56 @@ prefix: with `env_prefix="APP_"`, `log_sql` is `APP_LOG_SQL`.
 | `log_http_bodies` | `false` | log request and response bodies, at `DEBUG` |
 | `log_sql_parameters` | `false` | log bound values |
 | `log_slow_ms` | `500` | when a statement or an actor call is slow; `0` turns the check off |
+| `log_hung_seconds` | `30` | when a request with no response yet is reported as hung; `0` turns the check off |
 | `log_file_max_bytes` | `10485760` | rotate the file at this size |
 | `log_file_backups` | `5` | rotated files kept |
 
 `settings.initialize_logging("app", file=...)` calls `AppLogger.initialize` with
 them, and passes on any other argument. A change needs a restart. It also:
 
-- keeps `log_http_bodies`, `log_sql_parameters` and `log_slow_ms` as one
-  process-wide, read-only value in `rn_forge.commons.logging`, which the
-  packages read each time they log. Until it is called, they see the defaults.
-- turns on trace IDs in log lines, which `AppLogger.initialize` leaves off.
+- keeps `log_http_bodies`, `log_sql_parameters`, `log_slow_ms` and
+  `log_hung_seconds` as one process-wide, read-only value in
+  `rn_forge.commons.logging`, which the packages read each time they log.
+  Until it is called, they see the defaults.
+- turns on trace IDs in log lines, which `AppLogger.initialize` leaves off. It
+  installs no provider; that is `setup_tracing()`
+  ([F55.5](F55.5-correlation.md)).
 - appends each record's fields to text output.
 - sets the `httpx` logger to `WARNING`, because its `INFO` line prints the full
   URL. An `update_loggers` entry for `httpx` wins.
+
+## Start-up
+
+`initialize_app()`, in `rn-forge-commons`, is what an application calls, before
+it builds its app object:
+
+```python
+initialize_app(
+    "my-service",
+    settings=settings,  # a LogSettings; the defaults when left out
+    tracing=True,  # True, False, or a function that configures a backend
+    server_access_log="replace",  # or "keep"
+    file="logs/my-service",  # this and any other argument go to initialize_logging
+)
+```
+
+It does this, in order, through functions that are public themselves:
+
+1. `settings.initialize_logging(...)`.
+1. The `tracing` function, when one is given, such as `configure_azure_monitor`.
+1. `setup_tracing()`, unless `tracing=False`. It keeps a provider that is set.
+1. `replace_server_access_log()`, unless `server_access_log="keep"`.
+
+A second call changes nothing. It builds no application object: `FastApiApp` and
+Django's settings stay the application's. A `CliApp` does not call it, because
+it initialises logging from its own flags and serves no requests.
+
+`replace_server_access_log()` adds a filter to `uvicorn.access` and
+`gunicorn.access`. The filter decides for each record, so it can be installed
+before the server configures logging and before the middleware exists. It drops
+the record when a pykit request middleware has been installed in the process and
+`rn_forge.http` is enabled for `INFO`. A second filter, on `uvicorn.error`,
+drops the traceback of an exception pykit has already logged.
 
 ## Records
 
@@ -93,5 +130,7 @@ log pipeline and access control for it.
 The owner may revise these:
 
 - The defaults in the settings table, including 500 ms and five 10 MiB files.
+- The hung-request check, 30 seconds by default, covers ASGI only. Under WSGI
+  the server's own worker timeout reports a hung request.
 - One slow threshold serves both SQL and actor calls.
 - Health-check requests log at `DEBUG`, so a probe does not fill the log.
