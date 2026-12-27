@@ -17,6 +17,7 @@ import rn_forge.sqlalchemy
 import rn_forge.sqlalchemy.jobs.worker as worker_module
 from assertpy import assert_that
 from opentelemetry import trace
+from rn_forge.commons.runtime.jobs import CancelToken, JobFn
 from rn_forge.sqlalchemy import Base, create_sqlite_engine
 from rn_forge.sqlalchemy.jobs import (
     Job,
@@ -1225,3 +1226,148 @@ async def test_the_remembered_traces_are_bounded(
 
     remembered = worker._parents  # pyright: ignore[reportPrivateUsage]
     assert_that(list(remembered)).is_equal_to(ids[1:])
+
+
+async def _wait_for_a_slot(
+    worker: JobWorker, sessions: Sessions, release: asyncio.Event
+) -> str:
+    """Enqueue an ``ok`` job that is claimed while the runner's one slot is taken."""
+
+    async def other(_token: CancelToken) -> None:
+        await release.wait()
+
+    worker._runner.start("other", other)
+    job_id = await worker.enqueue("ok", {})
+    await _wait_state(sessions, job_id, JobState.RUNNING)
+    return job_id
+
+
+@pytest.mark.asyncio
+async def test_a_claimed_job_cancelled_before_it_starts_is_cancelled(
+    sessions: Sessions, jobs_log: pytest.LogCaptureFixture
+) -> None:
+    calls: list[str] = []
+    ended: list[JobSnapshot] = []
+
+    async def ok(ctx: JobContext) -> None:
+        calls.append(ctx.job_id)
+
+    release = asyncio.Event()
+    worker = _worker(sessions, {"ok": ok}, max_workers=1, on_terminal=ended.append)
+    await worker.start()
+    try:
+        job_id = await _wait_for_a_slot(worker, sessions, release)
+        assert_that(await worker.cancel(job_id)).is_true()
+        release.set()
+        await _wait_state(sessions, job_id, JobState.CANCELLED)
+
+        following = await worker.enqueue("ok", {})
+        await _wait_state(sessions, following, JobState.SUCCEEDED)
+    finally:
+        release.set()
+        await worker.close()
+
+    assert_that(calls).is_equal_to([following])
+    assert_that([job.id for job in ended]).is_equal_to([job_id, following])
+    assert_that((await _job(sessions, job_id)).finished_at).is_not_none()
+    [record] = _records(jobs_log, "job.cancelled")
+    assert_that(record.__dict__).does_not_contain_key("duration_ms")
+    [started] = _records(jobs_log, "job.started")
+    assert_that(started.__dict__["job_id"]).is_equal_to(following)
+
+
+@pytest.mark.asyncio
+async def test_close_cancels_a_claimed_job_that_has_not_started(
+    sessions: Sessions,
+) -> None:
+    release = asyncio.Event()
+    worker = _worker(sessions, {"ok": _ok}, max_workers=1)
+    await worker.start()
+    job_id = await _wait_for_a_slot(worker, sessions, release)
+
+    closing = asyncio.create_task(worker.close())
+    await asyncio.sleep(0.1)
+    release.set()
+    await closing
+
+    assert_that(await _state(sessions, job_id)).is_equal_to(JobState.CANCELLED)
+
+
+@pytest.mark.asyncio
+async def test_no_job_is_claimed_while_the_last_one_is_cleaned_up(
+    sessions: Sessions, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    worker = _worker(sessions, {"ok": _ok}, max_workers=1)
+    await worker.start()
+    prune = worker._prune
+    pruning = asyncio.Event()
+    release = asyncio.Event()
+
+    async def slow_prune() -> None:
+        pruning.set()
+        await release.wait()
+        await prune()
+
+    monkeypatch.setattr(worker, "_prune", slow_prune)
+    try:
+        await worker.enqueue("ok", {})
+        await asyncio.wait_for(pruning.wait(), timeout=2)
+        following = await worker.enqueue("ok", {})
+        await asyncio.sleep(0.2)
+        assert_that(await _state(sessions, following)).is_equal_to(JobState.PENDING)
+
+        release.set()
+        await _wait_state(sessions, following, JobState.SUCCEEDED)
+    finally:
+        release.set()
+        await worker.close()
+
+
+@pytest.mark.asyncio
+async def test_a_job_cancelled_between_its_claim_and_its_start_is_cancelled(
+    sessions: Sessions, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[str] = []
+
+    async def ok(ctx: JobContext) -> None:
+        calls.append(ctx.job_id)
+
+    worker = _worker(sessions, {"ok": ok}, max_workers=1)
+    start = worker._runner.start
+    late: list[asyncio.Task[None]] = []
+
+    def start_after_cancel(job_id: str, fn: JobFn, **kwargs: Any) -> None:
+        async def cancel_first() -> None:
+            await worker.cancel(job_id)
+            start(job_id, fn, **kwargs)
+
+        late.append(asyncio.create_task(cancel_first()))
+
+    monkeypatch.setattr(worker._runner, "start", start_after_cancel)
+    await worker.start()
+    try:
+        job_id = await worker.enqueue("ok", {})
+        await _wait_state(sessions, job_id, JobState.CANCELLED)
+    finally:
+        await worker.close()
+
+    assert_that(calls).is_empty()
+
+
+@pytest.mark.asyncio
+async def test_a_job_whose_cancel_flag_cannot_be_read_fails(
+    sessions: Sessions, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def unreadable(_self: JobContext) -> bool:
+        raise OSError("database is away")
+
+    monkeypatch.setattr(JobContext, "cancelled", unreadable)
+    worker = _worker(sessions, {"ok": _ok})
+    await worker.start()
+    try:
+        job_id = await worker.enqueue("ok", {})
+        await _wait_state(sessions, job_id, JobState.FAILED)
+    finally:
+        await worker.close()
+
+    assert_that((await _job(sessions, job_id)).error).is_equal_to("database is away")

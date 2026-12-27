@@ -2,15 +2,16 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-26 |
+| **Closed Date** | 2026-12-27 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
 | [F54.1 — Dependency updates](F54.1-dependency-updates.md) | Closed | release-20 | 1 Closed |
-| [F54.2 — Cancelled jobs that stay running](F54.2-stuck-jobs.md) | Active | release-20 | 1 Active |
+| [F54.2 — Cancelled jobs that stay running](F54.2-stuck-jobs.md) | Closed | release-20 | 1 Closed |
 
 <!-- END derived features -->
 

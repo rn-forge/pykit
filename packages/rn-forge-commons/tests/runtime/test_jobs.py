@@ -122,6 +122,27 @@ async def test_s17_6_4_4_cancel_waiting_job_never_runs() -> None:
 
 
 @pytest.mark.asyncio
+async def test_always_call_runs_a_job_cancelled_while_it_waited() -> None:
+    runner = JobRunner(max_workers=1)
+    gate = asyncio.Event()
+    requested: list[bool] = []
+
+    async def first(_token: CancelToken) -> None:
+        await gate.wait()
+
+    async def second(token: CancelToken) -> None:
+        requested.append(token.requested)
+
+    runner.start("first", first)
+    runner.start("second", second, always_call=True)
+    await _settle()
+    assert runner.cancel("second") is True
+    gate.set()
+    await runner.close()
+    assert requested == [True]
+
+
+@pytest.mark.asyncio
 async def test_s17_6_4_5_cancel_unknown_or_finished() -> None:
     runner = JobRunner()
 

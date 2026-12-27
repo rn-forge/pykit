@@ -26,7 +26,7 @@ Dependabot update deferred from Release 19 is taken
 | Feature | Epic | State |
 | -- | -- | -- |
 | [F54.1 — Dependency updates](../../../specs/epics/E51-E60/E54-release-20-maintenance/F54.1-dependency-updates.md) | E54 | Closed |
-| [F54.2 — Cancelled jobs that stay running](../../../specs/epics/E51-E60/E54-release-20-maintenance/F54.2-stuck-jobs.md) | E54 | Active |
+| [F54.2 — Cancelled jobs that stay running](../../../specs/epics/E51-E60/E54-release-20-maintenance/F54.2-stuck-jobs.md) | E54 | Closed |
 | [F55.1 — Logging settings and outputs](../../../specs/epics/E51-E60/E55-boundary-logging/F55.1-logging-settings.md) | E55 | Closed |
 | [F55.2 — Request logging](../../../specs/epics/E51-E60/E55-boundary-logging/F55.2-request-logging.md) | E55 | Closed |
 | [F55.3 — SQL logging](../../../specs/epics/E51-E60/E55-boundary-logging/F55.3-sql-logging.md) | E55 | Closed |
@@ -56,7 +56,8 @@ E54 joined the scope on 2026-12-23. Its one update,
 [#73](https://github.com/rn-forge/pykit/pull/73), which replaced #71 on
 2026-12-26, changes dependency groups and the lock only, so it bumps no package
 version. S54.1.1 took it and closed on 2026-12-26. The pull request itself stays
-open until this release reaches `main`.
+open until this release reaches `main`. F54.2, a fix for cancelled jobs that
+stay `running`, joined the scope and closed on 2026-12-27.
 
 E55 joined the scope on 2026-12-25. S55.1.1 and S55.1.4 closed on 2026-12-26.
 The owner accepted [ADR-0020](../../../adr/ADR-0020.md) on 2026-12-27, so the

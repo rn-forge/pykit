@@ -7,6 +7,8 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ### Added
 
+- `JobRunner.start` takes `always_call`, to call a job that was cancelled before
+  it got a slot.
 - `initialize_app()` in `rn_forge.commons.startup` (`settings` and `otel`
   extras) sets up logging, tracing and the server's access log with one call.
 - Lines logged in a `JobRunner` job have a `job_id` field on the handlers

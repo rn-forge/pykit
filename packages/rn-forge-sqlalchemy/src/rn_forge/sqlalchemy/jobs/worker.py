@@ -143,9 +143,11 @@ def _job_fields(job_id: str, job_type: str) -> dict[str, Any]:
     return {"job_id": job_id, "job_type": job_type}
 
 
-def _ended_fields(job_id: str, job_type: str, started: float) -> dict[str, Any]:
-    duration_ms = round((time.monotonic() - started) * 1000, 3)
-    return {**_job_fields(job_id, job_type), "duration_ms": duration_ms}
+def _ended_fields(job_id: str, job_type: str, started: float | None) -> dict[str, Any]:
+    fields = _job_fields(job_id, job_type)
+    if started is not None:
+        fields["duration_ms"] = round((time.monotonic() - started) * 1000, 3)
+    return fields
 
 
 class JobWorker:
@@ -411,7 +413,11 @@ class JobWorker:
                 await session.commit()
             for job_id, job_type, payload in claimed:
                 self._in_flight.add(job_id)
-                self._runner.start(job_id, self._job_fn(job_id, job_type, payload))
+                self._runner.start(
+                    job_id,
+                    self._job_fn(job_id, job_type, payload),
+                    always_call=True,
+                )
             if not candidates:
                 return
 
@@ -434,13 +440,16 @@ class JobWorker:
                     await body(token)
             finally:
                 # A failed terminal write must not hold the slot for good.
-                if job_id in self._in_flight:
-                    self._in_flight.discard(job_id)
-                    self.notify()
+                self._in_flight.discard(job_id)
+                self.notify()
 
         async def body(token: CancelToken) -> None:
-            started = time.monotonic()
-            _LOGGER.info("job.started", extra=_job_fields(job_id, job_type))
+            started: float | None = None
+
+            def begin() -> None:
+                nonlocal started
+                started = time.monotonic()
+                _LOGGER.info("job.started", extra=_job_fields(job_id, job_type))
 
             def log_failed(reason: str, exc: Exception | None = None) -> None:
                 trace.get_current_span().set_status(Status(StatusCode.ERROR))
@@ -455,6 +464,7 @@ class JobWorker:
 
             handler = self._handlers.get(job_type)
             if handler is None:
+                begin()
                 log_failed("no_handler")
                 await self._finish(
                     job_id,
@@ -472,6 +482,8 @@ class JobWorker:
                 cancel_poll=self._cancel_poll,
             )
             try:
+                await ctx.checkpoint()
+                begin()
                 result = await handler(ctx)
             except JobCancelled:
                 await self._finish(job_id, JobState.CANCELLED, started=started)
@@ -508,7 +520,7 @@ class JobWorker:
         job_id: str,
         state: JobState,
         *,
-        started: float,
+        started: float | None,
         result: dict[str, Any] | None = None,
         error: str | None = None,
     ) -> None:
@@ -529,7 +541,6 @@ class JobWorker:
             _LOGGER.warning(
                 "job.cancelled", extra=_ended_fields(job_id, snapshot.type, started)
             )
-        self._in_flight.discard(job_id)
         await self._after_terminal(snapshot)
 
     async def _after_terminal(self, snapshot: JobSnapshot) -> None:

@@ -29,6 +29,11 @@ Notable changes to `rn-forge-sqlalchemy`, newest first, in the
   `hide_parameters=True`, so a database error's message no longer carries the
   bound values.
 
+### Fixed
+
+- A job cancelled after its claim and before it starts becomes `cancelled`. It
+  stayed `running` and kept its worker slot until a restart.
+
 ## [0.2.8] - 2026-12-07
 
 ### Changed

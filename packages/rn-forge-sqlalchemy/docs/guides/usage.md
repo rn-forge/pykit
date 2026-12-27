@@ -318,10 +318,10 @@ the fields are `extra`.
 | Event | Level | When | Fields |
 | -- | -- | -- | -- |
 | `job.enqueued` | `INFO` | `enqueue` has committed | `job_id`, `job_type` |
-| `job.started` | `INFO` | The job begins, before its handler is looked up | `job_id`, `job_type` |
+| `job.started` | `INFO` | The job begins, unless it was already cancelled | `job_id`, `job_type` |
 | `job.finished` | `INFO` | Success is committed | `job_id`, `job_type`, `duration_ms` |
-| `job.failed` | `ERROR` | The job fails, before the failure is stored | `job_id`, `job_type`, `duration_ms`, `reason` |
-| `job.cancelled` | `WARNING` | The cancel is committed | `job_id`, `job_type`; `duration_ms` if it was running |
+| `job.failed` | `ERROR` | The job fails, before the failure is stored | `job_id`, `job_type`, `reason`; `duration_ms` if it had started |
+| `job.cancelled` | `WARNING` | The cancel is committed | `job_id`, `job_type`; `duration_ms` if it had started |
 | `job.recovered` | `WARNING` | `start()` failed or held a job | `interrupted`, `failed`, `held` |
 | `job.progress` | `DEBUG` | `progress` has committed | `job_id`, `progress` (the percentage) |
 | `job.claim_failed` | `ERROR`, traceback | Claiming pending jobs raised |  |

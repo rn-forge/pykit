@@ -100,11 +100,12 @@ class JobRunner:
         self._running: set[str] = set()
         self._closed = False
 
-    def start(self, job_id: str, fn: JobFn) -> None:
+    def start(self, job_id: str, fn: JobFn, *, always_call: bool = False) -> None:
         """Schedule ``fn`` as job ``job_id``.  Call it from a running event loop.
 
         The job calls ``fn`` once it holds a slot, unless cancel was requested
-        first.
+        first.  With ``always_call``, it calls ``fn`` even then, with the token
+        already requested.
 
         Raises:
             ValueError: ``job_id`` is waiting or running.
@@ -115,7 +116,7 @@ class JobRunner:
         if job_id in self._tasks:
             raise ValueError(f"job {job_id!r} is already live")
         token = CancelToken()
-        task = asyncio.create_task(self._run(job_id, fn, token))
+        task = asyncio.create_task(self._run(job_id, fn, token, always_call))
         self._tasks[job_id] = task
         self._tokens[job_id] = token
         task.add_done_callback(lambda _t: self._forget(job_id, task))
@@ -161,9 +162,11 @@ class JobRunner:
             del self._tasks[job_id]
             del self._tokens[job_id]
 
-    async def _run(self, job_id: str, fn: JobFn, token: CancelToken) -> None:
+    async def _run(
+        self, job_id: str, fn: JobFn, token: CancelToken, always_call: bool
+    ) -> None:
         async with self._slots:
-            if token.requested:
+            if token.requested and not always_call:
                 return
             self._running.add(job_id)
             with log_fields(job_id=job_id):
