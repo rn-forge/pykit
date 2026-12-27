@@ -21,6 +21,7 @@ from rn_forge.sqlalchemy.jobs.models import (
     JobSnapshot,
     JobState,
 )
+from rn_forge.sqlalchemy.logging import quiet_sql
 from sqlalchemy import CursorResult, delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -98,9 +99,10 @@ class JobContext:
         if now - self._last_poll >= self._cancel_poll:
             self._last_poll = now
             async with self._sessions() as session:
-                flag = await session.scalar(
-                    select(Job.cancel_requested).where(Job.id == self.job_id)
-                )
+                with quiet_sql():
+                    flag = await session.scalar(
+                        select(Job.cancel_requested).where(Job.id == self.job_id)
+                    )
             if flag:
                 self._token.request()
         return self._token.requested
@@ -361,7 +363,8 @@ class JobWorker:
                 query = query.where(Job.id.not_in(self._held))
             claimed: list[tuple[str, str, dict[str, Any]]] = []
             async with self._sessions() as session:
-                candidates = (await session.execute(query)).all()
+                with quiet_sql():
+                    candidates = (await session.execute(query)).all()
                 for job_id, job_type, payload in candidates:
                     result = cast(
                         CursorResult[Any],

@@ -22,7 +22,7 @@ from rn_forge.sqlalchemy.jobs import (
     JobState,
     JobWorker,
 )
-from sqlalchemy import func, select
+from sqlalchemy import event, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 pytestmark = pytest.mark.unit
@@ -847,3 +847,70 @@ async def test_a_failed_claim_logs_on_the_jobs_logger(
     record = _records(jobs_log, "job.claim_failed")[0]
     assert_that(record.levelno).is_equal_to(logging.ERROR)
     assert record.exc_info is not None
+
+
+def _sql_records(caplog: pytest.LogCaptureFixture) -> list[logging.LogRecord]:
+    return [record for record in caplog.records if record.name == "rn_forge.sql"]
+
+
+def _on_statements(
+    sessions: Sessions, prefix: str, count: int, reached: asyncio.Event
+) -> None:
+    seen = 0
+
+    def _count(_connection: Any, _cursor: Any, statement: str, *_: Any) -> None:
+        nonlocal seen
+        if statement.startswith(prefix):
+            seen += 1
+            if seen == count:
+                reached.set()
+
+    engine = sessions.kw["bind"].sync_engine
+    event.listen(engine, "after_cursor_execute", _count)
+
+
+@pytest.mark.asyncio
+async def test_an_idle_worker_logs_no_statement(
+    sessions: Sessions, caplog: pytest.LogCaptureFixture
+) -> None:
+    polled = asyncio.Event()
+    worker = _worker(sessions, {"ok": _ok}, idle_poll=0.01)
+    await worker.start()
+    try:
+        caplog.set_level(logging.DEBUG, logger="rn_forge.sql")
+        _on_statements(sessions, "SELECT job.id, job.type", 3, polled)
+        await asyncio.wait_for(polled.wait(), 2)
+
+        assert_that(_sql_records(caplog)).is_empty()
+    finally:
+        await worker.close()
+
+
+@pytest.mark.asyncio
+async def test_checkpoints_log_no_statement(
+    sessions: Sessions, caplog: pytest.LogCaptureFixture
+) -> None:
+    read = asyncio.Event()
+    done = asyncio.Event()
+    logged: list[logging.LogRecord] = []
+
+    async def check(ctx: JobContext) -> None:
+        caplog.set_level(logging.DEBUG, logger="rn_forge.sql")
+        caplog.clear()
+        _on_statements(sessions, "SELECT job.cancel_requested", 3, read)
+        while not read.is_set():
+            await ctx.checkpoint()
+            await asyncio.sleep(0.01)
+        logged.extend(_sql_records(caplog))
+        done.set()
+
+    worker = _worker(sessions, {"check": check}, cancel_poll=0.01)
+    await worker.start()
+    try:
+        job_id = await worker.enqueue("check", {})
+        await asyncio.wait_for(done.wait(), 2)
+        await _wait_state(sessions, job_id, JobState.SUCCEEDED)
+    finally:
+        await worker.close()
+
+    assert_that(logged).is_empty()

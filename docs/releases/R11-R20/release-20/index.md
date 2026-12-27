@@ -28,7 +28,7 @@ Dependabot update deferred from Release 19 is taken
 | [F54.1 — Dependency updates](../../../specs/epics/E51-E60/E54-release-20-maintenance/F54.1-dependency-updates.md) | E54 | Closed |
 | [F55.1 — Logging settings and outputs](../../../specs/epics/E51-E60/E55-boundary-logging/F55.1-logging-settings.md) | E55 | Closed |
 | [F55.2 — Request logging](../../../specs/epics/E51-E60/E55-boundary-logging/F55.2-request-logging.md) | E55 | Closed |
-| [F55.3 — SQL logging](../../../specs/epics/E51-E60/E55-boundary-logging/F55.3-sql-logging.md) | E55 | Active |
+| [F55.3 — SQL logging](../../../specs/epics/E51-E60/E55-boundary-logging/F55.3-sql-logging.md) | E55 | Closed |
 | [F55.4 — Jobs, actors, commands and outbound calls](../../../specs/epics/E51-E60/E55-boundary-logging/F55.4-jobs-actor-process-client.md) | E55 | Closed |
 | [F55.5 — One trace ID per request and its jobs](../../../specs/epics/E51-E60/E55-boundary-logging/F55.5-correlation.md) | E55 | New |
 
@@ -59,11 +59,12 @@ open until this release reaches `main`.
 
 E55 joined the scope on 2026-12-25. S55.1.1 and S55.1.4 closed on 2026-12-26.
 The owner accepted [ADR-0020](../../../adr/ADR-0020.md) on 2026-12-27, so the
-other stories can start. F55.1 closed on 2026-12-27. F55.2, F55.3 and F55.4 can
-start.
+other stories can start. F55.1 to F55.4 closed on 2026-12-27; F55.5 is left.
 
-At the cut, `rn-forge-fastapi`'s floor on `rn-forge-commons` rises to this
-release's version: `FastApiApp` calls `AppLogger.capture_server_log()`.
+At the cut, the `rn-forge-commons` floor of `rn-forge-web`, `rn-forge-fastapi`,
+`rn-forge-django` and `rn-forge-sqlalchemy` rises to this release's version, and
+so does `rn-forge-fastapi`'s floor on `rn-forge-web`: each imports names that
+are new in it.
 
 ## Commits
 

@@ -14,6 +14,7 @@ from rn_forge.sqlalchemy import (
     create_postgres_engine,
     create_sqlite_engine,
     log_sql,
+    quiet_sql,
 )
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.exc import IntegrityError, StatementError
@@ -283,6 +284,82 @@ async def test_an_off_logger_logs_nothing(engine, options, caplog) -> None:
             await connection.execute(_INSERT, {"email": _SECRET})
 
     assert_that(_records(caplog)).is_empty()
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test_quiet_sql_hides_only_ordinary_statements(
+    engine, options, caplog
+) -> None:
+    options(slow_ms=10)
+    caplog.set_level(logging.DEBUG, logger="rn_forge.sql")
+
+    with quiet_sql():
+        await _run(engine, "SELECT 1")
+        assert_that(_records(caplog)).is_empty()
+        await _run(engine, "SELECT nap(1)")
+        with pytest.raises(IntegrityError):
+            async with engine.connect() as connection:
+                await connection.execute(_INSERT, {"email": _SECRET})
+                await connection.execute(_INSERT, {"email": _SECRET})
+    await _run(engine, "SELECT 1")
+
+    assert_that(_messages(caplog)).is_equal_to(
+        ["sql.slow", "sql.failed", "sql.statement"]
+    )
+
+    sync_engine = create_engine("sqlite://")
+    log_sql(sync_engine)
+    caplog.clear()
+    with sync_engine.connect() as connection, quiet_sql():
+        connection.execute(text("SELECT 1"))
+    sync_engine.dispose()
+
+    assert_that(_records(caplog)).is_empty()
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test_quiet_sql_ends_after_an_exception_and_nests(
+    engine, options, caplog
+) -> None:
+    caplog.set_level(logging.DEBUG, logger="rn_forge.sql")
+
+    with pytest.raises(RuntimeError), quiet_sql():
+        raise RuntimeError
+    await _run(engine, "SELECT 1")
+    with quiet_sql():
+        with quiet_sql():
+            await _run(engine, "SELECT 2")
+        await _run(engine, "SELECT 3")
+    await _run(engine, "SELECT 4")
+
+    statements = [record.__dict__["statement"] for record in _records(caplog)]
+    assert_that(statements).is_equal_to(["SELECT 1", "SELECT 4"])
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test_quiet_sql_does_not_reach_another_task(engine, options, caplog) -> None:
+    caplog.set_level(logging.DEBUG, logger="rn_forge.sql")
+    entered = asyncio.Event()
+    ran = asyncio.Event()
+
+    async def quiet() -> None:
+        with quiet_sql():
+            entered.set()
+            await ran.wait()
+            await _run(engine, "SELECT 'quiet'")
+
+    async def loud() -> None:
+        await entered.wait()
+        await _run(engine, "SELECT 'loud'")
+        ran.set()
+
+    await asyncio.wait_for(asyncio.gather(quiet(), loud()), timeout=2)
+
+    statements = [record.__dict__["statement"] for record in _records(caplog)]
+    assert_that(statements).is_equal_to(["SELECT 'loud'"])
 
 
 @pytest.mark.asyncio

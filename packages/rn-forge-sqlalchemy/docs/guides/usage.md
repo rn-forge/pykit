@@ -211,6 +211,23 @@ engine = create_async_engine(url, hide_parameters=True)
 log_sql(engine)
 ```
 
+Put a query the application polls with inside `quiet_sql()`, so it does not fill
+the log at `DEBUG`:
+
+```python
+from rn_forge.sqlalchemy import quiet_sql
+
+with quiet_sql():
+    due = await session.scalar(select(func.count()).select_from(Reminder))
+```
+
+Inside the block `sql.statement` is not logged; `sql.slow` and `sql.failed` are.
+It applies to the current task or thread only, and can be nested. Do not hold it
+across a `yield` in a generator, where it would apply to the caller too.
+
+The polling the package does itself is already quiet: the job worker's look for
+pending jobs, a job's reads of its cancel flag, and the read in `job_deltas`.
+
 ## Testing against PostgreSQL
 
 Install `rn-forge-sqlalchemy[postgres,testing]`, then load the plugin in the

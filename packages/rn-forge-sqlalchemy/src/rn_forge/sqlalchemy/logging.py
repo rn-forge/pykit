@@ -3,12 +3,16 @@
 Provides:
 
 - :func:`log_sql` — log the statements an engine runs.
+- :func:`quiet_sql` — leave ordinary statements out of the log.
 """
 
 from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Generator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
 
 from rn_forge.commons.logging import AppLogger, log_options
@@ -16,11 +20,12 @@ from sqlalchemy import event
 from sqlalchemy.engine import Connection, Engine, ExceptionContext
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-__all__ = ["log_sql"]
+__all__ = ["log_sql", "quiet_sql"]
 
 _logger = AppLogger.get_logger("rn_forge.sql")
 
 _STARTED = "rn_forge.sql.started"
+_QUIET = ContextVar("rn_forge.sql.quiet", default=False)
 
 
 def log_sql(engine: AsyncEngine | Engine) -> None:
@@ -45,6 +50,21 @@ def log_sql(engine: AsyncEngine | Engine) -> None:
     event.listen(target, "handle_error", _failed)
 
 
+@contextmanager
+def quiet_sql() -> Generator[None]:
+    """Leave ``sql.statement`` out of the log for statements run in the block.
+
+    ``sql.slow`` and ``sql.failed`` are still logged. Only the current task or
+    thread is affected, and blocks can be nested. Do not hold it across a
+    ``yield`` in a generator, where it would apply to the caller.
+    """
+    token = _QUIET.set(True)
+    try:
+        yield
+    finally:
+        _QUIET.reset(token)
+
+
 def _before(connection: Connection, *_: Any) -> None:
     connection.info[_STARTED] = time.perf_counter()
 
@@ -59,6 +79,8 @@ def _after(
     duration_ms = _elapsed_ms(connection)
     slow_ms = log_options().slow_ms
     slow = slow_ms > 0 and duration_ms is not None and duration_ms > slow_ms
+    if _QUIET.get() and not slow:
+        return
     _log(
         "sql.slow" if slow else "sql.statement",
         logging.WARNING if slow else logging.DEBUG,

@@ -1,4 +1,5 @@
 import json
+import logging
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -185,3 +186,37 @@ async def test_s17_6_3_8_feeds_sse_response(sessions: Sessions) -> None:
             {"id": first_id, "progress": 55},
         ]
     )
+
+
+def _sql_records(caplog: pytest.LogCaptureFixture) -> list[logging.LogRecord]:
+    return [record for record in caplog.records if record.name == "rn_forge.sql"]
+
+
+@pytest.mark.asyncio
+async def test_an_idle_stream_logs_no_statement(
+    sessions: Sessions, caplog: pytest.LogCaptureFixture
+) -> None:
+    await _insert(sessions, JobState.RUNNING)
+    caplog.set_level(logging.DEBUG, logger="rn_forge.sql")
+    deltas = job_deltas(sessions, interval=0.01)
+    for _ in range(3):
+        await anext(deltas)
+    await deltas.aclose()
+
+    assert_that(_sql_records(caplog)).is_empty()
+
+
+@pytest.mark.asyncio
+async def test_a_statement_between_two_ticks_is_logged(
+    sessions: Sessions, caplog: pytest.LogCaptureFixture
+) -> None:
+    job_id = await _insert(sessions, JobState.RUNNING)
+    caplog.set_level(logging.DEBUG, logger="rn_forge.sql")
+    deltas = job_deltas(sessions, interval=0.01)
+    await anext(deltas)
+    await _update(sessions, job_id, progress=40)
+    await anext(deltas)
+    await deltas.aclose()
+
+    [record] = _sql_records(caplog)
+    assert_that(record.__dict__["statement"]).starts_with("UPDATE job")

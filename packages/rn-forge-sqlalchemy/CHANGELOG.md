@@ -10,6 +10,8 @@ Notable changes to `rn-forge-sqlalchemy`, newest first, in the
 - `log_sql` logs an engine's statements on `rn_forge.sql`: `sql.statement` at
   `DEBUG`, and `sql.slow` and `sql.failed` at `WARNING`. Both engine helpers
   apply it.
+- `quiet_sql()` leaves `sql.statement` out for the statements run inside it. The
+  job worker and `job_deltas` use it for their polling queries.
 - `JobWorker` logs each job's lifecycle on `rn_forge.jobs`: `job.enqueued`,
   `job.started`, `job.finished`, `job.failed` with its traceback,
   `job.cancelled`, `job.recovered` and `job.progress`.
