@@ -5,6 +5,12 @@ Notable changes to `rn-forge-sqlalchemy`, newest first, in the
 
 ## [Unreleased]
 
+### Added
+
+- `log_sql` logs an engine's statements on `rn_forge.sql`: `sql.statement` at
+  `DEBUG`, and `sql.slow` and `sql.failed` at `WARNING`. Both engine helpers
+  apply it.
+
 ### Changed
 
 - `create_sqlite_engine` and `create_postgres_engine` set

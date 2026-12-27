@@ -168,6 +168,49 @@ Both engine helpers hide a statement's bound values: a database error's message
 shows the SQL and not the parameters. An engine the application creates itself
 needs `hide_parameters=True` to do the same.
 
+## SQL logging
+
+An engine from either helper logs its statements on the `rn_forge.sql` logger.
+One statement gives at most one record, whose message is the event name:
+
+| Event | Level | When |
+| -- | -- | -- |
+| `sql.statement` | `DEBUG` | The statement succeeded and was not slow |
+| `sql.slow` | `WARNING` | It succeeded in over `LOG_SLOW_MS`; in place of `sql.statement` |
+| `sql.failed` | `WARNING` | The driver raised, slow or not |
+
+The exception of a failed statement still propagates. A cancelled statement logs
+nothing, and neither does an error with no statement, such as a refused
+connection.
+
+| Field | Content |
+| -- | -- |
+| `statement` | The text as sent to the driver |
+| `duration_ms` | Milliseconds, to 3 places. Absent when a failure came before the cursor ran |
+| `row_count` | The driver's row count. Absent when it reports none, and on `sql.failed` |
+| `error` | The class name of the driver's exception, on `sql.failed` only. Its message is not logged |
+| `parameters` | The bound values, only when `LOG_SQL_PARAMETERS` is true |
+
+`duration_ms` ends when the driver has executed the statement, not when the rows
+are read.
+
+| Setting | Effect |
+| -- | -- |
+| `LOG_SQL` | The level of `rn_forge.sql` |
+| `LOG_SLOW_MS` | Milliseconds after which a statement is slow; `0` turns the check off |
+| `LOG_SQL_PARAMETERS` | Log the bound values with all three events |
+
+For an engine the application makes itself, call `log_sql`, and pass
+`hide_parameters=True` so a database error's message leaves out the values:
+
+```python
+from rn_forge.sqlalchemy import log_sql
+from sqlalchemy.ext.asyncio import create_async_engine
+
+engine = create_async_engine(url, hide_parameters=True)
+log_sql(engine)
+```
+
 ## Testing against PostgreSQL
 
 Install `rn-forge-sqlalchemy[postgres,testing]`, then load the plugin in the
