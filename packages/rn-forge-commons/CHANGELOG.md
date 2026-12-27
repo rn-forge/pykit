@@ -7,6 +7,9 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ### Added
 
+- `ThreadActor` logs each call on `rn_forge.actor`, with how long it waited and
+  ran: `actor.call` at `DEBUG`, or `actor.slow` at `WARNING` past
+  `LogOptions.slow_ms`.
 - `LogSettings` in `rn_forge.commons.logging.settings` (`settings` extra) reads
   the logging configuration from environment variables, and its
   `initialize_logging` configures logging with it.
@@ -22,6 +25,9 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ### Changed
 
+- `ThreadActor`'s two records moved to the `rn_forge.actor` logger and were
+  renamed: `ThreadActor.close.timeout` is now `actor.close_timeout`, and
+  `ThreadActor.on_close.error` is now `actor.close_failed`.
 - `initialize` calls `capture_server_log()` when it configures the root logger.
   uvicorn's start-up lines now follow the application's level and format, so a
   level above `INFO` hides them.

@@ -1,11 +1,15 @@
 """Tests for rn_forge.commons.runtime.actor."""
 
 import asyncio
+import functools
+import logging
 import threading
+import time
 from concurrent.futures import Future
 
 import pytest
 from rn_forge.commons.exceptions import AppException
+from rn_forge.commons.logging import options
 from rn_forge.commons.runtime.actor import ThreadActor
 
 
@@ -205,3 +209,197 @@ def test_startup_errors_name_the_actor() -> None:
 
     with pytest.raises(AppException, match="db"):
         ThreadActor(factory, name="db")
+
+
+_ACTOR_LOGGER = "rn_forge.actor"
+
+
+@pytest.fixture
+def actor_log(caplog: pytest.LogCaptureFixture) -> pytest.LogCaptureFixture:
+    caplog.set_level(logging.DEBUG, logger=_ACTOR_LOGGER)
+    return caplog
+
+
+def _actor_records(caplog: pytest.LogCaptureFixture) -> list[logging.LogRecord]:
+    return [r for r in caplog.records if r.name == _ACTOR_LOGGER]
+
+
+def _set_slow_ms(monkeypatch: pytest.MonkeyPatch, slow_ms: int) -> None:
+    monkeypatch.setattr(options, "_current", options.LogOptions(slow_ms=slow_ms))
+
+
+def _noop(_: object) -> None:
+    return None
+
+
+def _noop_with(_: int, __: object) -> None:
+    return None
+
+
+class _CallableNoop:
+    def __call__(self, _: object) -> None:
+        return None
+
+    def method(self, _: object) -> None:
+        return None
+
+
+def test_a_call_is_logged_at_debug(actor_log: pytest.LogCaptureFixture) -> None:
+    actor = ThreadActor(object, name="log-test")
+    try:
+        actor.submit(_noop).result(timeout=5)
+        actor.submit(functools.partial(_noop_with, 1)).result(timeout=5)
+        actor.submit(_CallableNoop()).result(timeout=5)
+        actor.submit(_CallableNoop().method).result(timeout=5)
+    finally:
+        actor.close()
+
+    records = _actor_records(actor_log)
+    assert [(r.getMessage(), r.levelno) for r in records] == [
+        ("actor.call", logging.DEBUG)
+    ] * 4
+    assert [vars(r)["function"] for r in records] == [
+        f"{__name__}._noop",
+        f"{__name__}._noop_with",
+        f"{__name__}._CallableNoop",
+        f"{__name__}._CallableNoop.method",
+    ]
+    for record in records:
+        fields = vars(record)
+        assert fields["actor"] == "log-test"
+        assert isinstance(fields["wait_ms"], float)
+        assert isinstance(fields["run_ms"], float)
+        assert "error" not in fields
+
+
+def test_a_slow_call_warns_with_both_times(
+    actor_log: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _set_slow_ms(monkeypatch, 10)
+    actor = ThreadActor(object)
+    try:
+        actor.submit(lambda _: time.sleep(0.05)).result(timeout=5)
+    finally:
+        actor.close()
+
+    [record] = _actor_records(actor_log)
+    assert record.getMessage() == "actor.slow"
+    assert record.levelno == logging.WARNING
+    assert vars(record)["run_ms"] > 10
+    assert isinstance(vars(record)["wait_ms"], float)
+
+
+def test_a_call_behind_a_slow_one_shows_its_wait(
+    actor_log: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _set_slow_ms(monkeypatch, 100)
+    started = threading.Event()
+    gate = threading.Event()
+
+    def block(_: object) -> None:
+        started.set()
+        gate.wait(timeout=5)
+
+    actor = ThreadActor(object)
+    try:
+        actor.submit(block)
+        assert started.wait(timeout=5)
+        second = actor.submit(_noop)
+        time.sleep(0.2)
+        gate.set()
+        second.result(timeout=5)
+    finally:
+        gate.set()
+        actor.close()
+
+    record = _actor_records(actor_log)[1]
+    assert record.getMessage() == "actor.slow"
+    assert vars(record)["function"] == f"{__name__}._noop"
+    assert vars(record)["wait_ms"] > 100
+    assert vars(record)["run_ms"] <= 100
+
+
+def test_no_slow_warning_when_the_check_is_off(
+    actor_log: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _set_slow_ms(monkeypatch, 0)
+    actor = ThreadActor(object)
+    try:
+        actor.submit(lambda _: time.sleep(0.02)).result(timeout=5)
+    finally:
+        actor.close()
+
+    assert all(r.levelno < logging.WARNING for r in _actor_records(actor_log))
+
+
+def test_a_call_that_raises_logs_no_error(
+    actor_log: pytest.LogCaptureFixture,
+) -> None:
+    def boom(_: object) -> None:
+        raise ValueError("boom")
+
+    actor = ThreadActor(object)
+    try:
+        future = actor.submit(boom)
+        error = future.exception(timeout=5)
+    finally:
+        actor.close()
+
+    assert isinstance(error, ValueError)
+    [record] = _actor_records(actor_log)
+    assert record.getMessage() == "actor.call"
+    assert record.levelno == logging.DEBUG
+    assert vars(record)["error"] == "ValueError"
+    assert not record.exc_info
+
+
+def test_a_cancelled_call_is_not_logged(
+    actor_log: pytest.LogCaptureFixture,
+) -> None:
+    gate = threading.Event()
+    actor = ThreadActor(object)
+    try:
+        actor.submit(lambda _: gate.wait(timeout=5))
+        cancelled = actor.submit(_noop)
+        assert cancelled.cancel()
+        gate.set()
+    finally:
+        gate.set()
+        actor.close()
+
+    assert all(
+        vars(r).get("function") != f"{__name__}._noop"
+        for r in _actor_records(actor_log)
+    )
+
+
+def test_close_problems_are_logged_on_the_actor_logger(
+    actor_log: pytest.LogCaptureFixture,
+) -> None:
+    gate = threading.Event()
+    closed = threading.Event()
+
+    def on_close(_: object) -> None:
+        closed.set()
+        raise RuntimeError("close failed")
+
+    actor = ThreadActor(object, name="closer", close_timeout=0.01, on_close=on_close)
+    actor.submit(lambda _: gate.wait(timeout=5))
+    actor.close()
+    gate.set()
+    assert closed.wait(timeout=5)
+    actor._thread.join(timeout=5)  # pyright: ignore[reportPrivateUsage]
+
+    problems = {
+        r.getMessage(): r
+        for r in _actor_records(actor_log)
+        if r.levelno >= logging.WARNING
+    }
+    timeout = problems["actor.close_timeout"]
+    assert timeout.levelno == logging.WARNING
+    assert vars(timeout)["actor"] == "closer"
+    assert vars(timeout)["close_timeout_s"] == 0.01
+    failed = problems["actor.close_failed"]
+    assert failed.levelno == logging.ERROR
+    assert failed.exc_info
+    assert vars(failed)["actor"] == "closer"

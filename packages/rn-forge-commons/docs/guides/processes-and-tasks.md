@@ -108,6 +108,12 @@ actor.close()
 - The owner thread is a daemon, so a forgotten `close()` does not block
   interpreter exit; the resource is then not closed.
 
+Each call that runs logs one record on `rn_forge.actor`: `actor.call` at
+`DEBUG`, or `actor.slow` at `WARNING` when its wait or its run took longer than
+`log_slow_ms` (500 by default; `0` turns the check off). The fields are `actor`,
+`function`, `wait_ms`, `run_ms` and, when the call raised, `error`, the
+exception's class name. A cancelled call logs nothing.
+
 ### Keep the actor short
 
 A caller must never hold the actor during a network call or other long external
