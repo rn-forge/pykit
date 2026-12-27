@@ -56,6 +56,7 @@ from rn_forge.django.security import SECURITY_SETTINGS
 MIDDLEWARE = [
     # DjangoInstrumentor (from instrument(), above) inserts its own middleware
     # at position 0 here, ahead of everything below.
+    "rn_forge.django.middleware.RequestLogMiddleware",  # request.complete, one per request
     "django.middleware.http.ConditionalGetMiddleware",  # If-None-Match -> 304 on any ETag response
     "django.middleware.security.SecurityMiddleware",  # nosniff, Referrer-Policy, X-Frame-Options, HSTS
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -65,6 +66,29 @@ MIDDLEWARE = [
 
 globals().update(SECURITY_SETTINGS)  # or assign SECURE_CONTENT_TYPE_NOSNIFF etc. yourself
 ```
+
+### Request logging
+
+`RequestLogMiddleware` logs one `request.complete` record on `rn_forge.http` for
+each request, under WSGI and ASGI. Section 22 of `rn-forge-web`'s API
+conventions lists the fields. Nothing shows until logging is initialised.
+
+The liveness and readiness paths log at `DEBUG`. To change which paths do,
+subclass the middleware and list the subclass in `MIDDLEWARE` instead:
+
+```python
+from rn_forge.django.middleware import RequestLogMiddleware
+
+
+class AppRequestLogMiddleware(RequestLogMiddleware):
+    quiet_paths = ("/livez", "/readyz", "/metrics")
+```
+
+The middleware logs no traceback; `django.request` still does.
+
+Not reported: a request that hangs (the server's worker timeout covers WSGI), a
+client that disconnects during a streamed response, and any disconnect under
+WSGI.
 
 ### CORS
 

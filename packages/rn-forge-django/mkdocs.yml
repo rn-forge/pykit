@@ -59,6 +59,7 @@ nav:
       - Settings: reference/settings.md
       - Models: reference/models.md
       - Exceptions: reference/exceptions.md
+      - Middleware: reference/middleware.md
       - Messaging: reference/messaging.md
       - Celery: reference/celery.md
       - Fixtures: reference/fixtures.md

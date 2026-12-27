@@ -5,6 +5,19 @@ Notable changes to `rn-forge-django`, newest first, in the
 
 ## [Unreleased]
 
+### Added
+
+- `rn_forge.django.middleware.RequestLogMiddleware` logs one `request.complete`
+  record on `rn_forge.http` for each request, under WSGI and ASGI.
+
+### Changed
+
+- The problem handlers in `rn_forge.django.exceptions` log on `rn_forge.http`,
+  no longer on `rn_forge.django.exceptions`.
+- The record for a 5xx problem response is now `problem.server_error`, with the
+  `extra` fields `http.response.status_code`, `url.path` and, when there is
+  one, `trace_id`.
+
 ## [0.7.7] - 2026-12-12
 
 ### Changed

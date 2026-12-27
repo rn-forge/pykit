@@ -15,6 +15,7 @@ from rn_forge.web import (
     PROBLEM_MEDIA_TYPE,
     ProblemRegistry,
     ProblemType,
+    current_trace_id,
     default_registry,
     render_problem,
 )
@@ -28,7 +29,7 @@ __all__ = [
     "register_django_exception_handlers",
 ]
 
-_LOGGER = AppLogger.get_logger(__name__)
+_LOGGER = AppLogger.get_logger("rn_forge.http")
 _REGISTRY: Final = default_registry()
 
 
@@ -120,12 +121,14 @@ def problem_details_response(
         headers=headers,
     )
     if rendered.status >= 500:
-        _LOGGER.error(  # noqa: PLE1205  # brace-style log format
-            "Problem response: status={} instance={}",
-            rendered.status,
-            instance,
-            exc_info=exc,
-        )
+        fields: dict[str, Any] = {
+            "http.response.status_code": rendered.status,
+            "url.path": instance,
+        }
+        trace_id = current_trace_id()
+        if trace_id is not None:
+            fields["trace_id"] = trace_id
+        _LOGGER.error("problem.server_error", exc_info=exc, extra=fields)
     response = JsonResponse(
         rendered.body, status=rendered.status, content_type=PROBLEM_MEDIA_TYPE
     )
