@@ -18,6 +18,7 @@ Jump to:
 | Epic | State | Features | Iterations |
 | -- | -- | -- | -- |
 | [E15 — Package boundaries](E11-E20/E15-package-boundaries/index.md) | Active | 4 New · 3 Closed | release-4, release-17 |
+| [E54 — Release 20 maintenance](E51-E60/E54-release-20-maintenance/index.md) | Active | 1 Active · 1 Closed | release-20 |
 
 ### Deferred
 
@@ -108,7 +109,7 @@ Jump to:
 | [E51 — Dropdowns in generated workbooks](E51-E60/E51-spreadsheet-dropdowns/index.md) | Closed | 1 Closed | release-18 |
 | [E52 — Docs-only changes in CI](E51-E60/E52-docs-only-ci/index.md) | Closed | 1 Closed | release-19 |
 | [E53 — Release 19 maintenance](E51-E60/E53-release-19-maintenance/index.md) | Closed | 1 Closed | release-19 |
-| [E54 — Release 20 maintenance](E51-E60/E54-release-20-maintenance/index.md) | Closed | 1 Closed | release-20 |
+| [E54 — Release 20 maintenance](E51-E60/E54-release-20-maintenance/index.md) | Active | 1 Active · 1 Closed | release-20 |
 | [E55 — Boundary logging](E51-E60/E55-boundary-logging/index.md) | Closed | 5 Closed | release-20 |
 
 <!-- END derived epics -->

@@ -350,6 +350,7 @@ nav:
           - E54 — Release 20 maintenance:
               - specs/epics/E51-E60/E54-release-20-maintenance/index.md
               - F54.1 — Dependency updates: specs/epics/E51-E60/E54-release-20-maintenance/F54.1-dependency-updates.md
+              - F54.2 — Cancelled jobs that stay running: specs/epics/E51-E60/E54-release-20-maintenance/F54.2-stuck-jobs.md
           - E55 — Boundary logging:
               - specs/epics/E51-E60/E55-boundary-logging/index.md
               - F55.1 — Logging settings and outputs: specs/epics/E51-E60/E55-boundary-logging/F55.1-logging-settings.md
