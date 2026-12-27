@@ -7,6 +7,9 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ### Added
 
+- `replace_server_access_log()` drops uvicorn's and gunicorn's access lines
+  while a pykit request middleware logs them, and uvicorn's traceback for an
+  exception pykit has logged.
 - `ThreadActor` logs each call on `rn_forge.actor`, with how long it waited and
   ran: `actor.call` at `DEBUG`, or `actor.slow` at `WARNING` past
   `LogOptions.slow_ms`.

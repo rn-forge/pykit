@@ -15,6 +15,8 @@ Notable changes to `rn-forge-fastapi`, newest first, in the
   `rn_forge.fastapi.problem`. The record's message is now
   `problem.server_error`, and the status, path and trace ID are the `extra`
   fields `http.response.status_code`, `url.path` and `trace_id`.
+- After `replace_server_access_log()` from `rn-forge-commons`, uvicorn's
+  traceback is dropped for an exception `log_server_errors()` has logged.
 
 ### Fixed
 

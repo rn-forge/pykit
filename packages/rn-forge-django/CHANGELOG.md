@@ -8,7 +8,9 @@ Notable changes to `rn-forge-django`, newest first, in the
 ### Added
 
 - `rn_forge.django.middleware.RequestLogMiddleware` logs one `request.complete`
-  record on `rn_forge.http` for each request, under WSGI and ASGI.
+  record on `rn_forge.http` for each request, under WSGI and ASGI. With
+  `replace_server_access_log()` from `rn-forge-commons`, the server's access
+  line is dropped.
 
 ### Changed
 

@@ -93,18 +93,43 @@ LogSettings().initialize_logging("app")
 
 - **Health paths.** The liveness, readiness and legacy liveness paths log at
   `DEBUG`.
+
 - **Level.** `LOG_HTTP=OFF` silences both records; `LOG_HTTP=WARNING`, or any
   other level, changes what shows. There is no other switch for the request
   record.
+
 - **Headers and bodies.** `LOG_HTTP=DEBUG` adds a `request.started` record with
   the query and headers; `LOG_HTTP_BODIES=true` with it adds the JSON and text
   bodies. Secrets under known names are redacted.
+
 - **Server errors.** `AppConfig(log=None)` turns the error record off.
   `AppConfig(log=log_server_errors(logger))` writes it to another `AppLogger`.
+
 - **Hung requests.** A request with no response after `LOG_HUNG_SECONDS` logs a
   `request.hung` warning. A worker that is killed cannot log, so the server's
   own message is what reports it.
-- **uvicorn.** Its access line and its traceback still appear.
+
+- **The server's lines.** uvicorn's and gunicorn's access line, and uvicorn's
+  traceback for an unhandled exception, repeat the two records above. To drop
+  them, call `replace_server_access_log()` right after logging is initialised:
+
+    ```python
+    from rn_forge.commons.logging import replace_server_access_log
+    from rn_forge.commons.logging.settings import LogSettings
+
+    LogSettings().initialize_logging("app")
+    replace_server_access_log()
+    ```
+
+    The access line is dropped while the request middleware is installed and
+    `rn_forge.http` is enabled for `INFO`, and comes back otherwise, such as
+    with `LOG_HTTP=WARNING` or `OFF`. A health path, which logs at `DEBUG`, has
+    no server line either. The traceback is dropped when `log_server_errors()`
+    has logged the exception; it stays with `AppConfig(log=None)`, with your own
+    sink and while the sink's logger does not pass `ERROR`. The call is
+    process-wide, so it also drops the access lines of an application without
+    the middleware in the same process. Without the call, both lines appear.
+
 - **Tracing.** Set `OTEL_PYTHON_FASTAPI_EXCLUDED_URLS` to leave the health paths
   out of tracing. A probe handler should then make no traced call, because its
   SQL and client spans would become separate traces.

@@ -14,6 +14,7 @@ from typing import Any
 
 from rn_forge.commons.fs.documents import JsonUtils
 from rn_forge.commons.logging import AppLogger, log_options
+from rn_forge.commons.logging.server import mark_middleware_installed
 from rn_forge.web import _http_log
 from rn_forge.web.exceptions import ContentTooLarge
 from rn_forge.web.problem import BLANK_TYPE, CONTENT_TOO_LARGE, PROBLEM_MEDIA_TYPE
@@ -198,6 +199,7 @@ class RequestLogMiddleware:
     def __init__(self, app: ASGIApp, quiet_paths: Collection[str] = ()) -> None:
         self.app = app
         self.quiet_paths = frozenset(quiet_paths)
+        mark_middleware_installed()
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         """Run the middleware for one connection."""

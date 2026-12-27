@@ -16,6 +16,7 @@ from django.http import (
 )
 from django.test import AsyncClient, Client, RequestFactory, override_settings
 from django.urls import path
+from rn_forge.commons.logging import server
 from rn_forge.django.middleware import RequestLogMiddleware
 from rn_forge.web import LEGACY_LIVENESS_PATH, LIVENESS_PATH, READINESS_PATH
 from rn_forge.web import RequestLogMiddleware as AsgiRequestLogMiddleware
@@ -294,3 +295,13 @@ def test_a_disabled_logger_leaves_the_response_alone(caplog, http_logger) -> Non
     assert "close" not in vars(response)
     response.close()
     assert not _records(caplog)
+
+
+def test_constructing_the_middleware_marks_it_installed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(server, "_installed", False)
+
+    RequestLogMiddleware(_ok)
+
+    assert server._installed

@@ -13,6 +13,7 @@ from typing import Any, cast
 from django.http import HttpRequest
 from django.http.response import HttpResponseBase
 from rn_forge.commons.logging import AppLogger
+from rn_forge.commons.logging.server import mark_middleware_installed
 from rn_forge.web import LEGACY_LIVENESS_PATH, LIVENESS_PATH, READINESS_PATH
 
 __all__ = ["RequestLogMiddleware"]
@@ -56,6 +57,7 @@ class RequestLogMiddleware:
         self._is_async = iscoroutinefunction(get_response)
         if self._is_async:
             markcoroutinefunction(self)
+        mark_middleware_installed()
 
     def __call__(
         self, request: HttpRequest

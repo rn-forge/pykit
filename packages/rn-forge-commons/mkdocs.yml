@@ -84,6 +84,7 @@ nav:
           - StructLogger: reference/logging/structlog.md
           - Settings: reference/logging/settings.md
           - Options: reference/logging/options.md
+          - Server: reference/logging/server.md
       - Text:
           - Markdown: reference/text/markdown.md
           - Templates: reference/text/templates.md

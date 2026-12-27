@@ -13,7 +13,7 @@ from contextvars import ContextVar
 
 import pytest
 from assertpy import assert_that
-from rn_forge.commons.logging import LogOptions, options
+from rn_forge.commons.logging import LogOptions, options, server
 from rn_forge.web import RequestLogMiddleware
 from rn_forge.web.asgi import BodySizeLimitMiddleware, Message, Receive, Scope, Send
 
@@ -696,3 +696,11 @@ async def test_an_empty_body_adds_no_field(caplog, monkeypatch, debug):
     fields = completed(caplog).__dict__
     assert_that(fields).contains_key("http.response.headers")
     assert_that([k for k in fields if ".body" in k]).is_empty()
+
+
+async def test_constructing_the_middleware_marks_it_installed(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.setattr(server, "_installed", False)
+    RequestLogMiddleware(ReadingApp())
+    assert_that(server._installed).is_true()

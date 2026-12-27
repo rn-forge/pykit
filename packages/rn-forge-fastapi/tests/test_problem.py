@@ -8,7 +8,7 @@ from assertpy import assert_that
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
-from rn_forge.commons.logging import AppLogger
+from rn_forge.commons.logging import AppLogger, replace_server_access_log
 from rn_forge.fastapi import AppConfig, log_server_errors, register_problem_handlers
 from rn_forge.fastapi.problem import _validation_errors
 from rn_forge.web import (
@@ -288,3 +288,43 @@ def test_log_server_errors_uses_the_http_logger(caplog: pytest.LogCaptureFixture
 
 def test_app_config_logs_server_errors_by_default():
     assert_that(AppConfig().log).is_not_none()
+
+
+@pytest.fixture
+def server_errors():
+    logger = logging.getLogger("uvicorn.error")
+    filters = list(logger.filters)
+    logger.filters.clear()
+    handler = _Capture()
+    logger.addHandler(handler)
+    yield logger, handler
+    logger.removeHandler(handler)
+    logger.filters[:] = filters
+
+
+@pytest.mark.parametrize(
+    ("sink", "level", "dropped"),
+    [
+        ("pykit", logging.DEBUG, True),
+        ("none", logging.DEBUG, False),
+        ("pykit", logging.CRITICAL + 1, False),
+        ("own", logging.DEBUG, False),
+    ],
+    ids=["logged", "log-none", "logger-off", "own-sink"],
+)
+def test_the_sink_marks_what_it_logged(captured, server_errors, sink, level, dropped):
+    logger, _ = captured
+    logger.setLevel(level)
+    server_logger, handler = server_errors
+    log = {
+        "pykit": log_server_errors(logger),
+        "none": AppConfig(log=None).log,
+        "own": lambda event, context: None,
+    }[sink]
+    replace_server_access_log()
+
+    with pytest.raises(ZeroDivisionError) as raised:
+        build(log=log, raise_server_exceptions=True).get("/boom")
+    server_logger.error("Exception in ASGI application", exc_info=raised.value)
+
+    assert_that(handler.records).is_length(0 if dropped else 1)

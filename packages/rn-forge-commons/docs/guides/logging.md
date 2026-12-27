@@ -153,13 +153,37 @@ Otherwise it is a `logging.FileHandler`.
 
 uvicorn's errors and start-up lines go to the application's console and file,
 and follow its level and format, so a level above `INFO` hides the start-up
-lines. uvicorn's access log is left as uvicorn configured it. With
-`configure_root=False`, both are left alone.
+lines. uvicorn's access log is left as uvicorn configured it; see
+[The server's access log](#the-servers-access-log). With `configure_root=False`,
+both are left alone.
 
 `AppLogger.initialize()` arranges this. If something configures logging for
 uvicorn afterwards, as `uvicorn.run(app)` does, call
 `AppLogger.capture_server_log()` once the server has started. `FastApiApp` from
 `rn-forge-fastapi` calls it at startup.
+
+## The server's access log
+
+A pykit request middleware and uvicorn or gunicorn each write a line per
+request. `replace_server_access_log()` drops the server's. Call it right after
+logging is initialised:
+
+```python
+from rn_forge.commons.logging import replace_server_access_log
+
+replace_server_access_log()
+```
+
+It drops:
+
+- a record on `uvicorn.access` or `gunicorn.access`, while a pykit request
+  middleware is installed and `rn_forge.http` is enabled for `INFO`;
+- a record on `uvicorn.error` whose exception pykit has already logged.
+
+The server's lines come back whenever pykit does not log. A path the middleware
+logs at `DEBUG` has no server line either. The call is process-wide, so it also
+drops the access lines of an application without the middleware in the same
+process. Without the call, both lines appear.
 
 ## Levels per logger
 

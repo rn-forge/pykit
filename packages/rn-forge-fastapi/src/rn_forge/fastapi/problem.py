@@ -7,6 +7,7 @@ handler also logs the current trace id.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any, cast
 
@@ -14,6 +15,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from rn_forge.commons.logging import AppLogger
+from rn_forge.commons.logging.server import mark_exception_logged
 from rn_forge.web import (
     NULL_FIELD_DETAIL,
     PROBLEM_MEDIA_TYPE,
@@ -63,6 +65,8 @@ def log_server_errors(logger: AppLogger | None = None) -> Log:
         if context["trace_id"] is not None:
             fields["trace_id"] = context["trace_id"]
         sink.error(event, extra=fields, exc_info=(type(exc), exc, exc.__traceback__))
+        if sink.isEnabledFor(logging.ERROR):
+            mark_exception_logged(exc)
 
     return log
 

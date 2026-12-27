@@ -86,6 +86,23 @@ class AppRequestLogMiddleware(RequestLogMiddleware):
 
 The middleware logs no traceback; `django.request` still does.
 
+uvicorn's and gunicorn's access line repeats `request.complete`. To drop it,
+call `replace_server_access_log()` right after logging is initialised:
+
+```python
+from rn_forge.commons.logging import replace_server_access_log
+from rn_forge.commons.logging.settings import LogSettings
+
+LogSettings().initialize_logging("app")
+replace_server_access_log()
+```
+
+The line is dropped while the middleware is installed and `rn_forge.http` is
+enabled for `INFO`, and comes back otherwise, such as with `LOG_HTTP=WARNING` or
+`OFF`. A path that logs at `DEBUG` has no server line either. The call is
+process-wide, so it also drops the access lines of an application without the
+middleware in the same process. Without the call, both lines appear.
+
 Not reported: a request that hangs (the server's worker timeout covers WSGI), a
 client that disconnects during a streamed response, and any disconnect under
 WSGI.
