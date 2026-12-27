@@ -7,6 +7,12 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ### Added
 
+- `LogSettings` in `rn_forge.commons.logging.settings` (`settings` extra) reads
+  the logging configuration from environment variables, and its
+  `initialize_logging` configures logging with it.
+- `LogOptions` and `log_options()`, the logging switches that are not levels.
+- `AppLogger.initialize` takes `append_fields`, to write `extra` fields in text
+  output, and `AppLogger.is_configured()` says whether it has run.
 - `AppLogger.initialize` takes `file_max_bytes` and `file_backups`, to rotate
   the log file by size.
 - `AppLogger.capture_server_log()` sends uvicorn's server records to the
@@ -21,6 +27,7 @@ Notable changes to `rn-forge-commons`, newest first, in the
   level above `INFO` hides them.
 - The default redaction policy redacts API keys by key name, such as
   `x-api-key`, `api_key` and `apiKey`.
+- JSON output no longer has uvicorn's `color_message` field.
 
 ### Fixed
 

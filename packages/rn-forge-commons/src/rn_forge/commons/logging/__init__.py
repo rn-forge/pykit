@@ -3,6 +3,9 @@
 :mod:`~rn_forge.commons.logging.logger` owns process-wide initialisation and the
 :class:`AppLogger` every package logs through; :mod:`~rn_forge.commons.logging.structlog`
 (behind the ``structlog`` extra) binds context on top of the same handlers.
+:mod:`~rn_forge.commons.logging.settings` (behind the ``settings`` extra, and not
+imported here) configures them from environment variables, and
+:mod:`~rn_forge.commons.logging.options` holds its switches that are not levels.
 :mod:`~rn_forge.commons.logging.redaction` replaces secrets in log values.
 
 The curated names below are re-exported from :mod:`rn_forge.commons` as well.
@@ -18,6 +21,7 @@ from rn_forge.commons.logging.logger import (
     LoggingConfig,
     RedactFilter,
 )
+from rn_forge.commons.logging.options import LogOptions, log_options
 from rn_forge.commons.logging.redaction import REDACTED, RedactionPolicy, redact
 
 __all__ = [
@@ -26,8 +30,10 @@ __all__ = [
     "AppLogger",
     "BraceLogRecord",
     "EnrichFilter",
+    "LogOptions",
     "LoggingConfig",
     "RedactFilter",
     "RedactionPolicy",
+    "log_options",
     "redact",
 ]

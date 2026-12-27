@@ -72,8 +72,10 @@ from rn_forge.commons.logging import (
     REDACTED,
     AppLogger,
     LoggingConfig,
+    LogOptions,
     RedactFilter,
     RedactionPolicy,
+    log_options,
     redact,
 )
 from rn_forge.commons.runtime.actor import ThreadActor
@@ -132,6 +134,7 @@ __all__ = [
     "JsonValue",
     "LenientDataclassMixin",
     "ListUtils",
+    "LogOptions",
     "LoggingConfig",
     "ManagedBlock",
     "MergeResult",
@@ -159,5 +162,6 @@ __all__ = [
     "YamlUtils",
     "atomic_symlink",
     "console",
+    "log_options",
     "redact",
 ]

@@ -12,6 +12,61 @@ logger = AppLogger.initialize(
 )
 ```
 
+## Settings from the environment
+
+`LogSettings` (`settings` extra) reads the logging configuration from
+environment variables. Extend it with your application's prefix:
+
+```python
+from pydantic_settings import SettingsConfigDict
+from rn_forge.commons.logging.settings import LogSettings
+
+
+class AppSettings(LogSettings):
+    model_config = SettingsConfigDict(env_prefix="APP_")
+
+
+logger = AppSettings.load().initialize_logging("billing", file="logs/billing")
+```
+
+```bash
+APP_LOG_LEVEL=WARNING
+APP_LOG_SQL=DEBUG
+APP_LOG_HTTP=OFF
+APP_LOG_FORMAT=json
+```
+
+`APP_LOG_LEVEL` applies to every logger without a level of its own. The area
+variables, `LOG_HTTP`, `LOG_SQL`, `LOG_JOBS`, `LOG_ACTOR`, `LOG_PROCESS` and
+`LOG_CLIENT`, set the level of `rn_forge.http`, `rn_forge.sql` and so on: they
+turn one kind of record up or down without changing the rest. `OFF` lets nothing
+pass, errors included. Every variable and its default is in the
+[reference](../reference/logging/settings.md). An invalid value raises
+`SettingsError`, which names the variable.
+
+`initialize_logging` passes any other argument to `AppLogger.initialize`, and an
+argument you pass wins over the setting. It also appends each record's `extra`
+fields to text output as `key=value`, and sets the `httpx` logger to at least
+`WARNING`, because its `INFO` line prints the full URL.
+
+`log_format=json` needs the `json` extra. Trace IDs in log lines need the `otel`
+extra; without it, correlation is skipped and a line shows `-` in their place.
+No tracing provider is installed. Settings are read once, so a change needs a
+restart.
+
+## In production
+
+- Set `log_format=json` and pass no `file`; the console, which is stderr, is the
+  output. The rotating file is for a single process, because several would
+  rotate it under each other.
+- With a tracing backend, avoid recording a request twice. Either set `log_http`
+  to `WARNING`, which relies on the span, and only when the backend samples
+  every request; or keep the line and turn off one of the two log routes, the
+  backend's log handler or the platform's collection of the console.
+- Initialise logging before the backend. `AppLogger.initialize` called after
+  `configure_azure_monitor` removes its log handler from the root logger, and
+  no log line reaches Azure Monitor.
+
 ## Console rendering
 
 The console handler is selected automatically from `use_json`, `enable_color`,

@@ -12,6 +12,7 @@ from __future__ import annotations
 import functools
 import importlib
 import inspect
+import json
 import logging
 import logging.config
 import os
@@ -275,6 +276,47 @@ class RedactFilter(logging.Filter):
 
 
 # ---------------------------------------------------------------------------
+# Fields in output
+# ---------------------------------------------------------------------------
+# uvicorn's copy of the message with terminal codes in it.
+_HIDDEN_ATTR = "color_message"
+_NON_FIELD_ATTRS = _STANDARD_RECORD_ATTRS | {
+    _HIDDEN_ATTR,
+    "service",
+    "env",
+    "caller",
+    "otelTraceID",
+    "otelSpanID",
+    "otelServiceName",
+    "otelTraceSampled",
+}
+
+
+def _field_value(value: Any) -> str:
+    text = str(value)
+    if not text or any(char.isspace() or char in "\"'=" for char in text):
+        return json.dumps(text)
+    return text
+
+
+class _FieldsFormatter(logging.Formatter):
+    def formatMessage(self, record: logging.LogRecord) -> str:
+        fields = [
+            f"{name}={_field_value(value)}"
+            for name, value in vars(record).items()
+            if name not in _NON_FIELD_ATTRS
+        ]
+        return " ".join([super().formatMessage(record), *fields])
+
+
+def _build_json_formatter(**kwargs: Any) -> logging.Formatter:
+    from pythonjsonlogger.core import RESERVED_ATTRS
+    from pythonjsonlogger.json import JsonFormatter
+
+    return JsonFormatter(reserved_attrs=[*RESERVED_ATTRS, _HIDDEN_ATTR], **kwargs)
+
+
+# ---------------------------------------------------------------------------
 # Redacting output — for what formats ``exc_info`` itself and ignores exc_text
 # ---------------------------------------------------------------------------
 def _scrub_trace(trace: Trace, policy: RedactionPolicy) -> None:
@@ -309,6 +351,7 @@ class _RedactingRichHandler(RichHandler):
 
 
 def _build_redacting_json_formatter(**kwargs: Any) -> logging.Formatter:
+    from pythonjsonlogger.core import RESERVED_ATTRS
     from pythonjsonlogger.json import JsonFormatter
 
     policy = RedactionPolicy.default()
@@ -317,7 +360,9 @@ def _build_redacting_json_formatter(**kwargs: Any) -> logging.Formatter:
         def formatException(self, ei: Any) -> str:
             return policy.scrub(str(super().formatException(ei)))
 
-    return RedactingJsonFormatter(**kwargs)
+    return RedactingJsonFormatter(
+        reserved_attrs=[*RESERVED_ATTRS, _HIDDEN_ATTR], **kwargs
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -354,6 +399,7 @@ class LoggingConfig:
     redact: bool
     file_max_bytes: int
     file_backups: int
+    append_fields: bool
 
     @classmethod
     def defaults(cls) -> dict[str, Any]:
@@ -392,6 +438,7 @@ class LoggingConfig:
             "redact": True,  # replace secrets in every handler's output
             "file_max_bytes": 0,  # the log file does not rotate by default
             "file_backups": 5,  # rotated files kept once file_max_bytes is set
+            "append_fields": False,  # extra fields are not written in text output
         }
 
     @property
@@ -513,6 +560,7 @@ class AppLogger(VerboseLoggerBase):
         redact: bool | None = None,
         file_max_bytes: int | None = None,
         file_backups: int | None = None,
+        append_fields: bool | None = None,
         force_reconfigure: bool = False,
     ) -> AppLogger:
         """Idempotently configure logging in a thread-safe manner.
@@ -558,6 +606,10 @@ class AppLogger(VerboseLoggerBase):
                 when this is above zero and *file_backups* is not zero. Default
                 ``0``.
             file_backups: Number of rotated files kept. Default ``5``.
+            append_fields: Write each record's ``extra`` fields as ``key=value``
+                after the message in text output. A value that is empty or holds
+                whitespace, a quote or ``=`` is written as a JSON string. JSON
+                output always has the fields. Default ``False``.
             force_reconfigure: Re-run configuration even if already configured.
                 Default ``False``.
 
@@ -590,6 +642,7 @@ class AppLogger(VerboseLoggerBase):
             redact=redact,
             file_max_bytes=file_max_bytes,
             file_backups=file_backups,
+            append_fields=append_fields,
         )
 
         with AppLogger._config_lock:
@@ -644,6 +697,11 @@ class AppLogger(VerboseLoggerBase):
                 file_path,
             )
             return logger
+
+    @staticmethod
+    def is_configured() -> bool:
+        """Whether :meth:`initialize` has configured logging in this process."""
+        return AppLogger._configured
 
     @staticmethod
     def capture_server_log() -> None:
@@ -1148,14 +1206,19 @@ class AppLogger(VerboseLoggerBase):
 
         use_rich = config.enable_color and config.isatty and not config.use_json
 
-        formatters: dict[str, Any] = {"file": {"format": config.fmt}}
+        def text_formatter(fmt: str) -> dict[str, Any]:
+            if config.append_fields:
+                return {"()": _FieldsFormatter, "fmt": fmt}
+            return {"format": fmt}
+
+        formatters: dict[str, Any] = {"file": text_formatter(config.fmt)}
         if config.use_json:
             console_formatter_name = file_formatter_name = "json"
             formatters["json"] = {
                 "()": (
                     _build_redacting_json_formatter
                     if config.redact
-                    else "pythonjsonlogger.json.JsonFormatter"
+                    else _build_json_formatter
                 ),
                 "fmt": (
                     "%(asctime)s %(levelname)s %(name)s %(service)s %(env)s "
@@ -1166,7 +1229,7 @@ class AppLogger(VerboseLoggerBase):
         elif use_rich:
             console_formatter_name = "rich"
             file_formatter_name = "file"
-            formatters["rich"] = {"format": config.rich_fmt}
+            formatters["rich"] = text_formatter(config.rich_fmt)
         else:
             console_formatter_name = file_formatter_name = "file"
 

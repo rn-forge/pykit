@@ -7,6 +7,8 @@ import sys
 
 FORBIDDEN = (
     "rn_forge.commons.generation",
+    "rn_forge.commons.logging.settings",
+    "pydantic_settings",
     "rn_forge.commons.text.templates",
     "rn_forge.commons.text.markdown",
     "jinja2",

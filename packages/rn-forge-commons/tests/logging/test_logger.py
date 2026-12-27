@@ -1447,3 +1447,13 @@ def test_the_file_does_not_rotate_without_a_size(
 
     assert re.fullmatch(r"app_\d{14}\.log", Path(handler.baseFilename).name)
     assert type(handler) is logging.FileHandler
+
+
+def test_fields_are_not_appended_by_default(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _configure()
+
+    _logger("test.fields").info("plain message", extra={"url.path": "/a"})
+
+    assert capsys.readouterr().err.rstrip("\n").endswith("plain message")

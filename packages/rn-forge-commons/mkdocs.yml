@@ -82,6 +82,8 @@ nav:
           - Logger: reference/logging/logger.md
           - Redaction: reference/logging/redaction.md
           - StructLogger: reference/logging/structlog.md
+          - Settings: reference/logging/settings.md
+          - Options: reference/logging/options.md
       - Text:
           - Markdown: reference/text/markdown.md
           - Templates: reference/text/templates.md
