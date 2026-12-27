@@ -14,6 +14,7 @@ from typing import Any
 
 from rn_forge.commons.fs.documents import JsonUtils
 from rn_forge.commons.logging import AppLogger, log_options
+from rn_forge.web import _http_log
 from rn_forge.web.exceptions import ContentTooLarge
 from rn_forge.web.problem import BLANK_TYPE, CONTENT_TOO_LARGE, PROBLEM_MEDIA_TYPE
 from rn_forge.web.tracing import TRACE_ID_KEY, current_trace_id
@@ -174,6 +175,17 @@ class RequestLogMiddleware:
     ``disconnected`` means the client had left before the response was
     complete.
 
+    While ``rn_forge.http`` is enabled for ``DEBUG`` as a request begins,
+    ``request.started`` is written at ``DEBUG`` before the application is
+    called, for quiet paths too, with ``http.request.method``, ``url.path``,
+    ``url.query`` (absent when empty) and ``http.request.headers``.
+    ``request.complete`` then also has ``http.response.headers``, when a
+    response started. With ``log_options().http_bodies`` it has, for
+    ``http.request.body`` and ``http.response.body`` alike, ``.size`` and
+    ``.type``, the content of a JSON or text body, and ``.truncated`` when that
+    content was cut. Secrets are redacted in the records, and the messages are
+    passed on unchanged.
+
     ``request.hung`` is a ``WARNING`` written when no response has started
     ``log_options().hung_seconds`` after the request began; ``0`` turns it off.
 
@@ -206,21 +218,50 @@ class RequestLogMiddleware:
                 hung_seconds, _log_hung, dict(fields)
             )
         channel = _WatchedReceive(receive)
+        app_receive: Receive = channel.receive
         status: int | None = None
+        debug = _logger.isEnabledFor(logging.DEBUG)
+        bodies = debug and log_options().http_bodies
+        request_headers: dict[str, str] = {}
+        response_headers: dict[str, str] | None = None
+        request_body = _http_log.Body()
+        response_body = _http_log.Body()
+        if debug:
+            request_headers = _http_log.headers(scope.get("headers"))
+            started = dict(fields)
+            query = _http_log.query(scope.get("query_string", b"").decode("latin-1"))
+            if query:
+                started["url.query"] = query
+            started["http.request.headers"] = request_headers
+            _logger.debug("request.started", extra=started)
+
+        async def counting_receive() -> Message:
+            message = await channel.receive()
+            if message.get("type") == "http.request":
+                request_body.add(message.get("body", b""))
+            return message
+
+        if bodies:
+            app_receive = counting_receive
 
         async def send_wrapper(message: Message) -> None:
-            nonlocal status
+            nonlocal status, response_headers
             kind = message.get("type")
             if kind == "http.response.start":
                 status = message.get("status")
                 if timer is not None:
                     timer.cancel()
-            elif kind in _FINAL_MESSAGES and not message.get("more_body"):
-                await channel.look()
+                if debug:
+                    response_headers = _http_log.headers(message.get("headers"))
+            else:
+                if bodies and kind == "http.response.body":
+                    response_body.add(message.get("body", b""))
+                if kind in _FINAL_MESSAGES and not message.get("more_body"):
+                    await channel.look()
             await send(message)
 
         try:
-            await self.app(scope, channel.receive, send_wrapper)
+            await self.app(scope, app_receive, send_wrapper)
         except BaseException:
             if status is None:
                 status = 500
@@ -236,6 +277,13 @@ class RequestLogMiddleware:
                 fields["duration_ms"] = round((time.perf_counter() - begun) * 1000, 3)
                 if channel.disconnected:
                     fields["disconnected"] = True
+                if response_headers is not None:
+                    fields["http.response.headers"] = response_headers
+                if bodies:
+                    fields |= request_body.fields("http.request.body", request_headers)
+                    fields |= response_body.fields(
+                        "http.response.body", response_headers or {}
+                    )
                 level = logging.DEBUG if path in self.quiet_paths else logging.INFO
                 _logger.log(level, "request.complete", extra=fields)
 

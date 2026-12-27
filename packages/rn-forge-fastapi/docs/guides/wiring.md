@@ -96,6 +96,9 @@ LogSettings().initialize_logging("app")
 - **Level.** `LOG_HTTP=OFF` silences both records; `LOG_HTTP=WARNING`, or any
   other level, changes what shows. There is no other switch for the request
   record.
+- **Headers and bodies.** `LOG_HTTP=DEBUG` adds a `request.started` record with
+  the query and headers; `LOG_HTTP_BODIES=true` with it adds the JSON and text
+  bodies. Secrets under known names are redacted.
 - **Server errors.** `AppConfig(log=None)` turns the error record off.
   `AppConfig(log=log_server_errors(logger))` writes it to another `AppLogger`.
 - **Hung requests.** A request with no response after `LOG_HUNG_SECONDS` logs a

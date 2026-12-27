@@ -16,6 +16,7 @@ from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from opentelemetry.trace import SpanKind
 from rn_forge.commons import AppLogger
+from rn_forge.commons.logging import LogOptions, options
 from rn_forge.fastapi import AppConfig, CorsPolicy, FastApiApp
 from rn_forge.web import (
     API_CATALOG_PATH,
@@ -437,3 +438,22 @@ def test_log_none_logs_no_traceback(http_log):
 
     assert_that([r for r in http_log.records if r.exc_info]).is_empty()
     assert_that(_completed(http_log)).is_length(1)
+
+
+def test_bodies_are_logged_on_request(caplog, monkeypatch):
+    monkeypatch.setattr(options, "_current", LogOptions(http_bodies=True))
+    caplog.set_level(logging.DEBUG, logger="rn_forge.http")
+    app = FastApiApp()
+
+    @app.post("/login")
+    async def login(payload: dict[str, str]) -> dict[str, str]:
+        return payload
+
+    sent = {"user": "ann", "password": "sekret"}
+    response = TestClient(app).post("/login", json=sent)
+
+    assert_that(response.json()).is_equal_to(sent)
+    (record,) = [r for r in caplog.records if r.getMessage() == "request.complete"]
+    for key in ("http.request.body", "http.response.body"):
+        assert_that(record.__dict__[key]).contains("ann", "[redacted]")
+        assert_that(record.__dict__[key]).does_not_contain("sekret")
