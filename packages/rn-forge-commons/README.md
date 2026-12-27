@@ -24,7 +24,7 @@ Optional extras:
 | -- | -- |
 | `json` | JSON-formatted log output (`python-json-logger`) |
 | `pydantic` | Strict pydantic models for configuration documents, with every failure named by dotted path |
-| `otel` | OpenTelemetry logging instrumentation |
+| `otel` | OpenTelemetry logging instrumentation and SDK |
 | `testing` | `assertpy` + `pytest` integration helpers |
 | `resilience` | Async circuit breakers and HTTP retries (`purgatory`, `stamina`, `httpx`) |
 | `structlog` | Structured logging over the existing stdlib handlers |

@@ -16,7 +16,8 @@ Targeted extras:
 
 - `json` for JSON-formatted log output (`python-json-logger`)
 - `markdown` for Markdown structure (`rn_forge.commons.text.markdown`)
-- `otel` for OpenTelemetry log correlation
+- `otel` for OpenTelemetry log correlation and the SDK behind
+  `rn_forge.commons.tracing`
 - `pydantic` for strict configuration models (`rn_forge.commons.lang.models`)
 - `settings` for typed environment settings (`rn_forge.commons.lang.settings`)
 - `resilience` for async circuit breakers and HTTP retries

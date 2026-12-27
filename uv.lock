@@ -2378,6 +2378,7 @@ all = [
     { name = "markdown" },
     { name = "markdown-it-py" },
     { name = "opentelemetry-instrumentation-logging" },
+    { name = "opentelemetry-sdk" },
     { name = "purgatory" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
@@ -2395,6 +2396,7 @@ markdown = [
 ]
 otel = [
     { name = "opentelemetry-instrumentation-logging" },
+    { name = "opentelemetry-sdk" },
 ]
 prompts = [
     { name = "questionary" },
@@ -2452,6 +2454,8 @@ requires-dist = [
     { name = "markdown-it-py", marker = "extra == 'markdown'", specifier = ">=3.0" },
     { name = "opentelemetry-instrumentation-logging", marker = "extra == 'all'", specifier = ">=0.64b0" },
     { name = "opentelemetry-instrumentation-logging", marker = "extra == 'otel'", specifier = ">=0.64b0" },
+    { name = "opentelemetry-sdk", marker = "extra == 'all'", specifier = ">=1.45.2" },
+    { name = "opentelemetry-sdk", marker = "extra == 'otel'", specifier = ">=1.45.2" },
     { name = "purgatory", marker = "extra == 'all'", specifier = ">=3.0.2" },
     { name = "purgatory", marker = "extra == 'resilience'", specifier = ">=3.0.2" },
     { name = "pydantic", marker = "extra == 'all'", specifier = ">=2.14.4" },

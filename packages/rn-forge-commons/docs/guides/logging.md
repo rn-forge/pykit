@@ -52,8 +52,10 @@ of one and the retry warning of the other print the full URL.
 
 `log_format=json` needs the `json` extra. Trace IDs in log lines need the `otel`
 extra; without it, correlation is skipped and a line shows `-` in their place.
-No tracing provider is installed. Settings are read once, so a change needs a
-restart.
+Logging sets no tracer provider. With no tracing backend, `setup_tracing()` from
+`rn_forge.commons.tracing` sets one that exports nothing, so that requests get
+trace IDs. With a backend, configure it first or leave the call out. Settings
+are read once, so a change needs a restart.
 
 ## In production
 

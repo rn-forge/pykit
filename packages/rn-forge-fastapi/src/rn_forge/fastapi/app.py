@@ -9,6 +9,7 @@ from typing import Any
 
 from fastapi import APIRouter, FastAPI
 from fastapi.responses import JSONResponse
+from opentelemetry import trace
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from opentelemetry.instrumentation.propagators import (
     TraceResponsePropagator,
@@ -48,6 +49,15 @@ from starlette.types import Lifespan
 __all__ = ["AppConfig", "FastApiApp"]
 
 
+def _require_tracer_provider() -> None:
+    if isinstance(trace.get_tracer_provider(), trace.ProxyTracerProvider):
+        raise RuntimeError(  # noqa: TRY004  # not an argument's type
+            "AppConfig.tracing is on and no tracer provider is set: call "
+            "rn_forge.commons.tracing.setup_tracing(), configure a tracing "
+            "backend, or set AppConfig(tracing=False)"
+        )
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class AppConfig:
     """The standard adapter configuration for :class:`FastApiApp`.
@@ -65,7 +75,9 @@ class AppConfig:
             set a :class:`~opentelemetry.instrumentation.propagators.TraceResponsePropagator`
             as the global response propagator. This alone decides whether
             server spans are recorded: ``FastApiApp`` turns off FastAPI's
-            native tracing unless ``telemetry=`` is passed.
+            native tracing unless ``telemetry=`` is passed. An application that
+            is already instrumented is not instrumented again. When on, startup
+            needs a tracer provider.
         log: Sink for ``problem.server_error`` events, called for every 5xx
             problem response with the exception under ``"exc"``. Defaults to
             :func:`~rn_forge.fastapi.problem.log_server_errors`; ``None``
@@ -118,6 +130,10 @@ class FastApiApp(FastAPI):
 
     At startup, when :class:`~rn_forge.commons.AppLogger` has configured the
     root logger, uvicorn's server records go to the application's handlers.
+
+    With ``AppConfig.tracing`` on, the lifespan raises :exc:`RuntimeError` when
+    no tracer provider is set once the application's own lifespan has started.
+    :func:`rn_forge.commons.tracing.setup_tracing` sets one.
     """
 
     def __init__(
@@ -165,6 +181,9 @@ class FastApiApp(FastAPI):
         async def capturing_lifespan(app: Any) -> AsyncGenerator[Any]:
             AppLogger.capture_server_log()
             async with original_lifespan(app) as state:
+                # Here, so that the application's lifespan may set the provider.
+                if resolved.tracing:
+                    _require_tracer_provider()
                 yield state
 
         self.router.lifespan_context = capturing_lifespan
@@ -194,7 +213,9 @@ class FastApiApp(FastAPI):
             log=resolved.log,
         )
         if resolved.tracing:
-            FastAPIInstrumentor.instrument_app(self)
+            # No public way to ask; instrumenting twice logs a warning.
+            if not getattr(self, "_is_instrumented_by_opentelemetry", False):
+                FastAPIInstrumentor.instrument_app(self)
             if get_global_response_propagator() is None:
                 # Process-global state, set only when nobody else set it.
                 set_global_response_propagator(TraceResponsePropagator())

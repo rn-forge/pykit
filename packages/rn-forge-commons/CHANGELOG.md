@@ -7,6 +7,9 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ### Added
 
+- `setup_tracing()` in `rn_forge.commons.tracing` sets a tracer provider that
+  exports nothing, for trace IDs with no tracing backend. The `otel` extra now
+  includes `opentelemetry-sdk`.
 - `replace_server_access_log()` drops uvicorn's and gunicorn's access lines
   while a pykit request middleware logs them, and uvicorn's traceback for an
   exception pykit has logged.

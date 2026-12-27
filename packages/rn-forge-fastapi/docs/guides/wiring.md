@@ -10,6 +10,7 @@ application genuinely owns.
 ```python
 from fastapi import APIRouter, FastAPI
 
+from rn_forge.commons.tracing import setup_tracing
 from rn_forge.fastapi import (
     AppConfig,
     FastApiApp,
@@ -23,6 +24,7 @@ from myapp.settings import Settings
 def build_app(*, settings: Settings, checks) -> FastAPI:
     registry = default_registry(type_base=settings.problem_type_base)
     registry.register(OrderLocked, ProblemType("order-locked", 409, "Order Locked"))
+    setup_tracing()  # trace IDs with no tracing backend
 
     return FastApiApp(
         AppConfig(
@@ -58,9 +60,8 @@ resource.
    application that configures its own response propagator first is left
    alone. `FastApiApp` turns off FastAPI's native tracing unless the
    application passes `telemetry=`, so `AppConfig.tracing` alone decides
-   whether server spans are recorded. Configure a `TracerProvider` and exporter
-   in the application, or run under `opentelemetry-instrument`; `FastApiApp`
-   never does either.
+   whether server spans are recorded. `FastApiApp` sets no `TracerProvider`
+   and no exporter; see [Tracing](#tracing).
 1. **Derive every model from `rn_forge.web.WireModel`.** camelCase on the wire
    is enforced by the base class, including in a hand-built
    `JSONResponse(model.model_dump(mode="json"))`.
@@ -69,6 +70,28 @@ resource.
    both stacks. The same action as a plain path segment
    (`/orders/{order_id}/cancel`) is indistinguishable from a sub-collection
    and needs an explicit `operation_id=`.
+
+## Tracing
+
+With `AppConfig.tracing` on, an application needs a tracer provider when it
+starts, or its lifespan raises `RuntimeError`. There are three ways to run:
+
+- **No tracing backend.** Call `setup_tracing()` from `rn_forge.commons.tracing`
+  (`rn-forge-commons[otel]`). Requests get trace IDs and nothing is exported.
+- **A tracing backend.** Configure it in the application, or run under
+  `opentelemetry-instrument`. Configure it before `setup_tracing()`, or leave
+  the call out: a provider can be set once per process, so a backend
+  configured after the call does not take effect.
+- **No tracing.** Set `AppConfig(tracing=False)`.
+
+A distribution that instruments FastAPI, configured before `rn_forge.fastapi` is
+imported, traces the application even with `tracing=False`. With tracing on,
+such an application is not instrumented a second time.
+
+The check runs after the application's own lifespan has started, so that
+lifespan may configure the backend. A server or a test that runs no lifespan
+skips it. A test that enters `TestClient` as a context manager runs it: call
+`setup_tracing()` in `conftest.py`, or set `AppConfig(tracing=False)`.
 
 ## Request logging
 

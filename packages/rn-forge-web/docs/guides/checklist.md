@@ -7,8 +7,13 @@ is an application that uses the primitives *almost* everywhere.
 ## Tracing
 
 - [ ] `traceparent`/`tracestate` are the only trace headers read or written.
-- [ ] The application configures a `TracerProvider` (or runs under
-  `opentelemetry-instrument`); `rn_forge.web` never does.
+- [ ] The application configures a tracing backend (or runs under
+  `opentelemetry-instrument`), or calls
+  `rn_forge.commons.tracing.setup_tracing()`; `rn_forge.web` does neither.
+  With a backend, it is configured before the call, or the call is left out.
+- [ ] A FastAPI application that must not be traced sets
+  `AppConfig(tracing=False)` and configures no distribution that instruments
+  FastAPI before importing `rn_forge.fastapi`.
 - [ ] The log configuration includes
   `rn_forge.commons.logging.structlog.otel_processor`.
 - [ ] No module defines its own request-id ContextVar or header constant.

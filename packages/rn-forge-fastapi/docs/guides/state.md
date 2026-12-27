@@ -48,8 +48,10 @@ is not an `AppState` raises `TypeError` at startup, and the application never
 serves.
 
 ```python
+from rn_forge.commons.tracing import setup_tracing
 from rn_forge.fastapi import FastApiApp, state_lifespan
 
+setup_tracing()  # or configure a tracing backend
 app = FastApiApp(lifespan=state_lifespan(AppState, open_state))
 ```
 

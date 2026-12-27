@@ -45,10 +45,15 @@ speaks:
 
 ```python
 # manage.py, wsgi.py, asgi.py — before Django loads
+from rn_forge.commons.tracing import setup_tracing  # rn-forge-commons[otel]
 from rn_forge.django.tracing import instrument  # the `otel` extra
 
+setup_tracing()  # trace IDs with no tracing backend
 instrument()
 ```
+
+With a tracing backend, configure it before `setup_tracing()`, or leave the call
+out.
 
 ```python
 from rn_forge.django.security import SECURITY_SETTINGS
@@ -151,8 +156,8 @@ urlpatterns = [
 `/healthz` (a deprecated alias of `/livez`), each with no trailing slash — a
 probe on every host fails on a redirect, and `APPEND_SLASH` would send one.
 
-With the `otel` extra and `instrument()`, the request span is the access record:
-method, path, status and duration.
+With the `otel` extra and `instrument()`, the request span carries the method,
+path, status and duration; `request.complete` is the access record.
 
 ### Deprecating a view
 

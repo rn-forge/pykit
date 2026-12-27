@@ -86,11 +86,13 @@ Mount the router and the middleware:
 
 ```python
 # myapp/main.py
+from rn_forge.commons.tracing import setup_tracing
 from rn_forge.fastapi import FastApiApp, SessionMiddleware, auth_router
 from rn_forge.fastapi.auth import sessions_for
 
 from myapp.auth_config import config
 
+setup_tracing()  # or configure a tracing backend
 app = FastApiApp(...)
 app.add_middleware(SessionMiddleware, sessions=sessions_for(config))
 app.include_router(auth_router(config))

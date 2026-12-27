@@ -7,6 +7,11 @@ Notable changes to `rn-forge-fastapi`, newest first, in the
 
 ### Changed
 
+- **Breaking:** `FastApiApp` with `AppConfig.tracing` on, the default, does not
+  start without a tracer provider. Call
+  `rn_forge.commons.tracing.setup_tracing()` (`rn-forge-commons[otel]`),
+  configure a tracing backend, or set `AppConfig(tracing=False)`.
+- `FastApiApp` does not instrument an application that is already instrumented.
 - `FastApiApp` logs on `rn_forge.http` by default, so upgrading adds these
   lines: a `request.complete` record for each request, and a traceback for
   each server error, because `AppConfig.log` now defaults to
