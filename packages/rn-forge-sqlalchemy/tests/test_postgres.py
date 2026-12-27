@@ -1,3 +1,4 @@
+import logging
 import os
 import sys
 from collections.abc import AsyncIterator, Callable
@@ -6,8 +7,10 @@ from typing import Any
 import pytest
 import pytest_asyncio
 from assertpy import assert_that
+from rn_forge.commons.logging import AppLogger
 from rn_forge.sqlalchemy import create_postgres_engine
 from sqlalchemy import event, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 POSTGRES_DSN = "RN_FORGE_TEST_POSTGRES_DSN"
@@ -188,3 +191,51 @@ async def test_postgres_engine_connection_uses_search_path(make_engine) -> None:
         path = (await connection.execute(text("SHOW search_path"))).scalar_one()
 
     assert_that(path).is_equal_to("rn_forge_probe")
+
+
+@pytest.mark.unit
+def test_an_engine_hides_parameters(make_engine) -> None:
+    assert_that(make_engine().sync_engine.hide_parameters).is_true()
+
+
+@pytest.mark.asyncio
+@pytest.mark.postgres
+async def test_a_unique_violation_is_logged_without_its_value(
+    make_engine, monkeypatch, capsys
+) -> None:
+    dsn = os.environ.get(POSTGRES_DSN)
+    if not dsn:
+        pytest.skip(f"{POSTGRES_DSN} is not set")
+    engine = make_engine(dsn)
+    statement = text("INSERT INTO probe VALUES (:email)")
+    # A variable, because the traceback prints the source line of the call.
+    email = "ada@example.com"
+    root = logging.getLogger()
+    handlers, level = root.handlers[:], root.level
+    monkeypatch.setattr(AppLogger, "_configured", AppLogger._configured)
+    try:
+        logger = AppLogger.initialize(
+            root_logger_name="rn-forge-test",
+            enable_color=False,
+            force_reconfigure=True,
+        )
+        async with engine.connect() as connection:
+            await connection.execute(
+                text(
+                    "CREATE TEMPORARY TABLE probe "
+                    "(email TEXT CONSTRAINT probe_email_key UNIQUE)"
+                )
+            )
+            await connection.execute(statement, {"email": email})
+            try:
+                await connection.execute(statement, {"email": email})
+            except IntegrityError:
+                logger.exception("insert failed")
+        captured = capsys.readouterr()
+    finally:
+        root.handlers[:] = handlers
+        root.setLevel(level)
+
+    output = captured.out + captured.err
+    assert_that(output).contains("probe_email_key")
+    assert_that(output).does_not_contain(email)

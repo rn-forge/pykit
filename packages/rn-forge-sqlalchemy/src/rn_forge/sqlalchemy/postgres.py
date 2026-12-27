@@ -29,7 +29,8 @@ def create_postgres_engine(
 
     Every connection sets the session time zone to UTC, plus
     ``application_name``, ``statement_timeout`` and ``search_path`` when given.
-    The engine does not connect and creates no tables.
+    The engine does not connect and creates no tables. A database error's
+    message leaves out the statement's bound values.
 
     Args:
         url: A ``postgresql://``, ``postgres://`` or ``postgresql+asyncpg://``
@@ -108,4 +109,5 @@ def create_postgres_engine(
         pool_pre_ping=pool_pre_ping,
         pool_recycle=pool_recycle_s,
         connect_args=connect_args,
+        hide_parameters=True,
     )

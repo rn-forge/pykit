@@ -30,7 +30,8 @@ def create_sqlite_engine(
     The parent directory of *path* is created. Every new connection runs
     ``busy_timeout``, then ``journal_mode=WAL`` when *wal* is true,
     ``synchronous``, and ``foreign_keys=ON`` when *foreign_keys* is true. A false
-    flag leaves that pragma at SQLite's default. No tables are created.
+    flag leaves that pragma at SQLite's default. No tables are created. A
+    database error's message leaves out the statement's bound values.
 
     The exact string ``":memory:"`` opens an in-memory database: no directory is
     created, WAL is not enabled, and a ``StaticPool`` makes every session share
@@ -80,7 +81,7 @@ def create_sqlite_engine(
     else:
         Path(path).parent.mkdir(parents=True, exist_ok=True)
     url = URL.create("sqlite+aiosqlite", database=str(path))
-    engine = create_async_engine(url, **kwargs)
+    engine = create_async_engine(url, hide_parameters=True, **kwargs)
 
     @event.listens_for(engine.sync_engine, "connect")
     def _set_pragmas(dbapi_connection: Any, _record: Any) -> None:

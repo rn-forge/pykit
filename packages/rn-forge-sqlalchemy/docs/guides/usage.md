@@ -164,6 +164,10 @@ scheme is `postgresql://`, `postgres://` or `postgresql+asyncpg://`, and the
 driver is rewritten to `postgresql+asyncpg`. The engine does not connect and
 creates no tables.
 
+Both engine helpers hide a statement's bound values: a database error's message
+shows the SQL and not the parameters. An engine the application creates itself
+needs `hide_parameters=True` to do the same.
+
 ## Testing against PostgreSQL
 
 Install `rn-forge-sqlalchemy[postgres,testing]`, then load the plugin in the

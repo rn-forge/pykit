@@ -5,6 +5,12 @@ Notable changes to `rn-forge-sqlalchemy`, newest first, in the
 
 ## [Unreleased]
 
+### Changed
+
+- `create_sqlite_engine` and `create_postgres_engine` set
+  `hide_parameters=True`, so a database error's message no longer carries the
+  bound values.
+
 ## [0.2.8] - 2026-12-07
 
 ### Changed
