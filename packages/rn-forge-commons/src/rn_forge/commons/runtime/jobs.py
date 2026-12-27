@@ -29,6 +29,7 @@ import contextlib
 from collections.abc import Awaitable, Callable
 
 from rn_forge.commons.logging import AppLogger
+from rn_forge.commons.logging._context import log_fields
 
 __all__ = ["CancelToken", "JobCancelled", "JobFn", "JobRunner"]
 
@@ -71,6 +72,10 @@ class JobRunner:
     """Runs :data:`JobFn` coroutines, at most ``max_workers`` at once.
 
     It logs on ``rn_forge.jobs``.
+
+    A job runs in a copy of the context of the :meth:`start` caller.  Records
+    logged in it, and the runner's own records about it, have a ``job_id``
+    field on the handlers pykit configures.
 
     Args:
         max_workers: Most jobs running at once; at least 1.
@@ -161,11 +166,12 @@ class JobRunner:
             if token.requested:
                 return
             self._running.add(job_id)
-            try:
-                await fn(token)
-            except JobCancelled:
-                _LOGGER.debug("job %s cancelled", job_id)
-            except Exception:
-                _LOGGER.exception("job %s failed", job_id)
-            finally:
-                self._running.discard(job_id)
+            with log_fields(job_id=job_id):
+                try:
+                    await fn(token)
+                except JobCancelled:
+                    _LOGGER.debug("job %s cancelled", job_id)
+                except Exception:
+                    _LOGGER.exception("job %s failed", job_id)
+                finally:
+                    self._running.discard(job_id)

@@ -121,6 +121,10 @@ actor.close()
   `submit` after it raises `AppException`.
 - The owner thread is a daemon, so a forgotten `close()` does not block
   interpreter exit; the resource is then not closed.
+- A call runs in a copy of its caller's `contextvars` context, so it sees the
+  caller's trace and log fields, and its `actor.call` record has them too.
+  What the call sets reaches neither the caller nor the next call. `factory`
+  and `on_close` run outside any call's context.
 
 Each call that runs logs one record on `rn_forge.actor`: `actor.call` at
 `DEBUG`, or `actor.slow` at `WARNING` when its wait or its run took longer than

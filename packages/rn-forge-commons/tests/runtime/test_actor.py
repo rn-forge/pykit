@@ -1,6 +1,7 @@
 """Tests for rn_forge.commons.runtime.actor."""
 
 import asyncio
+import contextvars
 import functools
 import logging
 import threading
@@ -209,6 +210,55 @@ def test_startup_errors_name_the_actor() -> None:
 
     with pytest.raises(AppException, match="db"):
         ThreadActor(factory, name="db")
+
+
+_VAR = contextvars.ContextVar("_VAR", default="unset")
+
+
+@pytest.mark.asyncio
+async def test_a_call_sees_the_callers_context() -> None:
+    actor = ThreadActor(object)
+    token = _VAR.set("caller")
+    try:
+        assert actor.submit(lambda _: _VAR.get()).result(timeout=5) == "caller"
+        assert await actor.run(lambda _: _VAR.get()) == "caller"
+    finally:
+        _VAR.reset(token)
+        actor.close()
+
+
+def test_one_calls_context_does_not_reach_the_next() -> None:
+    actor = ThreadActor(object)
+    try:
+        actor.submit(lambda _: _VAR.set("first")).result(timeout=5)
+        assert actor.submit(lambda _: _VAR.get()).result(timeout=5) == "unset"
+    finally:
+        actor.close()
+
+
+def test_the_call_is_logged_in_the_callers_context() -> None:
+    seen: list[str] = []
+
+    class Capture(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            seen.append(_VAR.get())
+
+    logger = logging.getLogger("rn_forge.actor")
+    handler = Capture()
+    level = logger.level
+    logger.addHandler(handler)
+    logger.setLevel(logging.DEBUG)
+    actor = ThreadActor(object)
+    token = _VAR.set("caller")
+    try:
+        actor.submit(_noop).result(timeout=5)
+    finally:
+        _VAR.reset(token)
+        actor.close()
+        logger.removeHandler(handler)
+        logger.setLevel(level)
+
+    assert seen == ["caller"]
 
 
 _ACTOR_LOGGER = "rn_forge.actor"

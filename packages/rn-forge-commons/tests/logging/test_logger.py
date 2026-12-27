@@ -1457,3 +1457,40 @@ def test_fields_are_not_appended_by_default(
     _logger("test.fields").info("plain message", extra={"url.path": "/a"})
 
     assert capsys.readouterr().err.rstrip("\n").endswith("plain message")
+
+
+def test_an_explicit_field_wins_over_the_context() -> None:
+    from rn_forge.commons.logging._context import log_fields
+
+    enrich = EnrichFilter("svc")
+
+    def enriched(**extra: str) -> dict[str, Any]:
+        record = logging.makeLogRecord({"name": "test", **extra})
+        enrich.filter(record)
+        return vars(record)
+
+    with log_fields(job_id="context", tenant="t"):
+        fields = enriched(job_id="explicit")
+
+    assert (fields["job_id"], fields["tenant"]) == ("explicit", "t")
+    assert "job_id" not in enriched()
+
+
+def test_nested_log_fields_give_the_outer_value_back() -> None:
+    from rn_forge.commons.logging._context import log_fields
+
+    enrich = EnrichFilter("svc")
+
+    def fields() -> tuple[Any, Any]:
+        record = logging.makeLogRecord({"name": "test"})
+        enrich.filter(record)
+        return vars(record).get("job_id"), vars(record).get("tenant")
+
+    with log_fields(job_id="outer", tenant="t"):
+        with log_fields(job_id="inner"):
+            assert fields() == ("inner", "t")
+        assert fields() == ("outer", "t")
+        with pytest.raises(RuntimeError), log_fields(job_id="inner"):
+            raise_(RuntimeError())
+        assert fields() == ("outer", "t")
+    assert fields() == (None, None)

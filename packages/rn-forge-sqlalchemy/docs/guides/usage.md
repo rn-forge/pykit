@@ -336,6 +336,20 @@ The payload, the result and the progress note are not logged. `LOG_JOBS` sets
 the level of `rn_forge.jobs` when logging is configured through `LogSettings`,
 under its prefix.
 
+Every line logged while a job runs has its `job_id`, the handler's own lines
+included. The job also runs in a span named `job <type>`, with `job_id` and
+`job_type` attributes and an error status if it fails, so a tracing backend
+receives one span per job.
+
+The trace ID of a job's lines is that of the request that called `enqueue`. It
+is remembered in the memory of the worker that enqueued the job, for the last
+10,000 jobs. A job gets a new trace ID when it was enqueued outside a request,
+runs after a restart or in another process, or was dropped from that memory.
+`job_id` joins the two: `job.enqueued` has it under the request's trace ID.
+Trace IDs need a tracer provider and log correlation, as the
+[logging guide](https://rn-forge.github.io/pykit/packages/rn-forge-commons/latest/guides/logging.html)
+of `rn-forge-commons` describes.
+
 ### Job deltas
 
 `job_deltas(sessions)` is an async iterator for an application's event stream.

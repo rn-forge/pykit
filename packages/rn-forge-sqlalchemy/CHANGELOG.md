@@ -15,6 +15,10 @@ Notable changes to `rn-forge-sqlalchemy`, newest first, in the
 - `JobWorker` logs each job's lifecycle on `rn_forge.jobs`: `job.enqueued`,
   `job.started`, `job.finished`, `job.failed` with its traceback,
   `job.cancelled`, `job.recovered` and `job.progress`.
+- `JobWorker` runs each job in a span named `job <type>`, which continues the
+  trace that was current at `enqueue` in the same process. A tracing backend
+  receives one span per job.
+- Every line logged while a job runs has its `job_id`.
 
 ### Changed
 

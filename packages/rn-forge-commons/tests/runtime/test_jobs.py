@@ -2,10 +2,14 @@
 
 import asyncio
 import gc
+import json
 import logging
 import time
+from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
+from rn_forge.commons.logging import AppLogger
 from rn_forge.commons.runtime.jobs import CancelToken, JobCancelled, JobRunner
 
 
@@ -267,3 +271,64 @@ async def test_the_runner_logs_on_the_jobs_logger(
     assert [r.name for r in caplog.records if "bad-job" in r.getMessage()] == [
         "rn_forge.jobs"
     ]
+
+
+@pytest.fixture
+def restore_logging() -> Iterator[None]:
+    root = logging.getLogger()
+    handlers, level = root.handlers[:], root.level
+    yield
+    for handler in root.handlers:
+        handler.close()
+    root.handlers[:] = handlers
+    root.setLevel(level)
+    AppLogger._configured = False  # pyright: ignore[reportPrivateUsage]
+
+
+@pytest.mark.asyncio
+@pytest.mark.usefixtures("restore_logging")
+@pytest.mark.parametrize("use_json", [False, True], ids=["text", "json"])
+async def test_every_line_of_a_job_has_its_id(tmp_path: Path, use_json: bool) -> None:
+    log_file = tmp_path / "jobs.log"
+    AppLogger.initialize(
+        root_logger_name="test",
+        level=logging.INFO,
+        file=str(log_file),
+        isatty=False,
+        use_json=use_json,
+        append_fields=True,
+        force_reconfigure=True,
+    )
+    app = AppLogger.get_logger("test.app")
+    plain = logging.getLogger("third_party")
+    barrier = asyncio.Barrier(2)
+
+    def make(name: str):
+        async def job(_token: CancelToken) -> None:
+            await barrier.wait()
+            app.info(f"app-{name}")
+            plain.info(f"plain-{name}")
+            await asyncio.to_thread(plain.info, f"thread-{name}")
+
+        return job
+
+    runner = JobRunner(max_workers=2)
+    runner.start("job-one", make("one"))
+    runner.start("job-two", make("two"))
+    await asyncio.sleep(0.05)
+    await runner.close()
+    app.info("after-the-jobs")
+
+    lines = log_file.read_text().splitlines()
+
+    def job_id_of(marker: str) -> str | None:
+        [line] = [line for line in lines if marker in line]
+        if use_json:
+            return json.loads(line).get("job_id")
+        _, found, rest = line.partition("job_id=")
+        return rest.split()[0] if found else None
+
+    for name in ("one", "two"):
+        for kind in ("app", "plain", "thread"):
+            assert job_id_of(f"{kind}-{name}") == f"job-{name}"
+    assert job_id_of("after-the-jobs") is None

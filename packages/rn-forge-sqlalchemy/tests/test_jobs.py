@@ -1,6 +1,8 @@
 import ast
 import asyncio
+import json
 import logging
+import os
 import subprocess
 import sys
 import threading
@@ -12,7 +14,9 @@ from typing import Any
 import pytest
 import pytest_asyncio
 import rn_forge.sqlalchemy
+import rn_forge.sqlalchemy.jobs.worker as worker_module
 from assertpy import assert_that
+from opentelemetry import trace
 from rn_forge.sqlalchemy import Base, create_sqlite_engine
 from rn_forge.sqlalchemy.jobs import (
     Job,
@@ -914,3 +918,310 @@ async def test_checkpoints_log_no_statement(
         await worker.close()
 
     assert_that(logged).is_empty()
+
+
+# A tracer provider can be set once per process, so each of these runs in its own.
+_TRACED_PRELUDE = """
+import asyncio
+import json
+import logging
+import sys
+from pathlib import Path
+
+from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
+from rn_forge.commons.logging import AppLogger
+from rn_forge.commons.runtime.actor import ThreadActor
+from rn_forge.sqlalchemy import Base, create_sqlite_engine
+from rn_forge.sqlalchemy.jobs import Job, JobWorker
+from rn_forge.sqlalchemy.jobs.models import TERMINAL
+from sqlalchemy.ext.asyncio import async_sessionmaker
+
+DIR = Path(sys.argv[1])
+AppLogger.initialize(
+    root_logger_name="app",
+    level=logging.INFO,
+    file=str(DIR / "app.log"),
+    use_json=True,
+    enable_otel_correlation=True,
+    otel_optional=False,
+    update_loggers={"rn_forge.actor": logging.DEBUG},
+)
+LOG = AppLogger.get_logger("app.handler")
+tracer = trace.get_tracer("test")
+
+
+def hex_id(span):
+    return format(span.get_span_context().trace_id, "032x")
+
+
+async def open_db():
+    engine = create_sqlite_engine(DIR / "jobs.db")
+    async with engine.begin() as connection:
+        await connection.run_sync(Base.metadata.create_all)
+    return engine, async_sessionmaker(engine, expire_on_commit=False)
+
+
+async def ended(sessions, *job_ids):
+    for job_id in job_ids:
+        while True:
+            async with sessions() as session:
+                if (await session.get_one(Job, job_id)).state in TERMINAL:
+                    break
+            await asyncio.sleep(0.01)
+
+
+def lines():
+    return [
+        [line["message"], line.get("job_id"), line.get("otelTraceID")]
+        for line in map(json.loads, (DIR / "app.log").read_text().splitlines())
+    ]
+"""
+
+_ENQUEUED_IN_TRACES = """
+from opentelemetry.trace import NonRecordingSpan, SpanContext, TraceFlags
+
+trace.set_tracer_provider(TracerProvider())
+
+
+async def main():
+    engine, sessions = await open_db()
+    actor = ThreadActor(object)
+
+    async def handler(ctx):
+        LOG.info("handler")
+        await actor.run(lambda _: None)
+
+    worker = JobWorker(sessions, {"h": handler}, idle_poll=0.05)
+    await worker.start()
+    with tracer.start_as_current_span("request") as span:
+        sampled = await worker.enqueue("h", {})
+        traces = {sampled: hex_id(span)}
+    parent = NonRecordingSpan(SpanContext(0x1234, 0x5678, True, TraceFlags(0)))
+    with trace.use_span(parent):
+        unsampled = await worker.enqueue("h", {})
+        traces[unsampled] = hex_id(parent)
+    await ended(sessions, *traces)
+    await worker.close()
+    actor.close()
+    await engine.dispose()
+    print(json.dumps({"traces": traces, "lines": lines()}))
+
+
+asyncio.run(main())
+"""
+
+_ENQUEUED_OUTSIDE_A_TRACE = """
+trace.set_tracer_provider(TracerProvider())
+
+
+async def main():
+    engine, sessions = await open_db()
+
+    async def handler(ctx):
+        LOG.info("handler")
+
+    worker = JobWorker(sessions, {"h": handler}, idle_poll=0.05)
+    with tracer.start_as_current_span("around") as span:
+        around = hex_id(span)
+        await worker.start()
+    job_ids = [await worker.enqueue("h", {}) for _ in range(2)]
+    await ended(sessions, *job_ids)
+    await worker.close()
+    await engine.dispose()
+    print(json.dumps({"jobs": job_ids, "around": around, "lines": lines()}))
+
+
+asyncio.run(main())
+"""
+
+_RUN_AFTER_A_RESTART = """
+trace.set_tracer_provider(TracerProvider())
+
+
+async def main():
+    engine, sessions = await open_db()
+
+    async def handler(ctx):
+        LOG.info("handler")
+
+    first = JobWorker(sessions, {"h": handler})
+    with tracer.start_as_current_span("request") as span:
+        enqueued = hex_id(span)
+        job_id = await first.enqueue("h", {})
+    second = JobWorker(sessions, {"h": handler}, leftover_pending="run")
+    await second.start()
+    await ended(sessions, job_id)
+    await second.close()
+    await engine.dispose()
+    print(json.dumps({"job": job_id, "enqueued": enqueued, "lines": lines()}))
+
+
+asyncio.run(main())
+"""
+
+_WITHOUT_A_PROVIDER = """
+async def main():
+    engine, sessions = await open_db()
+
+    async def handler(ctx):
+        LOG.info("handler")
+
+    worker = JobWorker(sessions, {"h": handler}, idle_poll=0.05)
+    await worker.start()
+    job_id = await worker.enqueue("h", {})
+    await ended(sessions, job_id)
+    await worker.close()
+    await engine.dispose()
+    print(json.dumps({"job": job_id, "lines": lines()}))
+
+
+asyncio.run(main())
+"""
+
+_A_FAILED_JOB = """
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import (
+    InMemorySpanExporter,
+)
+
+exporter = InMemorySpanExporter()
+provider = TracerProvider()
+provider.add_span_processor(SimpleSpanProcessor(exporter))
+trace.set_tracer_provider(provider)
+
+
+async def main():
+    engine, sessions = await open_db()
+
+    async def boom(ctx):
+        raise RuntimeError("boom")
+
+    worker = JobWorker(sessions, {"boom": boom}, idle_poll=0.05)
+    await worker.start()
+    with tracer.start_as_current_span("request") as span:
+        parent = span.get_span_context().span_id
+        job_id = await worker.enqueue("boom", {})
+    await ended(sessions, job_id)
+    await worker.close()
+    await engine.dispose()
+    spans = [
+        {
+            "name": span.name,
+            "status": span.status.status_code.name,
+            "parent": span.parent.span_id,
+            "attributes": dict(span.attributes),
+        }
+        for span in exporter.get_finished_spans()
+        if span.name.startswith("job ")
+    ]
+    print(json.dumps({"job": job_id, "parent": parent, "spans": spans}))
+
+
+asyncio.run(main())
+"""
+
+
+def _run_traced(script: str, directory: Path) -> Any:
+    env = {
+        name: value
+        for name, value in os.environ.items()
+        if not name.startswith("OTEL_")
+    }
+    result = subprocess.run(
+        [sys.executable, "-c", _TRACED_PRELUDE + script, str(directory)],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert_that(result.returncode).described_as(result.stderr).is_equal_to(0)
+    return json.loads(result.stdout.splitlines()[-1])
+
+
+def _traces_of(lines: list[list[Any]], job_id: str, *messages: str) -> list[str]:
+    found = {
+        message: trace_id
+        for message, line_job, trace_id in lines
+        if line_job == job_id and message in messages
+    }
+    assert_that(found).contains_key(*messages)
+    return [found[message] for message in messages]
+
+
+def test_a_job_logs_under_the_trace_that_enqueued_it(tmp_path: Path) -> None:
+    result = _run_traced(_ENQUEUED_IN_TRACES, tmp_path)
+
+    assert_that(set(result["traces"].values())).is_length(2)
+    for job_id, trace_id in result["traces"].items():
+        traces = _traces_of(
+            result["lines"],
+            job_id,
+            "handler",
+            "job.started",
+            "job.finished",
+            "actor.call",
+        )
+        assert_that(set(traces)).is_equal_to({trace_id})
+
+
+def test_jobs_enqueued_outside_a_trace_have_their_own(tmp_path: Path) -> None:
+    result = _run_traced(_ENQUEUED_OUTSIDE_A_TRACE, tmp_path)
+
+    traces = [
+        trace_id
+        for job_id in result["jobs"]
+        for trace_id in _traces_of(result["lines"], job_id, "handler")
+    ]
+    assert_that(set(traces)).is_length(2).does_not_contain(result["around"])
+    for trace_id in traces:
+        assert_that(int(trace_id, 16)).is_not_zero()
+
+
+def test_a_job_from_before_a_restart_has_a_new_trace(tmp_path: Path) -> None:
+    result = _run_traced(_RUN_AFTER_A_RESTART, tmp_path)
+
+    [trace_id] = _traces_of(result["lines"], result["job"], "handler")
+    assert_that(int(trace_id, 16)).is_not_zero()
+    assert_that(trace_id).is_not_equal_to(result["enqueued"])
+
+
+def test_without_a_provider_a_job_has_only_its_id(tmp_path: Path) -> None:
+    result = _run_traced(_WITHOUT_A_PROVIDER, tmp_path)
+
+    traces = _traces_of(
+        result["lines"], result["job"], "handler", "job.started", "job.finished"
+    )
+    for trace_id in traces:
+        assert_that(int(trace_id, 16)).is_zero()
+
+
+def test_a_failed_job_marks_its_span(tmp_path: Path) -> None:
+    result = _run_traced(_A_FAILED_JOB, tmp_path)
+
+    assert_that(result["spans"]).is_equal_to(
+        [
+            {
+                "name": "job boom",
+                "status": "ERROR",
+                "parent": result["parent"],
+                "attributes": {"job_id": result["job"], "job_type": "boom"},
+            }
+        ]
+    )
+
+
+@pytest.mark.asyncio
+async def test_the_remembered_traces_are_bounded(
+    sessions: Sessions, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(worker_module, "_MAX_PARENTS", 2)
+    worker = _worker(sessions, {"ok": _ok})
+    parent = trace.NonRecordingSpan(trace.SpanContext(1, 2, is_remote=True))
+
+    with trace.use_span(parent):
+        ids = [await worker.enqueue("ok", {}) for _ in range(3)]
+
+    remembered = worker._parents  # pyright: ignore[reportPrivateUsage]
+    assert_that(list(remembered)).is_equal_to(ids[1:])

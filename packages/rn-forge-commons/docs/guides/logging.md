@@ -151,6 +151,17 @@ zero. A rotating file has no date stamp: a path without a suffix becomes
 `logs/billing.log`, and the handler is a `logging.handlers.RotatingFileHandler`.
 Otherwise it is a `logging.FileHandler`.
 
+## Fields that follow the work
+
+A line logged inside a `JobRunner` job has a `job_id` field, whichever logger
+writes it: `AppLogger`, `StructLogger`, a third-party `logging` logger, or one
+called from `asyncio.to_thread` or a `ThreadActor` call. A `job_id` passed in
+`extra` wins. JSON output always has the field; text output has it with
+`append_fields=True`.
+
+The fields are added by the handlers `AppLogger.initialize` configures. A
+handler of your own does not get them.
+
 ## Server errors
 
 uvicorn's errors and start-up lines go to the application's console and file,

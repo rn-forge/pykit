@@ -11,6 +11,9 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Literal, cast
 
+from opentelemetry import trace
+from opentelemetry.context import Context
+from opentelemetry.trace import NonRecordingSpan, SpanContext, Status, StatusCode
 from rn_forge.commons.fs.documents import JsonUtils
 from rn_forge.commons.logging import AppLogger
 from rn_forge.commons.runtime.jobs import CancelToken, JobCancelled, JobRunner
@@ -29,6 +32,10 @@ __all__ = ["Handler", "JobContext", "JobWorker", "WorkerStatus"]
 
 _LOGGER = AppLogger.get_logger("rn_forge.jobs")
 
+_TRACER = trace.get_tracer("rn_forge.jobs")
+
+# A process that only enqueues never claims, so the entries need a limit.
+_MAX_PARENTS = 10_000
 _PRUNE_CHUNK = 500
 _INTERRUPTED = "interrupted by restart"
 
@@ -149,6 +156,12 @@ class JobWorker:
     Each job's lifecycle and the worker's failures are logged on
     ``rn_forge.jobs``, without payloads, results or progress notes.
 
+    Each job runs in a span named ``job <type>``, with ``job_id`` and
+    ``job_type`` attributes and an error status if the job fails.  The span
+    continues the trace that was current at :meth:`enqueue` when this worker
+    enqueued the job and still remembers it; otherwise it has no parent.  The
+    last 10,000 are remembered, in memory.
+
     Args:
         sessions: Opens a session per database call.
         handlers: Handler per job type.
@@ -198,6 +211,7 @@ class JobWorker:
         self._history_limit = history_limit
         self._idle_poll = idle_poll
         self._cancel_poll = cancel_poll
+        self._parents: dict[str, SpanContext] = {}
         self._held: set[str] = set()
         self._in_flight: set[str] = set()
         self._paused = False
@@ -241,6 +255,9 @@ class JobWorker:
     async def enqueue(self, job_type: str, payload: Mapping[str, Any]) -> str:
         """Insert a ``pending`` job and wake the poller.
 
+        If this worker runs the job, it runs in the trace of the span that is
+        current now.  No other part of the caller's context reaches the job.
+
         Returns:
             The new job's id.
 
@@ -250,13 +267,28 @@ class JobWorker:
         if job_type not in self._handlers:
             raise ValueError(f"no handler for job type {job_type!r}")
         job = Job(type=job_type, payload=dict(payload))
+        parent = trace.get_current_span().get_span_context()
         async with self._sessions() as session:
             session.add(job)
-            await session.commit()
+            await session.flush()
             job_id = job.id
+            # Before the commit: the poller can claim the job before it returns.
+            self._remember(job_id, parent)
+            try:
+                await session.commit()
+            except BaseException:
+                self._parents.pop(job_id, None)
+                raise
         _LOGGER.info("job.enqueued", extra=_job_fields(job_id, job_type))
         self.notify()
         return job_id
+
+    def _remember(self, job_id: str, parent: SpanContext) -> None:
+        if not parent.is_valid:
+            return
+        self._parents[job_id] = parent
+        if len(self._parents) > _MAX_PARENTS:
+            del self._parents[next(iter(self._parents))]
 
     async def cancel(self, job_id: str) -> bool:
         """Cancel a job.
@@ -386,9 +418,20 @@ class JobWorker:
     def _job_fn(
         self, job_id: str, job_type: str, payload: dict[str, Any]
     ) -> Callable[[CancelToken], Awaitable[None]]:
+        parent = self._parents.pop(job_id, None)
+
         async def run(token: CancelToken) -> None:
+            # Always passed, or the poller's span would be the parent.
+            context = Context()
+            if parent is not None:
+                context = trace.set_span_in_context(NonRecordingSpan(parent), context)
             try:
-                await body(token)
+                with _TRACER.start_as_current_span(
+                    f"job {job_type}",
+                    context=context,
+                    attributes=_job_fields(job_id, job_type),
+                ):
+                    await body(token)
             finally:
                 # A failed terminal write must not hold the slot for good.
                 if job_id in self._in_flight:
@@ -400,6 +443,7 @@ class JobWorker:
             _LOGGER.info("job.started", extra=_job_fields(job_id, job_type))
 
             def log_failed(reason: str, exc: Exception | None = None) -> None:
+                trace.get_current_span().set_status(Status(StatusCode.ERROR))
                 _LOGGER.error(
                     "job.failed",
                     exc_info=exc,

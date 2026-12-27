@@ -31,6 +31,7 @@ from rich.theme import Theme
 from rich.traceback import Trace, Traceback
 from rn_forge.commons.lang.reflection import ReflectUtils
 from rn_forge.commons.lang.types import VerboseLoggerBase
+from rn_forge.commons.logging._context import current_fields
 from rn_forge.commons.logging.redaction import REDACTED, RedactionPolicy, redact
 
 # ---------------------------------------------------------------------------
@@ -129,6 +130,9 @@ class EnrichFilter(logging.Filter):
     - ``caller``: ``<logger name>.<funcName>``
     - ``service``, ``env``: identity fields from constructor / env-vars
 
+    The fields pykit holds for the current context, such as a job's ``job_id``,
+    are added too. An attribute the record already has is kept.
+
     OTel placeholder fields (``otelTraceID``, ``otelSpanID``,
     ``otelServiceName``, ``otelTraceSampled``) are only injected when
     *inject_otel_defaults* is ``True``, preventing noisy ``trace_id=-``
@@ -184,6 +188,9 @@ class EnrichFilter(logging.Filter):
             record.env = self.environment
         if not hasattr(record, "caller"):
             record.caller = f"{record.name}.{record.funcName}"
+        for name, value in current_fields().items():
+            if not hasattr(record, name):
+                setattr(record, name, value)
 
         if self.inject_otel_defaults:
             for attr, default in (

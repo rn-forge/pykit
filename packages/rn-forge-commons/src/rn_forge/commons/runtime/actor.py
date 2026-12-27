@@ -23,6 +23,7 @@ Typical usage::
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import functools
 import logging
 import queue
@@ -105,7 +106,7 @@ class ThreadActor[R]:
         self._close_timeout = close_timeout
         self._on_close = on_close
         self._queue: queue.SimpleQueue[
-            tuple[Callable[[R], Any], Future[Any], float] | None
+            tuple[Callable[[R], Any], Future[Any], float, contextvars.Context] | None
         ] = queue.SimpleQueue()
         self._lock = threading.Lock()
         self._closed = False
@@ -138,6 +139,9 @@ class ThreadActor[R]:
 
         A cancelled future is skipped.  An exception, including
         ``BaseException``, raised by *fn* is set on the returned future.
+        *fn* runs, and the call is logged, in a copy of the caller's
+        :mod:`contextvars` context; what it sets reaches neither the caller nor
+        another call.
 
         Args:
             fn: Called with the resource.
@@ -152,11 +156,14 @@ class ThreadActor[R]:
         with self._lock:
             if self._closed:
                 raise AppException("ThreadActor {} is closed", self._name)
-            self._queue.put((fn, future, time.perf_counter()))
+            context = contextvars.copy_context()
+            self._queue.put((fn, future, time.perf_counter(), context))
         return future
 
     async def run[T](self, fn: Callable[[R], T]) -> T:
         """Queue ``fn(resource)`` and await its result without blocking the loop.
+
+        *fn* runs in a copy of the caller's context, as in :meth:`submit`.
 
         Args:
             fn: Called with the resource.
@@ -212,17 +219,17 @@ class ThreadActor[R]:
 
     def _serve(self, resource: R) -> None:
         while (job := self._queue.get()) is not None:
-            fn, future, submitted = job
+            fn, future, submitted, context = job
             if not future.set_running_or_notify_cancel():
                 continue
             started = time.perf_counter()
             try:
-                result = fn(resource)
+                result = context.run(fn, resource)
             except BaseException as exc:  # noqa: BLE001  # delivered to the future
-                self._log_call(fn, submitted, started, exc)
+                context.run(self._log_call, fn, submitted, started, exc)
                 future.set_exception(exc)
             else:
-                self._log_call(fn, submitted, started, None)
+                context.run(self._log_call, fn, submitted, started, None)
                 future.set_result(result)
 
     def _log_call(

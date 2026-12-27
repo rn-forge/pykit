@@ -7,6 +7,8 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ### Added
 
+- Lines logged in a `JobRunner` job have a `job_id` field on the handlers
+  `AppLogger.initialize` configures.
 - `setup_tracing()` in `rn_forge.commons.tracing` sets a tracer provider that
   exports nothing, for trace IDs with no tracing backend. The `otel` extra now
   includes `opentelemetry-sdk`.
@@ -35,6 +37,8 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ### Changed
 
+- `ThreadActor` runs and logs each call in a copy of the caller's `contextvars`
+  context.
 - `JobRunner` logs on `rn_forge.jobs`.
 - `ThreadActor`'s two records moved to the `rn_forge.actor` logger and were
   renamed: `ThreadActor.close.timeout` is now `actor.close_timeout`, and
