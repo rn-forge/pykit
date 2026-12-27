@@ -360,5 +360,6 @@ nav:
               - E55 design — areas, settings and record shape: specs/epics/E51-E60/E55-boundary-logging/design.md
       - Ideas:
           - specs/ideas/index.md
+          - Live logging control: specs/ideas/live-logging-control.md
   - Decisions: adr/index.md
 # END derived nav
