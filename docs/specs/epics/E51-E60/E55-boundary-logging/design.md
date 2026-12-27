@@ -60,7 +60,8 @@ them, and passes on any other argument. A change needs a restart. It also:
   ([F55.5](F55.5-correlation.md)).
 - appends each record's fields to text output.
 - sets the `httpx` logger to `WARNING`, because its `INFO` line prints the full
-  URL. An `update_loggers` entry for `httpx` wins.
+  URL, and the `stamina` logger to `ERROR`, because its retry warning does. An
+  `update_loggers` entry for either wins.
 
 ## Start-up
 

@@ -10,6 +10,10 @@ Notable changes to `rn-forge-commons`, newest first, in the
 - `ThreadActor` logs each call on `rn_forge.actor`, with how long it waited and
   ran: `actor.call` at `DEBUG`, or `actor.slow` at `WARNING` past
   `LogOptions.slow_ms`.
+- `SubprocessRunner` logs each command on `rn_forge.process` at `DEBUG`, as
+  `process.complete`, with secrets passed by name redacted.
+- `ResilientAsyncHttpClient` logs `client.attempt`, `client.retry` and
+  `client.failed`, without query strings.
 - `LogSettings` in `rn_forge.commons.logging.settings` (`settings` extra) reads
   the logging configuration from environment variables, and its
   `initialize_logging` configures logging with it.
@@ -28,6 +32,11 @@ Notable changes to `rn-forge-commons`, newest first, in the
 - `ThreadActor`'s two records moved to the `rn_forge.actor` logger and were
   renamed: `ThreadActor.close.timeout` is now `actor.close_timeout`, and
   `ThreadActor.on_close.error` is now `actor.close_failed`.
+- `Process` logs on `rn_forge.process`, with secrets passed by name redacted,
+  and `ResilientAsyncHttpClient` on `rn_forge.client`; its circuit record is
+  now `client.circuit`.
+- `LogSettings.initialize_logging` sets the `stamina` logger to at least
+  `ERROR`, because its retry warning holds the full URL.
 - `initialize` calls `capture_server_log()` when it configures the root logger.
   uvicorn's start-up lines now follow the application's level and format, so a
   level above `INFO` hides them.

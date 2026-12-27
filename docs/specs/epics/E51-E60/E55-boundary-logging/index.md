@@ -12,7 +12,7 @@
 | [F55.1 — Logging settings and outputs](F55.1-logging-settings.md) | Closed | release-20 | 5 Closed |
 | [F55.2 — Request logging](F55.2-request-logging.md) | Active | release-20 | 4 New · 1 Closed |
 | [F55.3 — SQL logging](F55.3-sql-logging.md) | Active | release-20 | 2 New · 1 Closed |
-| [F55.4 — Jobs, actors, commands and outbound calls](F55.4-jobs-actor-process-client.md) | Active | release-20 | 2 New · 1 Closed |
+| [F55.4 — Jobs, actors, commands and outbound calls](F55.4-jobs-actor-process-client.md) | Active | release-20 | 1 New · 2 Closed |
 | [F55.5 — One trace ID per request and its jobs](F55.5-correlation.md) | New | release-20 | 3 New · 1 Removed |
 
 <!-- END derived features -->

@@ -47,7 +47,8 @@ pass, errors included. Every variable and its default is in the
 `initialize_logging` passes any other argument to `AppLogger.initialize`, and an
 argument you pass wins over the setting. It also appends each record's `extra`
 fields to text output as `key=value`, and sets the `httpx` logger to at least
-`WARNING`, because its `INFO` line prints the full URL.
+`WARNING` and the `stamina` logger to at least `ERROR`, because the `INFO` line
+of one and the retry warning of the other print the full URL.
 
 `log_format=json` needs the `json` extra. Trace IDs in log lines need the `otel`
 extra; without it, correlation is skipped and a line shows `-` in their place.

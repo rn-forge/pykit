@@ -38,6 +38,7 @@ _TOUCHED = (
     "rn_forge.process",
     "rn_forge.client",
     "httpx",
+    "stamina",
     "uvicorn",
 )
 _TRACE_ID = "00000000000000000000000000000123"
@@ -279,6 +280,22 @@ def test_httpx_is_quiet_unless_asked(
         client.get("http://example.test/path")
 
     assert capsys.readouterr().err.count("HTTP Request") == lines
+
+
+@pytest.mark.parametrize(
+    ("level", "kwargs", "expected"),
+    [
+        ("INFO", {}, logging.ERROR),
+        ("OFF", {}, logging.CRITICAL + 1),
+        ("INFO", {"update_loggers": {"stamina": logging.INFO}}, logging.INFO),
+    ],
+)
+def test_stamina_is_quiet_by_default(
+    level: str, kwargs: dict[str, Any], expected: int
+) -> None:
+    _initialize({"APP_LOG_LEVEL": level}, **kwargs)
+
+    assert logging.getLogger("stamina").level == expected
 
 
 def test_an_explicit_argument_wins() -> None:

@@ -18,6 +18,20 @@ Shortcuts:
 - `Process.az(...)`
 - `Process.pwsh(...)`
 
+### Logging
+
+`Process` and `SubprocessRunner` log on `rn_forge.process`; `log_process` sets
+its level. `SubprocessRunner.run` and `stream` log one `process.complete` record
+at `DEBUG`, with `command`, `exit_code` and `duration_ms`; a failed `run` adds
+`stderr`, the last 2048 bytes of it.
+
+A secret passed by name, such as `--password s3cret` or `TOKEN=abc`, is redacted
+from the arguments and from the output that is logged. A secret with no name,
+such as `-ps3cret`, or one inside a longer argument, such as a PowerShell
+command string, is hidden only when it has a shape the redaction policy knows,
+such as a `Bearer` token or a password in a URL. What is returned or raised to
+your code is not redacted.
+
 ## Tasks
 
 ```python

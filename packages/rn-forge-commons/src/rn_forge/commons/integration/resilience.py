@@ -33,7 +33,7 @@ __all__ = [
     "retryable",
 ]
 
-_LOGGER = AppLogger.get_logger(__name__)
+_LOGGER = AppLogger.get_logger("rn_forge.client")
 
 #: HTTP status codes treated as transient — worth retrying.
 TRANSIENT_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
@@ -149,6 +149,14 @@ class ResilientAsyncHttpClient:
 
     Breakers use the request *key*, falling back to the client *name*, so one
     instance can protect independent upstreams separately.
+
+    The `rn_forge.client` logger gets `client.attempt` at `DEBUG` after each
+    attempt, and at `WARNING` `client.retry` as a retry begins and
+    `client.failed` once when the call raises. Their fields are
+    `http.request.method`, `server.address` and `url.path`, then `attempt` or
+    `attempts`, `duration_ms` for an attempt, and
+    `http.response.status_code`, or `error`, the exception's class name, when
+    there was no response. No query string is logged.
     """
 
     def __init__(
@@ -182,7 +190,9 @@ class ResilientAsyncHttpClient:
             reset_timeout: Seconds an open circuit stays open before allowing
                 a trial request.
             on_state_change: ``(key, old_state, new_state)`` called on every
-                circuit transition. Defaults to an ``AppLogger`` warning —
+                circuit transition. Defaults to a ``client.circuit`` warning
+                on ``rn_forge.client``, with the fields ``circuit``,
+                ``from_state`` and ``to_state`` —
                 this is the metrics seam; wire it to your own backend rather
                 than importing OpenTelemetry here.
             clock: Injectable wall-clock time source (epoch seconds) used by
@@ -235,6 +245,9 @@ class ResilientAsyncHttpClient:
             self._breakers_initialized = True
 
         circuit_key = key or self._name
+        fields = self._request_fields(method, url)
+        attempts = 0
+        outcome: dict[str, object] = {}
         try:
             breaker = await self._breakers.get_breaker(circuit_key)
             async with breaker:
@@ -246,16 +259,50 @@ class ResilientAsyncHttpClient:
                     wait_max=self._wait_max,
                 ):
                     with attempt:
+                        if attempt.num > 1:
+                            _LOGGER.warning(
+                                "client.retry",
+                                extra={**fields, "attempt": attempt.num, **outcome},
+                            )
                         await self._rate_limiter.acquire(
                             clock=self._clock, sleep=self._sleep
                         )
-                        response = await self._client.request(method, url, **kwargs)
-                        self._rate_limiter.update_from_headers(response.headers)
-                        response.raise_for_status()
+                        attempts = attempt.num
+                        started = time.perf_counter()
+                        try:
+                            response = await self._client.request(method, url, **kwargs)
+                            self._rate_limiter.update_from_headers(response.headers)
+                            response.raise_for_status()
+                        except Exception as exc:
+                            outcome = _error_fields(exc)
+                            _log_attempt(fields, attempts, started, outcome)
+                            raise
+                        _log_attempt(
+                            fields,
+                            attempts,
+                            started,
+                            {"http.response.status_code": response.status_code},
+                        )
                 assert response is not None  # noqa: S101  # type narrowing, not validation
                 return response
         except OpenedState as exc:
-            raise CircuitOpenError(f"Circuit {circuit_key!r} is open") from exc
+            error = CircuitOpenError(f"Circuit {circuit_key!r} is open")
+            _log_failed(fields, attempts, _error_fields(error))
+            raise error from exc
+        except Exception as exc:
+            _log_failed(fields, attempts, _error_fields(exc))
+            raise
+
+    def _request_fields(self, method: str, url: str) -> dict[str, object]:
+        try:
+            request = self._client.build_request(method, url)
+        except Exception:  # noqa: BLE001  # the call itself raises it
+            return {"http.request.method": method}
+        return {
+            "http.request.method": request.method,
+            "server.address": request.url.host,
+            "url.path": request.url.path,
+        }
 
     async def get(self, url: str, **kwargs: Any) -> httpx.Response:
         """``GET`` via :meth:`request`."""
@@ -296,12 +343,36 @@ class ResilientAsyncHttpClient:
         self._on_state_change(name, old_state, new_state)
 
     def _log_state_change(self, name: str, old_state: str, new_state: str) -> None:
-        _LOGGER.warning(  # noqa: PLE1205  # brace-style log format
-            "ResilientAsyncHttpClient circuit state change | name={} | {} -> {}",
-            name,
-            old_state,
-            new_state,
+        _LOGGER.warning(
+            "client.circuit",
+            extra={"circuit": name, "from_state": old_state, "to_state": new_state},
         )
+
+
+def _error_fields(exc: Exception) -> dict[str, object]:
+    if isinstance(exc, httpx.HTTPStatusError):
+        return {"http.response.status_code": exc.response.status_code}
+    # The message is left out: it can hold the URL and its query string.
+    return {"error": type(exc).__name__}
+
+
+def _log_attempt(
+    fields: dict[str, object],
+    attempt: int,
+    started: float,
+    outcome: dict[str, object],
+) -> None:
+    duration_ms = round((time.perf_counter() - started) * 1000, 3)
+    _LOGGER.debug(
+        "client.attempt",
+        extra={**fields, "attempt": attempt, "duration_ms": duration_ms, **outcome},
+    )
+
+
+def _log_failed(
+    fields: dict[str, object], attempts: int, outcome: dict[str, object]
+) -> None:
+    _LOGGER.warning("client.failed", extra={**fields, "attempts": attempts, **outcome})
 
 
 def _is_client_error(exc: BaseException) -> bool:

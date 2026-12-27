@@ -25,11 +25,30 @@ Only failures that say something about the upstream count toward `fail_max`:
 connection errors, timeouts and the transient statuses (429, 500, 502, 503,
 504). A 404 or 422 is raised to the caller but never opens the circuit.
 
+## Logging
+
+Calls log on `rn_forge.client`; `log_client` sets its level.
+
+| Event | Level | When |
+| -- | -- | -- |
+| `client.attempt` | `DEBUG` | after each attempt, with `attempt` and `duration_ms` |
+| `client.retry` | `WARNING` | as attempt 2 or later begins |
+| `client.failed` | `WARNING` | once, when the call raises, with `attempts` |
+| `client.circuit` | `WARNING` | on a circuit state change |
+
+All but `client.circuit` carry `http.request.method`, `server.address`,
+`url.path`, and `http.response.status_code` or, without a response, `error`, the
+exception's class name. No query string is logged.
+
+`stamina` also logs each retry, with the full URL, on its own logger.
+`LogSettings.initialize_logging` sets that logger to at least `ERROR`; in a
+structlog application its line does not go through that logger.
+
 ## The metrics seam
 
 `on_state_change(key, old_state, new_state)` is called on every circuit
-transition. It defaults to an `AppLogger` warning — wire it to your own metrics
-backend rather than expecting this module to import OpenTelemetry:
+transition. It defaults to a `client.circuit` warning — wire it to your own
+metrics backend rather than expecting this module to import OpenTelemetry:
 
 ```python
 ResilientAsyncHttpClient(

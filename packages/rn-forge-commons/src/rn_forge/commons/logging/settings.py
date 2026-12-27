@@ -115,8 +115,9 @@ class LogSettings(EnvSettings):
 
         Calls :meth:`AppLogger.initialize` with the settings, with trace IDs and
         with text fields appended. An argument passed here wins over the
-        setting. ``update_loggers`` is merged: ``httpx`` at ``WARNING``, or at the
-        overall level when that is higher, then the areas that are set, then the caller's, later ones winning.
+        setting. ``update_loggers`` is merged: ``httpx`` at ``WARNING`` and
+        ``stamina`` at ``ERROR``, each at the overall level when that is higher,
+        then the areas that are set, then the caller's, later ones winning.
 
         When logging is already configured and ``force_reconfigure`` is not
         true, nothing changes.
@@ -141,9 +142,12 @@ class LogSettings(EnvSettings):
             "rn_forge.process": self.log_process,
             "rn_forge.client": self.log_client,
         }
+        level = passed.get("level", self.log_level)
         update_loggers: dict[str, int] = {
-            "httpx": max(logging.WARNING, passed.get("level", self.log_level)),
-            **{name: level for name, level in areas.items() if level is not None},
+            "httpx": max(logging.WARNING, level),
+            # Its retry warning holds the full URL.
+            "stamina": max(logging.ERROR, level),
+            **{name: area for name, area in areas.items() if area is not None},
             **passed.get("update_loggers", {}),
         }
         arguments: dict[str, Any] = {

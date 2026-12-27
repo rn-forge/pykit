@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import logging
 
 import pytest
 
@@ -308,3 +310,126 @@ class TestResilientAsyncHttpClient:
             assert client.client.is_closed
 
         run(scenario())
+
+
+# -- logging ---------------------------------------------------------------
+
+_LOGGER = "rn_forge.client"
+_URL = "/thing?token=sekret"
+
+
+@pytest.fixture
+def client_log(caplog: pytest.LogCaptureFixture) -> pytest.LogCaptureFixture:
+    caplog.set_level(logging.DEBUG, logger=_LOGGER)
+    return caplog
+
+
+def _events(caplog: pytest.LogCaptureFixture, event: str) -> list[dict]:
+    return [
+        vars(r) for r in caplog.records if r.name == _LOGGER and r.getMessage() == event
+    ]
+
+
+def _exercise(handler, *, calls: int = 1, **client_kwargs) -> None:
+    """Make *calls* requests, ignoring what each one raises."""
+
+    async def scenario():
+        options = {"wait_initial": 0.001, "wait_max": 0.001} | client_kwargs
+        async with ResilientAsyncHttpClient(
+            "http://test",
+            name="svc",
+            transport=httpx.MockTransport(handler),
+            **options,
+        ) as client:
+            for index in range(calls):
+                with contextlib.suppress(httpx.HTTPError, CircuitOpenError):
+                    if index % 2:
+                        await client.get("/thing", params={"key": "sekret-2"})
+                    else:
+                        await client.get(_URL)
+
+    run(scenario())
+
+
+def _statuses(*codes: int):
+    remaining = iter(codes)
+    return lambda request: httpx.Response(next(remaining))
+
+
+def _refuse(request):
+    raise httpx.ConnectError(f"cannot reach {request.url}")
+
+
+_FAILURES = {
+    "always-503": (lambda request: httpx.Response(503), {}, 1, 3, "status"),
+    "not-found": (lambda request: httpx.Response(404), {}, 1, 1, "status"),
+    "connection": (_refuse, {}, 1, 3, "error"),
+    "open-circuit": (
+        lambda request: httpx.Response(503),
+        {"stop_after_attempt": 1, "fail_max": 1},
+        2,
+        0,
+        "circuit",
+    ),
+}
+
+
+def test_each_attempt_and_retry_is_logged(client_log):
+    _exercise(_statuses(503, 503, 200))
+
+    attempts = _events(client_log, "client.attempt")
+    assert [a["attempt"] for a in attempts] == [1, 2, 3]
+    assert [a["http.response.status_code"] for a in attempts] == [503, 503, 200]
+    assert {a["levelno"] for a in attempts} == {logging.DEBUG}
+    assert attempts[0]["http.request.method"] == "GET"
+    assert attempts[0]["server.address"] == "test"
+    assert attempts[0]["url.path"] == "/thing"
+    assert attempts[0]["duration_ms"] >= 0
+    retries = _events(client_log, "client.retry")
+    assert [r["attempt"] for r in retries] == [2, 3]
+    assert [r["http.response.status_code"] for r in retries] == [503, 503]
+    assert {r["levelno"] for r in retries} == {logging.WARNING}
+    assert _events(client_log, "client.failed") == []
+
+
+@pytest.mark.parametrize("case", list(_FAILURES))
+def test_a_final_failure_is_logged_once(case, client_log):
+    handler, options, calls, attempts, kind = _FAILURES[case]
+
+    _exercise(handler, calls=calls, **options)
+
+    failed = _events(client_log, "client.failed")[calls - 1 :]
+    assert len(failed) == 1
+    assert failed[0]["levelno"] == logging.WARNING
+    assert failed[0]["attempts"] == attempts
+    assert failed[0]["url.path"] == "/thing"
+    if kind == "status":
+        assert failed[0]["http.response.status_code"] in (404, 503)
+    else:
+        expected = "ConnectError" if kind == "error" else "CircuitOpenError"
+        assert failed[0]["error"] == expected
+
+
+def test_no_record_holds_a_query_string(client_log):
+    _exercise(_statuses(503, 503, 200, 200), calls=2)
+    for handler, options, calls, _, _ in _FAILURES.values():
+        _exercise(handler, calls=max(calls, 2), **options)
+
+    records = [r for r in client_log.records if r.name == _LOGGER]
+    assert records
+    for record in records:
+        assert "sekret" not in record.getMessage()
+        assert "sekret" not in str(vars(record))
+
+
+def test_a_circuit_change_is_logged_on_the_client_logger(client_log):
+    _exercise(_statuses(503), stop_after_attempt=1, fail_max=1)
+
+    (change,) = _events(client_log, "client.circuit")
+    assert change["levelno"] == logging.WARNING
+    assert (change["circuit"], change["from_state"], change["to_state"]) == (
+        "svc",
+        "closed",
+        "opened",
+    )
+    assert "url.path" not in change

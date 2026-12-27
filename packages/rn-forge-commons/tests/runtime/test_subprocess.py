@@ -1,6 +1,7 @@
 """Tests for rn_forge.commons.runtime.subprocess."""
 
 import json
+import logging
 import shutil
 import sys
 from pathlib import Path
@@ -279,6 +280,47 @@ class TestProcessPwshShortcut:
         assert captured["args"][0] == sys.executable
         assert captured["args"][1] == "-File"
         assert captured["args"][2] == script.as_posix()
+
+
+_SECRET_ECHO = "import sys; print(sys.argv[2], file=sys.stderr); sys.exit(1)"
+
+
+def _run_with_secret(code: str, **kwargs):
+    args = (sys.executable, "-c", code, "--password", "s3cret")
+    return Process.execute("job", *args, **kwargs)
+
+
+@pytest.fixture
+def process_log(caplog: pytest.LogCaptureFixture) -> pytest.LogCaptureFixture:
+    caplog.set_level(logging.DEBUG, logger="rn_forge.process")
+    return caplog
+
+
+@pytest.mark.parametrize("case", ["success", "failure", "timeout", "az"])
+def test_process_logs_no_secret_argument(
+    case: str,
+    process_log: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    if case == "success":
+        _run_with_secret("pass")
+    elif case == "failure":
+        with pytest.raises(AppException):
+            _run_with_secret(_SECRET_ECHO)
+    elif case == "timeout":
+        _run_with_secret(
+            "import time; time.sleep(30)", timeout=0.1, fail_on_error=False
+        )
+    else:
+        monkeypatch.setattr(
+            subprocess_module, "_require_executable", lambda _: sys.executable
+        )
+        Process.az("login --password s3cret", fail_on_error=False)
+
+    records = process_log.records
+    assert records
+    assert {r.name for r in records} == {"rn_forge.process"}
+    assert not [r.getMessage() for r in records if "s3cret" in r.getMessage()]
 
 
 # Coverage ROI notes:
