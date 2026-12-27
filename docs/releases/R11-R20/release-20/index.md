@@ -30,7 +30,7 @@ Dependabot update deferred from Release 19 is taken
 | [F55.2 — Request logging](../../../specs/epics/E51-E60/E55-boundary-logging/F55.2-request-logging.md) | E55 | Closed |
 | [F55.3 — SQL logging](../../../specs/epics/E51-E60/E55-boundary-logging/F55.3-sql-logging.md) | E55 | Closed |
 | [F55.4 — Jobs, actors, commands and outbound calls](../../../specs/epics/E51-E60/E55-boundary-logging/F55.4-jobs-actor-process-client.md) | E55 | Closed |
-| [F55.5 — One trace ID per request and its jobs](../../../specs/epics/E51-E60/E55-boundary-logging/F55.5-correlation.md) | E55 | Active |
+| [F55.5 — One trace ID per request and its jobs](../../../specs/epics/E51-E60/E55-boundary-logging/F55.5-correlation.md) | E55 | Closed |
 
 <!-- END derived scope -->
 
@@ -59,7 +59,8 @@ open until this release reaches `main`.
 
 E55 joined the scope on 2026-12-25. S55.1.1 and S55.1.4 closed on 2026-12-26.
 The owner accepted [ADR-0020](../../../adr/ADR-0020.md) on 2026-12-27, so the
-other stories can start. F55.1 to F55.4 closed on 2026-12-27; F55.5 is left.
+other stories can start. F55.1 to F55.5, and with them E55, closed on
+2026-12-27.
 
 At the cut, the `rn-forge-commons` floor of `rn-forge-web`, `rn-forge-fastapi`,
 `rn-forge-django` and `rn-forge-sqlalchemy` rises to this release's version, and

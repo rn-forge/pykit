@@ -63,6 +63,7 @@ nav:
       - Generation: reference/generation.md
       - Testing: reference/testing.md
       - Tracing: reference/tracing.md
+      - Startup: reference/startup.md
       - Replacement map: reference/replacement-map.md
       - Language:
           - Collections: reference/lang/collections.md

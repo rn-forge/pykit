@@ -53,8 +53,8 @@ def _require_tracer_provider() -> None:
     if isinstance(trace.get_tracer_provider(), trace.ProxyTracerProvider):
         raise RuntimeError(  # noqa: TRY004  # not an argument's type
             "AppConfig.tracing is on and no tracer provider is set: call "
-            "rn_forge.commons.tracing.setup_tracing(), configure a tracing "
-            "backend, or set AppConfig(tracing=False)"
+            "rn_forge.commons.startup.initialize_app() or setup_tracing(), "
+            "configure a tracing backend, or set AppConfig(tracing=False)"
         )
 
 
@@ -133,7 +133,8 @@ class FastApiApp(FastAPI):
 
     With ``AppConfig.tracing`` on, the lifespan raises :exc:`RuntimeError` when
     no tracer provider is set once the application's own lifespan has started.
-    :func:`rn_forge.commons.tracing.setup_tracing` sets one.
+    :func:`rn_forge.commons.startup.initialize_app` sets one, as does
+    :func:`rn_forge.commons.tracing.setup_tracing`.
     """
 
     def __init__(

@@ -62,17 +62,18 @@ and `pytest`).
 ## Minimum example
 
 ```python
-from rn_forge.commons.tracing import setup_tracing
+from rn_forge.commons.startup import initialize_app
 from rn_forge.fastapi import FastApiApp
 
-setup_tracing()  # trace IDs with no tracing backend
+initialize_app("orders")  # logging, trace IDs and the server's access log
 app = FastApiApp(title="Orders")
 ```
 
-`setup_tracing` needs `rn-forge-commons[otel]`. With a tracing backend,
-configure it first or leave the call out; with neither, the application does not
-start unless `AppConfig(tracing=False)` is set. The app serves `/healthz` and
-`/readyz` and renders every error as a problem body; the
+`initialize_app` needs `rn-forge-commons[otel,settings]`. With a tracing
+backend, pass the function that configures it as `tracing`. An application with
+tracing on and no tracer provider does not start unless
+`AppConfig(tracing=False)` is set. The app serves `/healthz` and `/readyz` and
+renders every error as a problem body; the
 [quickstart](https://rn-forge.github.io/pykit/packages/rn-forge-fastapi/latest/guides/quickstart.html)
 adds pagination and readiness checks.
 

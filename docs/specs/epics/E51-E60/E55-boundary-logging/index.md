@@ -2,8 +2,9 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-26 |
+| **Closed Date** | 2026-12-27 |
 
 <!-- BEGIN derived features -->
 
@@ -13,7 +14,7 @@
 | [F55.2 — Request logging](F55.2-request-logging.md) | Closed | release-20 | 5 Closed |
 | [F55.3 — SQL logging](F55.3-sql-logging.md) | Closed | release-20 | 3 Closed |
 | [F55.4 — Jobs, actors, commands and outbound calls](F55.4-jobs-actor-process-client.md) | Closed | release-20 | 3 Closed |
-| [F55.5 — One trace ID per request and its jobs](F55.5-correlation.md) | Active | release-20 | 1 New · 2 Closed · 1 Removed |
+| [F55.5 — One trace ID per request and its jobs](F55.5-correlation.md) | Closed | release-20 | 3 Closed · 1 Removed |
 
 <!-- END derived features -->
 

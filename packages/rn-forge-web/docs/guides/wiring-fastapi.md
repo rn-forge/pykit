@@ -26,15 +26,16 @@ Tracing is W3C Trace Context through OpenTelemetry: `FastApiApp` calls
 `FastAPIInstrumentor.instrument_app(self)` by default, which wraps the whole
 middleware stack. `rn_forge.web` and `rn_forge.fastapi` set no `TracerProvider`
 and no exporter, and a `FastApiApp` with tracing on does not start without a
-provider. With no tracing backend, set one:
+provider. Set the application up before building it:
 
 ```python
-from rn_forge.commons.tracing import setup_tracing  # rn-forge-commons[otel]
+from rn_forge.commons.startup import initialize_app  # rn-forge-commons[otel,settings]
 
-setup_tracing()
+initialize_app("orders")
 ```
 
-With a backend, configure it (or run under `opentelemetry-instrument`) before
-this call, or leave the call out. `AppConfig(tracing=False)` turns the check and
-the instrumentation off, but a distribution that instruments FastAPI, configured
-before `rn_forge.fastapi` is imported, still traces the application.
+With a tracing backend, pass the function that configures it as `tracing`; under
+`opentelemetry-instrument`, the provider it set is kept.
+`AppConfig(tracing=False)` turns the check and the instrumentation off, but a
+distribution that instruments FastAPI, configured before `rn_forge.fastapi` is
+imported, still traces the application.

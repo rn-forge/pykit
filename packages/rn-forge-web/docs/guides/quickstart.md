@@ -10,11 +10,16 @@ the `rn-forge-fastapi` package.
 There is no house request-id header. `traceparent` in, `traceresponse` out,
 through OpenTelemetry's own ASGI/WSGI instrumentation (or
 `opentelemetry-instrument`) — `rn_forge.web` reads the current span, and never
-configures a `TracerProvider` or an exporter itself. With no tracing backend,
-call `rn_forge.commons.tracing.setup_tracing()` (`rn-forge-commons[otel]`):
+configures a `TracerProvider` or an exporter itself. The application calls
+`rn_forge.commons.startup.initialize_app()` (`rn-forge-commons[otel,settings]`)
+before it builds its application object. With a tracing backend, pass the
+function that configures it as `tracing`:
 
 ```python
+from rn_forge.commons.startup import initialize_app
 from rn_forge.web import current_trace_id, current_span_id
+
+initialize_app("orders")  # logging, trace IDs and the server's access log
 
 current_trace_id()   # 32 lowercase hex chars, or None with no span recording
 current_span_id()    # 16 lowercase hex chars, or None

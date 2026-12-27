@@ -3,7 +3,7 @@
 ```python
 from fastapi import Depends
 
-from rn_forge.commons.tracing import setup_tracing
+from rn_forge.commons.startup import initialize_app
 from rn_forge.fastapi import (
     AppConfig,
     FastApiApp,
@@ -11,7 +11,7 @@ from rn_forge.fastapi import (
 )
 from rn_forge.web import Page, WireModel, default_registry
 
-setup_tracing()  # trace IDs with no tracing backend
+initialize_app("orders")  # logging, trace IDs and the server's access log
 
 app = FastApiApp(
     AppConfig(
@@ -38,10 +38,11 @@ generated client that has an error type, readiness checks and AIP-158
 pagination. The [wiring guide](wiring.md) explains each line and the rules they
 depend on.
 
-`setup_tracing` needs `rn-forge-commons[otel]`. With a tracing backend,
-configure it first or leave the call out. An application with tracing on and no
-tracer provider does not start.
+`initialize_app` needs `rn-forge-commons[otel,settings]`. With a tracing
+backend, pass the function that configures it as `tracing`. An application with
+tracing on and no tracer provider does not start.
 
-A test that enters `TestClient` as a context manager runs the startup check, so
-it needs a provider too: call `setup_tracing()` in `conftest.py`, or build the
-application with `AppConfig(tracing=False)`.
+A test that enters `TestClient` as a context manager runs the startup check. A
+test that imports the module that calls `initialize_app()` needs nothing more.
+One that builds the application without that module calls `initialize_app()`
+itself, or builds it with `AppConfig(tracing=False)`.

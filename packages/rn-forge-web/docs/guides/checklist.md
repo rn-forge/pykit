@@ -7,10 +7,10 @@ is an application that uses the primitives *almost* everywhere.
 ## Tracing
 
 - [ ] `traceparent`/`tracestate` are the only trace headers read or written.
-- [ ] The application configures a tracing backend (or runs under
-  `opentelemetry-instrument`), or calls
-  `rn_forge.commons.tracing.setup_tracing()`; `rn_forge.web` does neither.
-  With a backend, it is configured before the call, or the call is left out.
+- [ ] The application calls `rn_forge.commons.startup.initialize_app()`
+  (`rn-forge-commons[otel,settings]`) before it builds its application object;
+  `rn_forge.web` does not. With a tracing backend, the function that
+  configures it is passed as `tracing`.
 - [ ] A FastAPI application that must not be traced sets
   `AppConfig(tracing=False)` and configures no distribution that instruments
   FastAPI before importing `rn_forge.fastapi`.

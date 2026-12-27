@@ -64,6 +64,28 @@ with TestClient(app, raise_server_exceptions=False) as client:
 print(json.dumps(body["traceId"]))
 """
 
+CALLS_INITIALIZE_APP = """
+import json
+
+from fastapi.testclient import TestClient
+from rn_forge.commons.startup import initialize_app
+from rn_forge.fastapi import FastApiApp
+
+initialize_app("app")
+app = FastApiApp()
+
+
+@app.get("/orders")
+def orders():
+    return {}
+
+
+with TestClient(app) as client:
+    response = client.get("/orders")
+
+print(json.dumps(response.headers["traceresponse"]))
+"""
+
 RECEIVES_A_TRACEPARENT = """
 import json
 import sys
@@ -277,14 +299,28 @@ def test_an_incoming_traceparent_is_kept(flags, exported):
     assert_that(result["exported"] > 0).is_equal_to(exported)
 
 
+def test_initialize_app_is_enough():
+    traceresponse, logged = run_script(CALLS_INITIALIZE_APP)
+
+    trace_id = traceresponse.split("-")[1]
+    lines = [line for line in logged.splitlines() if "request.complete" in line]
+    assert_that(lines).is_length(1)
+    assert_that(lines[0]).contains(trace_id)
+
+
 def test_no_provider_fails_at_startup():
     result, _ = run_script(HAS_NO_PROVIDER)
 
     assert_that(result["events"]).is_equal_to(["opened", "closed"])
-    assert_that(result["message"]).contains(
-        "rn_forge.commons.tracing.setup_tracing()",
+    ways_out = (
+        "rn_forge.commons.startup.initialize_app()",
+        "setup_tracing()",
         "tracing backend",
         "AppConfig(tracing=False)",
+    )
+    assert_that(result["message"]).contains(*ways_out)
+    assert_that(sorted(ways_out, key=result["message"].index)).is_equal_to(
+        list(ways_out)
     )
 
 

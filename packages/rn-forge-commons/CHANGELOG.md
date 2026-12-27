@@ -7,6 +7,8 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ### Added
 
+- `initialize_app()` in `rn_forge.commons.startup` (`settings` and `otel`
+  extras) sets up logging, tracing and the server's access log with one call.
 - Lines logged in a `JobRunner` job have a `job_id` field on the handlers
   `AppLogger.initialize` configures.
 - `setup_tracing()` in `rn_forge.commons.tracing` sets a tracer provider that

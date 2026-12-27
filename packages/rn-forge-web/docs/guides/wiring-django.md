@@ -13,9 +13,9 @@ house header or a WSGI middleware.
 ```python
 # manage.py, wsgi.py, asgi.py — before Django loads
 from opentelemetry.instrumentation.django import DjangoInstrumentor
-from rn_forge.commons.tracing import setup_tracing  # rn-forge-commons[otel]
+from rn_forge.commons.startup import initialize_app  # rn-forge-commons[otel,settings]
 
-setup_tracing()  # trace IDs with no tracing backend
+initialize_app("orders")  # logging, trace IDs and the server's access log
 DjangoInstrumentor().instrument()
 ```
 
@@ -25,8 +25,7 @@ so it wraps everything downstream — including the exception handler.
 also installs a `TraceResponsePropagator` when the application has not already
 set one.
 
-With a tracing backend, configure it before `setup_tracing()`, or leave the call
-out.
+With a tracing backend, pass the function that configures it as `tracing`.
 
 ## 2. Errors — a DRF exception handler
 

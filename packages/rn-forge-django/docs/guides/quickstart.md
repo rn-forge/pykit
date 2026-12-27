@@ -45,15 +45,20 @@ speaks:
 
 ```python
 # manage.py, wsgi.py, asgi.py — before Django loads
-from rn_forge.commons.tracing import setup_tracing  # rn-forge-commons[otel]
+from rn_forge.commons.startup import initialize_app  # rn-forge-commons[otel,settings]
 from rn_forge.django.tracing import instrument  # the `otel` extra
 
-setup_tracing()  # trace IDs with no tracing backend
+initialize_app("orders")  # logging, trace IDs and the server's access log
 instrument()
 ```
 
-With a tracing backend, configure it before `setup_tracing()`, or leave the call
-out.
+With a tracing backend, pass the function that configures it as `tracing`.
+
+Django applies its `LOGGING` after this call. A project's own `LOGGING` must set
+`disable_existing_loggers` to `False`, because it is `True` when left out and
+then disables loggers that exist already. Leave `root` out of it to keep pykit's
+output: a `root` entry replaces pykit's handlers, so the lines are written in
+the project's format and pykit's log file gets none.
 
 ```python
 from rn_forge.django.security import SECURITY_SETTINGS
@@ -76,7 +81,8 @@ globals().update(SECURITY_SETTINGS)  # or assign SECURE_CONTENT_TYPE_NOSNIFF etc
 
 `RequestLogMiddleware` logs one `request.complete` record on `rn_forge.http` for
 each request, under WSGI and ASGI. Section 22 of `rn-forge-web`'s API
-conventions lists the fields. Nothing shows until logging is initialised.
+conventions lists the fields. Nothing shows until logging is initialised, which
+`initialize_app()` does.
 
 The liveness and readiness paths log at `DEBUG`. To change which paths do,
 subclass the middleware and list the subclass in `MIDDLEWARE` instead:
@@ -91,22 +97,13 @@ class AppRequestLogMiddleware(RequestLogMiddleware):
 
 The middleware logs no traceback; `django.request` still does.
 
-uvicorn's and gunicorn's access line repeats `request.complete`. To drop it,
-call `replace_server_access_log()` right after logging is initialised:
-
-```python
-from rn_forge.commons.logging import replace_server_access_log
-from rn_forge.commons.logging.settings import LogSettings
-
-LogSettings().initialize_logging("app")
-replace_server_access_log()
-```
-
-The line is dropped while the middleware is installed and `rn_forge.http` is
-enabled for `INFO`, and comes back otherwise, such as with `LOG_HTTP=WARNING` or
-`OFF`. A path that logs at `DEBUG` has no server line either. The call is
-process-wide, so it also drops the access lines of an application without the
-middleware in the same process. Without the call, both lines appear.
+uvicorn's and gunicorn's access line repeats `request.complete`, and
+`initialize_app()` drops it; `server_access_log="keep"` keeps it. The line is
+dropped while the middleware is installed and `rn_forge.http` is enabled for
+`INFO`, and comes back otherwise, such as with `LOG_HTTP=WARNING` or `OFF`. A
+path that logs at `DEBUG` has no server line either. The call is process-wide,
+so it also drops the access lines of an application without the middleware in
+the same process.
 
 Not reported: a request that hangs (the server's worker timeout covers WSGI), a
 client that disconnects during a streamed response, and any disconnect under

@@ -1,5 +1,46 @@
 # Logging
 
+## Setting an application up
+
+An application sets up logging, tracing and the server's access log with one
+call, before it builds its application object
+(`rn-forge-commons[otel,settings]`):
+
+```python
+from rn_forge.commons.startup import initialize_app
+
+logger = initialize_app("billing")
+```
+
+The call makes these three, in this order:
+
+```python
+from rn_forge.commons.logging import replace_server_access_log
+from rn_forge.commons.logging.settings import LogSettings
+from rn_forge.commons.tracing import setup_tracing
+
+LogSettings.load().initialize_logging("billing")
+setup_tracing()
+replace_server_access_log()
+```
+
+- `name` names the application's logger, which the call returns.
+- `settings` is the `LogSettings` to use, such as a subclass with a prefix.
+  Without it, `LogSettings.load()` reads the environment.
+- `tracing` is `True`, the default, `False`, which sets no tracer provider, or a
+  function that configures a tracing backend. The function runs after logging
+  is initialised, and the provider it sets is kept. If it sets none,
+  `setup_tracing()` sets one that exports nothing. What it raises propagates.
+- `server_access_log` is `"replace"`, the default, or `"keep"`, which leaves the
+  [server's access log](#the-servers-access-log).
+- Any other keyword argument, such as `file`, reaches `initialize_logging()`.
+
+A call after one that succeeded changes nothing and does not run the `tracing`
+function. After a call that raised, the next one runs every step again. A
+command-line application built on `CliApp` does not call it.
+
+## Initialising logging alone
+
 Initialize logging once near process startup:
 
 ```python
@@ -52,10 +93,9 @@ of one and the retry warning of the other print the full URL.
 
 `log_format=json` needs the `json` extra. Trace IDs in log lines need the `otel`
 extra; without it, correlation is skipped and a line shows `-` in their place.
-Logging sets no tracer provider. With no tracing backend, `setup_tracing()` from
-`rn_forge.commons.tracing` sets one that exports nothing, so that requests get
-trace IDs. With a backend, configure it first or leave the call out. Settings
-are read once, so a change needs a restart.
+Logging sets no tracer provider;
+[`initialize_app()`](#setting-an-application-up) sets one as well, so that
+requests get trace IDs. Settings are read once, so a change needs a restart.
 
 ## In production
 
@@ -178,8 +218,8 @@ uvicorn afterwards, as `uvicorn.run(app)` does, call
 ## The server's access log
 
 A pykit request middleware and uvicorn or gunicorn each write a line per
-request. `replace_server_access_log()` drops the server's. Call it right after
-logging is initialised:
+request. `replace_server_access_log()` drops the server's. `initialize_app()`
+calls it; without that, call it right after logging is initialised:
 
 ```python
 from rn_forge.commons.logging import replace_server_access_log

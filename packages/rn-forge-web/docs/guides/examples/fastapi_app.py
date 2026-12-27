@@ -56,8 +56,8 @@ app = FastAPI()
 
 # --- 1. tracing: FastAPIInstrumentor.instrument_app(app), not a middleware. -
 # `rn_forge.fastapi.FastApiApp` does this by default; a hand-assembled `FastAPI`
-# calls it directly. Spans and trace ids also need a provider: a tracing
-# backend, or `rn_forge.commons.tracing.setup_tracing()`. Left out of this
+# calls it directly. Spans and trace ids also need a provider, which
+# `rn_forge.commons.startup.initialize_app()` sets. Left out of this
 # endpoint-only example — see `rn-forge-fastapi`'s own `docs/guides/wiring.md`.
 
 

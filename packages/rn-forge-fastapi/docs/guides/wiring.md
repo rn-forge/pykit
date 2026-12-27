@@ -10,7 +10,7 @@ application genuinely owns.
 ```python
 from fastapi import APIRouter, FastAPI
 
-from rn_forge.commons.tracing import setup_tracing
+from rn_forge.commons.startup import initialize_app
 from rn_forge.fastapi import (
     AppConfig,
     FastApiApp,
@@ -24,7 +24,6 @@ from myapp.settings import Settings
 def build_app(*, settings: Settings, checks) -> FastAPI:
     registry = default_registry(type_base=settings.problem_type_base)
     registry.register(OrderLocked, ProblemType("order-locked", 409, "Order Locked"))
-    setup_tracing()  # trace IDs with no tracing backend
 
     return FastApiApp(
         AppConfig(
@@ -38,6 +37,22 @@ def build_app(*, settings: Settings, checks) -> FastAPI:
         title="Orders",
     )
 ```
+
+The process sets itself up first, with one call before it builds the
+application:
+
+```python
+from rn_forge.commons.startup import initialize_app
+
+from myapp.wiring import build_app
+
+initialize_app("orders")  # rn-forge-commons[otel,settings]
+app = build_app(settings=settings, checks=checks)
+```
+
+`initialize_app()` initialises logging, sets a tracer provider and replaces the
+server's access log. The logging guide of `rn-forge-commons` describes its
+arguments.
 
 `FastApiApp` installs the common adapters only. The application's composition
 root constructs `Settings`, checks, routers and infrastructure explicitly, so
@@ -76,12 +91,14 @@ resource.
 With `AppConfig.tracing` on, an application needs a tracer provider when it
 starts, or its lifespan raises `RuntimeError`. There are three ways to run:
 
-- **No tracing backend.** Call `setup_tracing()` from `rn_forge.commons.tracing`
-  (`rn-forge-commons[otel]`). Requests get trace IDs and nothing is exported.
-- **A tracing backend.** Configure it in the application, or run under
-  `opentelemetry-instrument`. Configure it before `setup_tracing()`, or leave
-  the call out: a provider can be set once per process, so a backend
-  configured after the call does not take effect.
+- **No tracing backend.** Call `initialize_app()` from
+  `rn_forge.commons.startup` (`rn-forge-commons[otel,settings]`). Requests get
+  trace IDs and nothing is exported.
+- **A tracing backend.** Pass the function that configures it:
+  `initialize_app("orders", tracing=configure_backend)`. Under
+  `opentelemetry-instrument`, the provider it set is kept. A provider can be
+  set once per process, so a backend configured after the call does not take
+  effect.
 - **No tracing.** Set `AppConfig(tracing=False)`.
 
 A distribution that instruments FastAPI, configured before `rn_forge.fastapi` is
@@ -90,8 +107,9 @@ such an application is not instrumented a second time.
 
 The check runs after the application's own lifespan has started, so that
 lifespan may configure the backend. A server or a test that runs no lifespan
-skips it. A test that enters `TestClient` as a context manager runs it: call
-`setup_tracing()` in `conftest.py`, or set `AppConfig(tracing=False)`.
+skips it. A test that enters `TestClient` as a context manager runs it. A test
+that imports the module that calls `initialize_app()` needs nothing more; one
+that does not calls it itself, or sets `AppConfig(tracing=False)`.
 
 ## Request logging
 
@@ -106,13 +124,8 @@ The fields of the request record are listed under
 in the API conventions of `rn-forge-web`. The error record carries
 `http.response.status_code`, `url.path` and, when there is one, `trace_id`.
 
-The `INFO` lines do not show until logging is initialised:
-
-```python
-from rn_forge.commons.logging.settings import LogSettings
-
-LogSettings().initialize_logging("app")
-```
+The `INFO` lines do not show until logging is initialised, which
+`initialize_app()` does.
 
 - **Health paths.** The liveness, readiness and legacy liveness paths log at
   `DEBUG`.
@@ -133,16 +146,8 @@ LogSettings().initialize_logging("app")
   own message is what reports it.
 
 - **The server's lines.** uvicorn's and gunicorn's access line, and uvicorn's
-  traceback for an unhandled exception, repeat the two records above. To drop
-  them, call `replace_server_access_log()` right after logging is initialised:
-
-    ```python
-    from rn_forge.commons.logging import replace_server_access_log
-    from rn_forge.commons.logging.settings import LogSettings
-
-    LogSettings().initialize_logging("app")
-    replace_server_access_log()
-    ```
+  traceback for an unhandled exception, repeat the two records above.
+  `initialize_app()` drops them; `server_access_log="keep"` keeps them.
 
     The access line is dropped while the request middleware is installed and
     `rn_forge.http` is enabled for `INFO`, and comes back otherwise, such as
@@ -151,7 +156,7 @@ LogSettings().initialize_logging("app")
     has logged the exception; it stays with `AppConfig(log=None)`, with your own
     sink and while the sink's logger does not pass `ERROR`. The call is
     process-wide, so it also drops the access lines of an application without
-    the middleware in the same process. Without the call, both lines appear.
+    the middleware in the same process.
 
 - **Tracing.** Set `OTEL_PYTHON_FASTAPI_EXCLUDED_URLS` to leave the health paths
   out of tracing. A probe handler should then make no traced call, because its
