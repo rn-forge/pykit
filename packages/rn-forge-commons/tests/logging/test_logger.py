@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import builtins
 import logging
+import logging.config
 import re
 import subprocess
 import sys
@@ -12,6 +13,7 @@ from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Barrier
+from typing import Any
 
 import pytest
 import rn_forge.commons.logging.logger as logging_module
@@ -1313,3 +1315,135 @@ def test_logging_config_all_fields() -> None:
     assert cfg.update_loggers == {"boto3": logging.ERROR}
     assert cfg.enable_otel_correlation is True
     assert cfg.otel_optional is False
+
+
+# -- uvicorn's loggers and file rotation -----------------------------------
+
+UVICORN_LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "default": {"class": "logging.StreamHandler", "stream": "ext://sys.stderr"},
+        "access": {"class": "logging.StreamHandler", "stream": "ext://sys.stdout"},
+    },
+    "loggers": {
+        "uvicorn": {"handlers": ["default"], "level": "INFO", "propagate": False},
+        "uvicorn.error": {"level": "INFO"},
+        "uvicorn.access": {"handlers": ["access"], "level": "INFO", "propagate": False},
+    },
+}
+
+
+def _logger_state(name: str) -> tuple[list[logging.Handler], int, bool]:
+    logger = logging.getLogger(name)
+    return list(logger.handlers), logger.level, logger.propagate
+
+
+@pytest.fixture
+def restore_uvicorn_loggers():
+    names = ("uvicorn", "uvicorn.error", "uvicorn.access")
+    saved = {name: _logger_state(name) for name in names}
+    yield
+    for name, (handlers, level, propagate) in saved.items():
+        logger = logging.getLogger(name)
+        logger.handlers[:] = handlers
+        logger.setLevel(level)
+        logger.propagate = propagate
+
+
+def _initialize_to_file(
+    file: Path, *, root_logger_name: str = "test", **kwargs: Any
+) -> None:
+    AppLogger.initialize(
+        root_logger_name=root_logger_name,
+        level=logging.INFO,
+        file=str(file),
+        enable_color=False,
+        **kwargs,
+    )
+
+
+def _file_handler(directory: Path) -> logging.FileHandler:
+    [handler] = [
+        handler
+        for handler in logging.getLogger().handlers
+        if isinstance(handler, logging.FileHandler)
+        and Path(handler.baseFilename).parent == directory
+    ]
+    return handler
+
+
+@pytest.mark.usefixtures("restore_uvicorn_loggers")
+def test_uvicorn_errors_reach_the_console_and_the_file_once(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    logging.config.dictConfig(UVICORN_LOGGING)
+    _initialize_to_file(tmp_path / "app.log")
+
+    logging.getLogger("uvicorn.error").error("server exploded")
+
+    assert capsys.readouterr().err.count("server exploded") == 1
+    assert (tmp_path / "app.log").read_text().count("server exploded") == 1
+
+
+@pytest.mark.usefixtures("restore_uvicorn_loggers")
+def test_the_uvicorn_access_log_is_left_alone(tmp_path: Path) -> None:
+    logging.config.dictConfig(UVICORN_LOGGING)
+    before = _logger_state("uvicorn.access")
+
+    _initialize_to_file(tmp_path / "app.log")
+
+    assert _logger_state("uvicorn.access") == before
+
+
+@pytest.mark.usefixtures("restore_uvicorn_loggers")
+def test_uvicorn_is_left_alone_without_the_root(tmp_path: Path) -> None:
+    logging.config.dictConfig(UVICORN_LOGGING)
+    before = _logger_state("uvicorn")
+
+    # A name of its own: this logger keeps its handlers and stops propagating.
+    _initialize_to_file(
+        tmp_path / "app.log", root_logger_name="rootless", configure_root=False
+    )
+    assert _logger_state("uvicorn") == before
+
+    AppLogger.capture_server_log()
+    assert _logger_state("uvicorn") == before
+
+
+@pytest.mark.usefixtures("restore_uvicorn_loggers")
+def test_capture_server_log_does_nothing_before_initialize() -> None:
+    logging.config.dictConfig(UVICORN_LOGGING)
+    before = _logger_state("uvicorn")
+
+    AppLogger.capture_server_log()
+
+    assert _logger_state("uvicorn") == before
+
+
+def test_the_file_rotates_at_the_size_limit(tmp_path: Path) -> None:
+    _initialize_to_file(tmp_path / "app", file_max_bytes=500, file_backups=2)
+
+    for number in range(100):
+        logging.getLogger("test.rotation").info("record %d", number)
+
+    assert sorted(path.name for path in tmp_path.iterdir()) == [
+        "app.log",
+        "app.log.1",
+        "app.log.2",
+    ]
+
+
+@pytest.mark.parametrize(
+    "rotation",
+    [{}, {"file_max_bytes": 0}, {"file_max_bytes": 500, "file_backups": 0}],
+)
+def test_the_file_does_not_rotate_without_a_size(
+    tmp_path: Path, rotation: dict[str, int]
+) -> None:
+    _initialize_to_file(tmp_path / "app", **rotation)
+
+    handler = _file_handler(tmp_path)
+
+    assert re.fullmatch(r"app_\d{14}\.log", Path(handler.baseFilename).name)
+    assert type(handler) is logging.FileHandler

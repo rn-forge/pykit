@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import AsyncGenerator, Collection, Mapping, Sequence
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -14,6 +15,7 @@ from opentelemetry.instrumentation.propagators import (
     get_global_response_propagator,
     set_global_response_propagator,  # pyright: ignore[reportUnknownVariableType]
 )
+from rn_forge.commons import AppLogger
 from rn_forge.fastapi.cors import CorsPolicy, apply_cors
 from rn_forge.fastapi.health import health_router
 from rn_forge.fastapi.openapi import operation_id, repair_problem_schema
@@ -102,6 +104,9 @@ class FastApiApp(FastAPI):
     FastAPI is inherited rather than wrapped, so ``@app.get()``,
     ``add_middleware`` and the full :class:`~fastapi.FastAPI` constructor
     keyword set remain available.
+
+    At startup, when :class:`~rn_forge.commons.AppLogger` has configured the
+    root logger, uvicorn's server records go to the application's handlers.
     """
 
     def __init__(
@@ -141,6 +146,17 @@ class FastApiApp(FastAPI):
             **fastapi_kwargs,
         )
         self.config = resolved
+        # Wrapped before any include_router, which merges lifespans. Again at
+        # startup because uvicorn.run(app) configures logging after this.
+        original_lifespan = self.router.lifespan_context
+
+        @asynccontextmanager
+        async def capturing_lifespan(app: Any) -> AsyncGenerator[Any]:
+            AppLogger.capture_server_log()
+            async with original_lifespan(app) as state:
+                yield state
+
+        self.router.lifespan_context = capturing_lifespan
         if resolved.security_headers:
             headers = {**API_SECURITY_HEADERS, **(HSTS_HEADER if resolved.hsts else {})}
             self.add_middleware(SecurityHeadersMiddleware, headers=headers)

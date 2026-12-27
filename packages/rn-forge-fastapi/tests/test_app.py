@@ -1,17 +1,21 @@
 """Tests for standard FastAPI application construction."""
 
 import asyncio
+import logging
+import logging.config
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 import pytest
 from assertpy import assert_that
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Request
 from fastapi.testclient import TestClient
 from opentelemetry import trace
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from opentelemetry.trace import SpanKind
+from rn_forge.commons import AppLogger
 from rn_forge.fastapi import AppConfig, CorsPolicy, FastApiApp
 from rn_forge.web import (
     API_CATALOG_PATH,
@@ -257,3 +261,89 @@ def test_tracing_on_records_one_server_span(spans):
     client.get("/healthz")
     kinds = [span.kind for span in spans.get_finished_spans()]
     assert_that(kinds.count(SpanKind.SERVER)).is_equal_to(1)
+
+
+UVICORN_LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "default": {"class": "logging.StreamHandler", "stream": "ext://sys.stderr"},
+        "access": {"class": "logging.StreamHandler", "stream": "ext://sys.stdout"},
+    },
+    "loggers": {
+        "uvicorn": {"handlers": ["default"], "level": "INFO", "propagate": False},
+        "uvicorn.error": {"level": "INFO"},
+        "uvicorn.access": {"handlers": ["access"], "level": "INFO", "propagate": False},
+    },
+}
+
+
+def _logger_state(name: str) -> tuple[list[logging.Handler], int, bool]:
+    logger = logging.getLogger(name)
+    return list(logger.handlers), logger.level, logger.propagate
+
+
+@pytest.fixture
+def server_logging():
+    names = ("uvicorn", "uvicorn.error", "uvicorn.access")
+    saved = {name: _logger_state(name) for name in names}
+    AppLogger._configured = False
+    yield
+    AppLogger._configured = False
+    logging.getLogger().handlers.clear()
+    for name, (handlers, level, propagate) in saved.items():
+        logger = logging.getLogger(name)
+        logger.handlers[:] = handlers
+        logger.setLevel(level)
+        logger.propagate = propagate
+
+
+@pytest.mark.usefixtures("server_logging")
+def test_uvicorn_errors_are_captured_when_the_app_starts(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    AppLogger.initialize(
+        root_logger_name="test",
+        level=logging.INFO,
+        file=str(tmp_path / "app.log"),
+        enable_color=False,
+    )
+    app = FastApiApp()
+    logging.config.dictConfig(UVICORN_LOGGING)
+
+    with TestClient(app):
+        logging.getLogger("uvicorn.error").error("server exploded")
+
+    assert_that(capsys.readouterr().err.count("server exploded")).is_equal_to(1)
+    assert_that(
+        (tmp_path / "app.log").read_text().count("server exploded")
+    ).is_equal_to(1)
+
+
+@pytest.mark.usefixtures("server_logging")
+def test_startup_leaves_uvicorn_alone_without_app_logging():
+    app = FastApiApp()
+    logging.config.dictConfig(UVICORN_LOGGING)
+    before = _logger_state("uvicorn")
+
+    with TestClient(app):
+        assert_that(_logger_state("uvicorn")).is_equal_to(before)
+
+
+def test_on_startup_handlers_and_lifespan_state_survive():
+    events: list[str] = []
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        yield {"greeting": "hello"}
+
+    router = APIRouter()
+
+    @router.get("/greeting")
+    async def greeting(request: Request) -> dict[str, str]:
+        return {"greeting": request.state.greeting}
+
+    with TestClient(FastApiApp(on_startup=[lambda: events.append("startup")])):
+        assert_that(events).is_equal_to(["startup"])
+    with TestClient(FastApiApp(routers=(router,), lifespan=lifespan)) as client:
+        assert_that(client.get("/greeting").json()).is_equal_to({"greeting": "hello"})

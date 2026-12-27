@@ -5,13 +5,24 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ## [Unreleased]
 
+### Added
+
+- `AppLogger.initialize` takes `file_max_bytes` and `file_backups`, to rotate
+  the log file by size.
+- `AppLogger.capture_server_log()` sends uvicorn's server records to the
+  application's handlers.
+
 ### Changed
 
+- `initialize` calls `capture_server_log()` when it configures the root logger.
+  uvicorn's start-up lines now follow the application's level and format, so a
+  level above `INFO` hides them.
 - The default redaction policy redacts API keys by key name, such as
   `x-api-key`, `api_key` and `apiKey`.
 
 ### Fixed
 
+- uvicorn's own error records reach the application's console and file.
 - An `update_loggers` level below `level` takes effect on the console and the
   file; the handlers no longer drop those records. A logger given a lower
   level in code, outside `update_loggers`, was dropped by the handlers before;

@@ -26,9 +26,9 @@ and TTY detection (`isatty`), in this precedence order:
    in locals).
 1. Otherwise → a plain `StreamHandler` with the full format string.
 
-The **file handler is always a plain `logging.FileHandler`** with the full
-format string — never Rich — regardless of what the console handler is doing, so
-log files stay free of ANSI codes and column wrapping.
+The **file handler is never Rich**, whatever the console handler is doing, so
+log files stay free of ANSI codes and column wrapping. It writes the full format
+string, or JSON when `use_json=True`.
 
 verboselogs' custom levels (`TRACE`, `SPAM`, `VERBOSE`, `NOTICE`, `SUCCESS`) are
 styled via a built-in Rich theme. Override per-level styles with `level_styles`:
@@ -69,6 +69,41 @@ class Client:
     def fetch(self, token: str, resource_id: str) -> dict:
         return {}
 ```
+
+## The log file
+
+Pass `file` to log to a file as well as the console. A path without a suffix
+gets a date stamp, `logs/billing_<YYYYmmddHHMMSS>.log`, so each start writes a
+new file.
+
+To rotate by size instead, pass `file_max_bytes`, and `file_backups` to change
+the number of rotated files kept (default 5):
+
+```python
+AppLogger.initialize(
+    root_logger_name="billing",
+    file="logs/billing",
+    file_max_bytes=10_000_000,
+    file_backups=3,
+)
+```
+
+The file rotates when `file_max_bytes` is above zero and `file_backups` is not
+zero. A rotating file has no date stamp: a path without a suffix becomes
+`logs/billing.log`, and the handler is a `logging.handlers.RotatingFileHandler`.
+Otherwise it is a `logging.FileHandler`.
+
+## Server errors
+
+uvicorn's errors and start-up lines go to the application's console and file,
+and follow its level and format, so a level above `INFO` hides the start-up
+lines. uvicorn's access log is left as uvicorn configured it. With
+`configure_root=False`, both are left alone.
+
+`AppLogger.initialize()` arranges this. If something configures logging for
+uvicorn afterwards, as `uvicorn.run(app)` does, call
+`AppLogger.capture_server_log()` once the server has started. `FastApiApp` from
+`rn-forge-fastapi` calls it at startup.
 
 ## Levels per logger
 

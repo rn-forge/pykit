@@ -59,7 +59,10 @@ open until this release reaches `main`.
 
 E55 joined the scope on 2026-12-25. S55.1.1 and S55.1.4 closed on 2026-12-26.
 The owner accepted [ADR-0020](../../../adr/ADR-0020.md) on 2026-12-27, so the
-other stories can start. Next are S55.1.2 and S55.1.5.
+other stories can start. S55.1.2 closed on 2026-12-27. Next is S55.1.5.
+
+At the cut, `rn-forge-fastapi`'s floor on `rn-forge-commons` rises to this
+release's version: `FastApiApp` calls `AppLogger.capture_server_log()`.
 
 ## Commits
 

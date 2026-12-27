@@ -292,6 +292,8 @@ class LoggingConfig:
     level_styles: dict[str, str]
     rich_tracebacks: bool
     redact: bool
+    file_max_bytes: int
+    file_backups: int
 
     @classmethod
     def defaults(cls) -> dict[str, Any]:
@@ -328,7 +330,14 @@ class LoggingConfig:
             "level_styles": {},  # per-level Rich style overrides merged over _RICH_LEVEL_STYLES
             "rich_tracebacks": True,  # install rich.traceback for the RichHandler console path
             "redact": True,  # replace secrets in every handler's output
+            "file_max_bytes": 0,  # the log file does not rotate by default
+            "file_backups": 5,  # rotated files kept once file_max_bytes is set
         }
+
+    @property
+    def rotates_file(self) -> bool:
+        """Whether the log file rotates by size."""
+        return self.file_max_bytes > 0 and self.file_backups != 0
 
     @classmethod
     def build(cls, **overrides: Any) -> LoggingConfig:
@@ -400,6 +409,7 @@ class AppLogger(VerboseLoggerBase):
 
     _config_lock = threading.Lock()
     _configured: bool = False
+    _root_configured: bool = False
     _rich_tracebacks_installed: bool = False
 
     def __init__(self, name: str, level: int = logging.NOTSET) -> None:
@@ -441,6 +451,8 @@ class AppLogger(VerboseLoggerBase):
         level_styles: dict[str, str] | None = None,
         rich_tracebacks: bool | None = None,
         redact: bool | None = None,
+        file_max_bytes: int | None = None,
+        file_backups: int | None = None,
         force_reconfigure: bool = False,
     ) -> AppLogger:
         """Idempotently configure logging in a thread-safe manner.
@@ -456,7 +468,9 @@ class AppLogger(VerboseLoggerBase):
         Args:
             root_logger_name: Name for the root application logger (required).
             level: Log level. Defaults to ``VERBOSE`` (or ``DEFAULT_LOG_LEVEL`` env-var).
-            file: Path to a log file. Optional suffix; datestamp appended when omitted.
+            file: Path to a log file. A path without a suffix becomes
+                ``<name>_<YYYYmmddHHMMSS>.log``, or ``<name>.log`` when the file
+                rotates.
             fmt: Log format string. Defaults to :attr:`AppLogger.DEFAULT_FORMAT`.
             enable_color: Enable the Rich console handler. Defaults to TTY detection.
                 ``use_json=True`` always wins over this, even when set.
@@ -480,6 +494,10 @@ class AppLogger(VerboseLoggerBase):
                 :data:`~rn_forge.commons.logging.redaction.REDACTED` before any
                 handler formats them. Default ``True``. Exception tracebacks are
                 not redacted.
+            file_max_bytes: Size at which the log file rotates. The file rotates
+                when this is above zero and *file_backups* is not zero. Default
+                ``0``.
+            file_backups: Number of rotated files kept. Default ``5``.
             force_reconfigure: Re-run configuration even if already configured.
                 Default ``False``.
 
@@ -510,6 +528,8 @@ class AppLogger(VerboseLoggerBase):
             level_styles=level_styles,
             rich_tracebacks=rich_tracebacks,
             redact=redact,
+            file_max_bytes=file_max_bytes,
+            file_backups=file_backups,
         )
 
         with AppLogger._config_lock:
@@ -523,10 +543,13 @@ class AppLogger(VerboseLoggerBase):
             if _config.file:
                 path = Path(_config.file)
                 if not path.suffix:
-                    path = (
-                        path.parent
-                        / f"{path.stem}_{datetime.now().strftime('%Y%m%d%H%M%S')}.log"
+                    # Rotation needs the same name across restarts.
+                    stamp = (
+                        ""
+                        if _config.rotates_file
+                        else f"_{datetime.now().strftime('%Y%m%d%H%M%S')}"
                     )
+                    path = path.parent / f"{path.stem}{stamp}.log"
                 path.parent.mkdir(parents=True, exist_ok=True)
                 file_path = str(path)
                 AppLogger.LOG_FILE = path
@@ -551,6 +574,8 @@ class AppLogger(VerboseLoggerBase):
                 _enable_otel_log_correlation(optional=_config.otel_optional)
 
             AppLogger._configured = True
+            AppLogger._root_configured = _config.configure_root
+            AppLogger.capture_server_log()
 
             logger = AppLogger.get_logger(_config.root_logger_name)
             logger.debug(  # noqa: PLE1205  # brace-style log format
@@ -559,6 +584,22 @@ class AppLogger(VerboseLoggerBase):
                 file_path,
             )
             return logger
+
+    @staticmethod
+    def capture_server_log() -> None:
+        """Send uvicorn's server records to the application's handlers.
+
+        Removes the ``uvicorn`` logger's handlers and lets it propagate. No
+        level changes, and ``uvicorn.access`` is not touched. Does nothing
+        unless :meth:`initialize` has configured the root logger.
+        """
+        if not (AppLogger._configured and AppLogger._root_configured):
+            return
+        # Not through dictConfig: naming "uvicorn" there strips the handlers
+        # of its existing children, "uvicorn.access" included.
+        logger = logging.getLogger("uvicorn")
+        logger.handlers.clear()
+        logger.propagate = True
 
     @classmethod
     def get_logger(cls, name: str) -> AppLogger:
@@ -1026,9 +1067,10 @@ class AppLogger(VerboseLoggerBase):
         precedence order: a JSON formatter on a plain ``StreamHandler`` (when
         ``use_json``), ``rich.logging.RichHandler`` (when ``enable_color and
         isatty``), or a plain ``StreamHandler`` with ``config.fmt``. The file
-        handler is always a plain ``logging.FileHandler`` — never Rich — using
-        the full ``config.fmt`` format string, even when the console is JSON
-        or Rich.
+        handler is a ``logging.handlers.RotatingFileHandler`` when the file
+        rotates and a ``logging.FileHandler`` otherwise — never Rich. It uses
+        the full ``config.fmt`` format string when the console is plain or
+        Rich, and the JSON formatter when ``use_json``.
         """
         filters: dict[str, Any] = {
             "enrich": {
@@ -1108,6 +1150,14 @@ class AppLogger(VerboseLoggerBase):
                 "filters": handler_filters,
                 "filename": file_path,
             }
+            if config.rotates_file:
+                handlers["file"].update(
+                    {
+                        "class": "logging.handlers.RotatingFileHandler",
+                        "maxBytes": config.file_max_bytes,
+                        "backupCount": config.file_backups,
+                    }
+                )
 
         handler_names = ["console"] + (["file"] if file_path else [])
 

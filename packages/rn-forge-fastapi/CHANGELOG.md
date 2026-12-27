@@ -5,6 +5,11 @@ Notable changes to `rn-forge-fastapi`, newest first, in the
 
 ## [Unreleased]
 
+### Fixed
+
+- `FastApiApp` calls `AppLogger.capture_server_log()` at startup, so uvicorn's
+  error records reach the application's console and file.
+
 ## [0.5.9] - 2026-12-12
 
 ### Changed
