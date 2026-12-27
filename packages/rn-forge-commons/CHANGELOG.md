@@ -29,6 +29,7 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ### Changed
 
+- `JobRunner` logs on `rn_forge.jobs`.
 - `ThreadActor`'s two records moved to the `rn_forge.actor` logger and were
   renamed: `ThreadActor.close.timeout` is now `actor.close_timeout`, and
   `ThreadActor.on_close.error` is now `actor.close_failed`.

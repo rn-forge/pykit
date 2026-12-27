@@ -1,9 +1,10 @@
 import ast
 import asyncio
+import logging
 import subprocess
 import sys
 import threading
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -543,3 +544,306 @@ async def test_s17_6_2_19_close_leaves_stubborn_job_running(
     await asyncio.wait_for(worker.close(), timeout=1)
 
     assert_that(await _state(sessions, job_id)).is_equal_to(JobState.RUNNING)
+
+
+@pytest.fixture
+def jobs_log(caplog: pytest.LogCaptureFixture) -> Iterator[pytest.LogCaptureFixture]:
+    with caplog.at_level(logging.DEBUG, logger="rn_forge.jobs"):
+        yield caplog
+
+
+def _records(
+    caplog: pytest.LogCaptureFixture, event: str | None = None
+) -> list[logging.LogRecord]:
+    return [
+        record
+        for record in caplog.records
+        if record.name == "rn_forge.jobs"
+        and (event is None or record.getMessage() == event)
+    ]
+
+
+def _logged(
+    caplog: pytest.LogCaptureFixture, event: str
+) -> Callable[[], Awaitable[bool]]:
+    async def check() -> bool:
+        return bool(_records(caplog, event))
+
+    return check
+
+
+def _fields(record: logging.LogRecord, *names: str) -> tuple[Any, ...]:
+    return tuple(getattr(record, name) for name in names)
+
+
+@pytest.mark.asyncio
+async def test_a_job_that_succeeds_logs_its_lifecycle(
+    sessions: Sessions, jobs_log: pytest.LogCaptureFixture
+) -> None:
+    worker = _worker(sessions, {"ok": _ok})
+    await worker.start()
+    try:
+        job_id = await worker.enqueue("ok", {})
+        await _wait_state(sessions, job_id, JobState.SUCCEEDED)
+    finally:
+        await worker.close()
+
+    records = _records(jobs_log)
+    assert_that([(r.getMessage(), r.levelno) for r in records]).is_equal_to(
+        [
+            ("job.enqueued", logging.INFO),
+            ("job.started", logging.INFO),
+            ("job.finished", logging.INFO),
+        ]
+    )
+    for record in records:
+        assert_that(_fields(record, "job_id", "job_type")).is_equal_to((job_id, "ok"))
+    duration = _fields(records[2], "duration_ms")[0]
+    assert_that(duration).is_instance_of(float).is_greater_than_or_equal_to(0)
+    assert_that(round(duration, 3)).is_equal_to(duration)
+
+
+@pytest.mark.asyncio
+async def test_a_handler_that_raises_logs_its_traceback(
+    sessions: Sessions, jobs_log: pytest.LogCaptureFixture
+) -> None:
+    error = RuntimeError("boom")
+
+    async def boom(ctx: JobContext) -> None:
+        raise error
+
+    worker = _worker(sessions, {"boom": boom})
+    await worker.start()
+    try:
+        job_id = await worker.enqueue("boom", {})
+        await _wait_state(sessions, job_id, JobState.FAILED)
+    finally:
+        await worker.close()
+
+    job = await _job(sessions, job_id)
+    async with sessions() as session:
+        logs = list(await session.scalars(select(JobLog.message)))
+    [record] = _records(jobs_log, "job.failed")
+    assert_that(record.levelno).is_equal_to(logging.ERROR)
+    assert_that(_fields(record, "job_id", "job_type", "reason")).is_equal_to(
+        (job_id, "boom", "exception")
+    )
+    assert_that(_fields(record, "duration_ms")[0]).is_instance_of(float)
+    assert record.exc_info is not None
+    assert record.exc_info[1] is error
+    assert_that(job.error).is_equal_to("boom")
+    assert_that(logs).is_length(1)
+    assert_that(logs[0]).contains("Traceback", "RuntimeError: boom")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("job_type", "reason", "exception"),
+    [("gone", "no_handler", None), ("bad", "result_not_json", TypeError)],
+)
+async def test_other_failures_are_logged(
+    sessions: Sessions,
+    jobs_log: pytest.LogCaptureFixture,
+    job_type: str,
+    reason: str,
+    exception: type[Exception] | None,
+) -> None:
+    async def bad(ctx: JobContext) -> dict[str, Any]:
+        return {"x": object()}
+
+    worker = _worker(sessions, {"bad": bad}, leftover_pending="run")
+    async with sessions() as session:
+        job = Job(type=job_type, payload={})
+        session.add(job)
+        await session.commit()
+        job_id = job.id
+    await worker.start()
+    try:
+        await _wait_state(sessions, job_id, JobState.FAILED)
+    finally:
+        await worker.close()
+
+    [record] = _records(jobs_log, "job.failed")
+    assert_that(record.levelno).is_equal_to(logging.ERROR)
+    assert_that(_fields(record, "job_id", "job_type", "reason")).is_equal_to(
+        (job_id, job_type, reason)
+    )
+    assert_that(_fields(record, "duration_ms")[0]).is_instance_of(float)
+    if exception is None:
+        assert not record.exc_info
+    else:
+        assert record.exc_info is not None
+        assert record.exc_info[0] is exception
+
+
+@pytest.mark.asyncio
+async def test_a_failure_is_logged_when_the_database_write_fails(
+    sessions: Sessions,
+    jobs_log: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def broken_log(self: JobContext, level: str, message: str) -> None:
+        raise OSError("database is gone")
+
+    async def boom(ctx: JobContext) -> None:
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(JobContext, "log", broken_log)
+    worker = _worker(sessions, {"boom": boom})
+    await worker.start()
+    try:
+        await worker.enqueue("boom", {})
+        await _wait_until(_logged(jobs_log, "job.failed"))
+    finally:
+        await worker.close()
+
+    assert_that(_records(jobs_log, "job.failed")).is_length(1)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("running", [False, True], ids=["pending", "running"])
+async def test_a_cancelled_job_logs_one_warning(
+    sessions: Sessions, jobs_log: pytest.LogCaptureFixture, running: bool
+) -> None:
+    worker = _worker(sessions, {"loop": _loop_until_cancelled})
+    await worker.start()
+    try:
+        worker.set_paused(not running)
+        job_id = await worker.enqueue("loop", {})
+        if running:
+            await _wait_state(sessions, job_id, JobState.RUNNING)
+        await worker.cancel(job_id)
+        await _wait_state(sessions, job_id, JobState.CANCELLED)
+    finally:
+        await worker.close()
+
+    [record] = _records(jobs_log, "job.cancelled")
+    assert_that(record.levelno).is_equal_to(logging.WARNING)
+    assert_that(_fields(record, "job_id", "job_type")).is_equal_to((job_id, "loop"))
+    assert_that(hasattr(record, "duration_ms")).is_equal_to(running)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("leftover", "counts"),
+    [("hold", (1, 0, 2)), ("fail", (1, 2, 0)), ("run", (1, 0, 0))],
+)
+async def test_start_logs_what_it_recovered(
+    sessions: Sessions,
+    jobs_log: pytest.LogCaptureFixture,
+    leftover: str,
+    counts: tuple[int, int, int],
+) -> None:
+    empty = _worker(sessions, {"ok": _ok}, leftover_pending=leftover)
+    await empty.start()
+    await empty.close()
+    assert_that(_records(jobs_log)).is_empty()
+    await _insert(sessions, JobState.RUNNING)
+    await _insert(sessions, JobState.PENDING)
+    await _insert(sessions, JobState.PENDING)
+
+    worker = _worker(sessions, {"ok": _ok}, leftover_pending=leftover)
+    await worker.start()
+    await worker.close()
+
+    [record] = _records(jobs_log, "job.recovered")
+    assert_that(record.levelno).is_equal_to(logging.WARNING)
+    assert_that(_fields(record, "interrupted", "failed", "held")).is_equal_to(counts)
+
+
+@pytest.mark.asyncio
+async def test_progress_logs_at_debug(
+    sessions: Sessions, jobs_log: pytest.LogCaptureFixture
+) -> None:
+    async def handler(ctx: JobContext) -> None:
+        await ctx.progress(3, 4, "private-note")
+
+    worker = _worker(sessions, {"h": handler})
+    await worker.start()
+    try:
+        job_id = await worker.enqueue("h", {})
+        await _wait_state(sessions, job_id, JobState.SUCCEEDED)
+    finally:
+        await worker.close()
+
+    [record] = _records(jobs_log, "job.progress")
+    assert_that(record.levelno).is_equal_to(logging.DEBUG)
+    assert_that(_fields(record, "job_id", "progress")).is_equal_to((job_id, 75))
+    assert_that(str(vars(record))).does_not_contain("private-note")
+
+
+@pytest.mark.asyncio
+async def test_no_record_holds_the_payload_or_the_result(
+    sessions: Sessions, jobs_log: pytest.LogCaptureFixture
+) -> None:
+    async def succeed(ctx: JobContext) -> dict[str, Any]:
+        await ctx.progress(1, 2, "private-note")
+        return {"value": "private-result"}
+
+    async def fail(ctx: JobContext) -> None:
+        raise RuntimeError("boom")
+
+    worker = _worker(sessions, {"succeed": succeed, "fail": fail})
+    await worker.start()
+    try:
+        payload = {"value": "private-payload"}
+        ok_id = await worker.enqueue("succeed", payload)
+        failed_id = await worker.enqueue("fail", payload)
+        await _wait_state(sessions, ok_id, JobState.SUCCEEDED)
+        await _wait_state(sessions, failed_id, JobState.FAILED)
+    finally:
+        await worker.close()
+
+    records = _records(jobs_log)
+    assert_that([r.getMessage() for r in records]).contains(
+        "job.finished", "job.failed", "job.progress"
+    )
+    formatter = logging.Formatter()
+    for record in records:
+        written = str(vars(record)) + formatter.format(record)
+        assert_that(written).does_not_contain(
+            "private-payload", "private-result", "private-note"
+        )
+
+
+@pytest.mark.asyncio
+async def test_a_failed_callback_logs_on_the_jobs_logger(
+    sessions: Sessions, jobs_log: pytest.LogCaptureFixture
+) -> None:
+    def broken(snapshot: JobSnapshot) -> None:
+        raise RuntimeError("callback")
+
+    worker = _worker(sessions, {"ok": _ok}, on_terminal=broken)
+    await worker.start()
+    try:
+        job_id = await worker.enqueue("ok", {})
+        await _wait_until(_logged(jobs_log, "job.callback_failed"))
+    finally:
+        await worker.close()
+
+    [record] = _records(jobs_log, "job.callback_failed")
+    assert_that(record.levelno).is_equal_to(logging.ERROR)
+    assert_that(_fields(record, "job_id")).is_equal_to((job_id,))
+    assert record.exc_info is not None
+
+
+@pytest.mark.asyncio
+async def test_a_failed_claim_logs_on_the_jobs_logger(
+    sessions: Sessions,
+    jobs_log: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def broken(self: JobWorker) -> None:
+        raise OSError("database is gone")
+
+    monkeypatch.setattr(JobWorker, "_claim", broken)
+    worker = _worker(sessions, {"ok": _ok})
+    await worker.start()
+    try:
+        await _wait_until(_logged(jobs_log, "job.claim_failed"))
+    finally:
+        await worker.close()
+
+    record = _records(jobs_log, "job.claim_failed")[0]
+    assert_that(record.levelno).is_equal_to(logging.ERROR)
+    assert record.exc_info is not None

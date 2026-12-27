@@ -248,3 +248,22 @@ def test_s17_6_4_token_request_is_idempotent() -> None:
     assert token.requested is True
     with pytest.raises(JobCancelled):
         token.checkpoint()
+
+
+@pytest.mark.asyncio
+async def test_the_runner_logs_on_the_jobs_logger(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    runner = JobRunner()
+
+    async def bad(_token: CancelToken) -> None:
+        raise RuntimeError("boom")
+
+    with caplog.at_level(logging.ERROR, logger="rn_forge.jobs"):
+        runner.start("bad-job", bad)
+        await _settle()
+    await runner.close()
+
+    assert [r.name for r in caplog.records if "bad-job" in r.getMessage()] == [
+        "rn_forge.jobs"
+    ]

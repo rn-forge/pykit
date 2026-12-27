@@ -10,9 +10,15 @@ Notable changes to `rn-forge-sqlalchemy`, newest first, in the
 - `log_sql` logs an engine's statements on `rn_forge.sql`: `sql.statement` at
   `DEBUG`, and `sql.slow` and `sql.failed` at `WARNING`. Both engine helpers
   apply it.
+- `JobWorker` logs each job's lifecycle on `rn_forge.jobs`: `job.enqueued`,
+  `job.started`, `job.finished`, `job.failed` with its traceback,
+  `job.cancelled`, `job.recovered` and `job.progress`.
 
 ### Changed
 
+- The worker's two failure records moved to the `rn_forge.jobs` logger and were
+  renamed: `job claim failed` is now `job.claim_failed`, and
+  `on_terminal failed` is now `job.callback_failed`.
 - `create_sqlite_engine` and `create_postgres_engine` set
   `hide_parameters=True`, so a database error's message no longer carries the
   bound values.

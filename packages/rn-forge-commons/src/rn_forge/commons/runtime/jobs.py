@@ -32,7 +32,7 @@ from rn_forge.commons.logging import AppLogger
 
 __all__ = ["CancelToken", "JobCancelled", "JobFn", "JobRunner"]
 
-_LOGGER = AppLogger.get_logger(__name__)
+_LOGGER = AppLogger.get_logger("rn_forge.jobs")
 
 
 class JobCancelled(Exception):
@@ -69,6 +69,8 @@ type JobFn = Callable[[CancelToken], Awaitable[None]]
 
 class JobRunner:
     """Runs :data:`JobFn` coroutines, at most ``max_workers`` at once.
+
+    It logs on ``rn_forge.jobs``.
 
     Args:
         max_workers: Most jobs running at once; at least 1.

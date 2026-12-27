@@ -290,6 +290,35 @@ process sets `cancel_requested`. Jobs left running by a previous process are
 failed at `start()`; jobs left pending are held, run or failed per
 `leftover_pending`.
 
+One database supports one running `JobWorker`: a second worker's `start()` fails
+the first one's running jobs.
+
+### Job logging
+
+The worker logs each job on `rn_forge.jobs`. The message is the event name and
+the fields are `extra`.
+
+| Event | Level | When | Fields |
+| -- | -- | -- | -- |
+| `job.enqueued` | `INFO` | `enqueue` has committed | `job_id`, `job_type` |
+| `job.started` | `INFO` | The job begins, before its handler is looked up | `job_id`, `job_type` |
+| `job.finished` | `INFO` | Success is committed | `job_id`, `job_type`, `duration_ms` |
+| `job.failed` | `ERROR` | The job fails, before the failure is stored | `job_id`, `job_type`, `duration_ms`, `reason` |
+| `job.cancelled` | `WARNING` | The cancel is committed | `job_id`, `job_type`; `duration_ms` if it was running |
+| `job.recovered` | `WARNING` | `start()` failed or held a job | `interrupted`, `failed`, `held` |
+| `job.progress` | `DEBUG` | `progress` has committed | `job_id`, `progress` (the percentage) |
+| `job.claim_failed` | `ERROR`, traceback | Claiming pending jobs raised |  |
+| `job.callback_failed` | `ERROR`, traceback | `on_terminal` raised | `job_id` |
+
+`reason` is `exception` (with the handler's traceback), `no_handler` (without
+one) or `result_not_json` (with the serialization error's). `duration_ms` counts
+from `job.started`. A running job that is cancelled logs when it ends, and one
+still running when `shutdown_grace` ends is counted by the next `start()`.
+
+The payload, the result and the progress note are not logged. `LOG_JOBS` sets
+the level of `rn_forge.jobs` when logging is configured through `LogSettings`,
+under its prefix.
+
 ### Job deltas
 
 `job_deltas(sessions)` is an async iterator for an application's event stream.
