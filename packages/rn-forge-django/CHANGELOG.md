@@ -5,6 +5,8 @@ Notable changes to `rn-forge-django`, newest first, in the
 
 ## [Unreleased]
 
+## [0.7.8] - 2026-12-28
+
 ### Added
 
 - `rn_forge.django.middleware.RequestLogMiddleware` logs one `request.complete`
@@ -19,6 +21,7 @@ Notable changes to `rn-forge-django`, newest first, in the
 - The record for a 5xx problem response is now `problem.server_error`, with the
   `extra` fields `http.response.status_code`, `url.path` and, when there is
   one, `trace_id`.
+- Requires `rn-forge-commons>=0.10.11`.
 
 ## [0.7.7] - 2026-12-12
 

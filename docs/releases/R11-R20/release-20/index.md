@@ -64,10 +64,13 @@ The owner accepted [ADR-0020](../../../adr/ADR-0020.md) on 2026-12-27, so the
 other stories can start. F55.1 to F55.5, and with them E55, closed on
 2026-12-27.
 
-At the cut, the `rn-forge-commons` floor of `rn-forge-web`, `rn-forge-fastapi`,
-`rn-forge-django` and `rn-forge-sqlalchemy` rises to this release's version, and
-so does `rn-forge-fastapi`'s floor on `rn-forge-web`: each imports names that
-are new in it.
+The release was cut on 2026-12-28. Versions in the tree: `rn-forge-commons`
+0.10.11, `rn-forge-web` 0.5.4, `rn-forge-fastapi` 0.6.0, `rn-forge-django` 0.7.8
+and `rn-forge-sqlalchemy` 0.2.9. `rn-forge-fastapi` takes a minor version for
+its startup failure. The `rn-forge-commons` floor of the other four rises to
+0.10.11, and `rn-forge-fastapi`'s floor on `rn-forge-web` to 0.5.4: each imports
+names that are new in it. `rn-forge-auth`, `rn-forge-cli`, `rn-forge-data` and
+`rn-forge-tooling` have no source change and keep their versions.
 
 ## Commits
 
@@ -78,6 +81,47 @@ git log --format='%h %ad %s' --date=short -E --grep='(^|[ ,])[EFS]5[45](\.|,| |$
 ```
 
 ```text
+0e392b53 2026-12-27 S55.1.6
+5f79cd44 2026-12-27 S55.1.6 brief
+450002a6 2026-12-27 S54.2.1
+459fd60e 2026-12-27 S54.2.1 brief
+00e81377 2026-12-27 S55.5.4
+d6d82889 2026-12-27 S55.5.3
+6133f84e 2026-12-27 S55.5.4 brief
+e1203efb 2026-12-27 S55.5.2
+eb8956e0 2026-12-27 S55.5.3 brief
+4b59bb1e 2026-12-27 S55.3.3
+cee96c45 2026-12-27 S55.2.5
+0acee986 2026-12-27 S55.2.4 test at INFO
+a6246d80 2026-12-27 S55.5.2 brief
+fc655ec2 2026-12-27 S55.4.1
+569659fa 2026-12-27 S55.2.5, S55.3.3 briefs
+2ca30a75 2026-12-27 S55.2.3
+cb1786d1 2026-12-27 S55.2.4
+69500576 2026-12-27 S55.2.3, S55.4.1 briefs
+dc58c712 2026-12-27 S55.3.2
+e80887eb 2026-12-27 S55.2.2
+ebb4c738 2026-12-27 S55.2.4 brief
+11ca125a 2026-12-27 S55.4.3
+a3272d62 2026-12-27 S55.2.2, S55.3.2, S55.4.3 briefs
+0035ee90 2026-12-27 S55.2.1
+23925ec3 2026-12-27 S55.3.1
+411e1a7d 2026-12-27 S55.4.2
+da64915f 2026-12-27 S55.2.1, S55.3.1, S55.4.2 briefs
+e4f763bb 2026-12-27 S55.1.3, F55.1 closed
+2ac47d31 2026-12-27 S55.1.3 brief
+c195ac3a 2026-12-27 S55.1.5
+950211d8 2026-12-27 S55.1.2
+e98ff2ed 2026-12-27 S55.1.2, S55.1.5 briefs
+8eb53189 2026-12-27 ADR-0020 accepted; E55, F55.1-F55.5: one start-up call, server access log opt-in
+e69acaa3 2026-12-26 F54.1, E54 closed
+5b254b60 2026-12-26 S54.1.1
+b9ac51c5 2026-12-26 S54.1.1 brief
+4bdfd8a9 2026-12-26 S55.1.4
+824b0f5e 2026-12-26 S55.1.1
+b664b1b4 2026-12-26 S54.1.1 takes Dependabot #73; S55.1.1, S55.1.4 briefs
+b3656d9a 2026-12-26 E55, F55.1-F55.5, ADR-0020 review changes; S55.1.1, S55.1.4 exempt from the ADR gate
+9966cb40 2026-12-25 Release 20 scope: E54, F54.1, E55, F55.1-F55.5, ADR-0020 proposed
 ```
 
 ## Exit criteria

@@ -2361,7 +2361,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-commons"
-version = "0.10.10"
+version = "0.10.11"
 source = { editable = "packages/rn-forge-commons" }
 dependencies = [
     { name = "dacite" },
@@ -2557,7 +2557,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-django"
-version = "0.7.7"
+version = "0.7.8"
 source = { editable = "packages/rn-forge-django" }
 dependencies = [
     { name = "django" },
@@ -2689,7 +2689,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-fastapi"
-version = "0.5.9"
+version = "0.6.0"
 source = { editable = "packages/rn-forge-fastapi" }
 dependencies = [
     { name = "fastapi" },
@@ -2779,7 +2779,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-sqlalchemy"
-version = "0.2.8"
+version = "0.2.9"
 source = { editable = "packages/rn-forge-sqlalchemy" }
 dependencies = [
     { name = "rn-forge-commons" },
@@ -2919,7 +2919,7 @@ docs = [
 
 [[package]]
 name = "rn-forge-web"
-version = "0.5.3"
+version = "0.5.4"
 source = { editable = "packages/rn-forge-web" }
 dependencies = [
     { name = "opentelemetry-api" },

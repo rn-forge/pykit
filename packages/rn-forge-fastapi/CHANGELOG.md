@@ -5,6 +5,8 @@ Notable changes to `rn-forge-fastapi`, newest first, in the
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
 ### Changed
 
 - **Breaking:** `FastApiApp` with `AppConfig.tracing` on, the default, does not
@@ -24,6 +26,7 @@ Notable changes to `rn-forge-fastapi`, newest first, in the
   fields `http.response.status_code`, `url.path` and `trace_id`.
 - After `replace_server_access_log()` from `rn-forge-commons`, uvicorn's
   traceback is dropped for an exception `log_server_errors()` has logged.
+- Requires `rn-forge-commons>=0.10.11` and `rn-forge-web>=0.5.4`.
 
 ### Fixed
 

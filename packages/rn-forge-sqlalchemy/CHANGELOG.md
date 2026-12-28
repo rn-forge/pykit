@@ -5,6 +5,8 @@ Notable changes to `rn-forge-sqlalchemy`, newest first, in the
 
 ## [Unreleased]
 
+## [0.2.9] - 2026-12-28
+
 ### Added
 
 - `log_sql` logs an engine's statements on `rn_forge.sql`: `sql.statement` at
@@ -28,6 +30,7 @@ Notable changes to `rn-forge-sqlalchemy`, newest first, in the
 - `create_sqlite_engine` and `create_postgres_engine` set
   `hide_parameters=True`, so a database error's message no longer carries the
   bound values.
+- Requires `rn-forge-commons>=0.10.11`.
 
 ### Fixed
 

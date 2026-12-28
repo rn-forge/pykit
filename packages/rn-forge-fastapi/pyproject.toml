@@ -1,6 +1,6 @@
 [project]
 name = "rn-forge-fastapi"
-version = "0.5.9"
+version = "0.6.0"
 description = "FastAPI adapters over rn-forge-web"
 readme = "README.md"
 authors = [{ name = "Rohit Narayanan", email = "rohit.nn@gmail.com" }]
@@ -20,10 +20,10 @@ requires-python = ">=3.14"
 # Internal requirements are version ranges (ADR-0004).
 dependencies = [
     "rn-forge-auth>=0.2.0,<0.3",
-    "rn-forge-commons>=0.8.0,<0.11",
+    "rn-forge-commons>=0.10.11,<0.11",
     # `[security]` is a hard requirement, not an extra: `FastApiApp` installs
     # `SecurityHeadersMiddleware` by default (`AppConfig.security_headers`).
-    "rn-forge-web[security]>=0.5.0,<0.6",
+    "rn-forge-web[security]>=0.5.4,<0.6",
     # A hard dependency, not an extra: every module in this package is a FastAPI
     # adapter. The floor is what resolved on 2026-09-12. pydantic arrives with it.
     "fastapi>=0.165.1",
