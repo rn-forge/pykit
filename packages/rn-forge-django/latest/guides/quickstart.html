@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -52,7 +52,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -432,6 +432,17 @@
   
     <nav class="md-nav" aria-label="Wire it to the shared API contract">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#request-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request logging
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#cors" class="md-nav__link">
@@ -866,6 +877,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../reference/middleware.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Middleware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../reference/messaging.html" class="md-nav__link">
         
   
@@ -986,10 +1025,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_9" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_10" >
         
           
-          <label class="md-nav__link" for="__nav_3_9" id="__nav_3_9_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_10" id="__nav_3_10_label" tabindex="0">
             
   
   
@@ -1007,8 +1046,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_9_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_9">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_10">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1209,10 +1248,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_10" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_11" >
         
           
-          <label class="md-nav__link" for="__nav_3_10" id="__nav_3_10_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="0">
             
   
   
@@ -1230,8 +1269,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_10">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1658,6 +1697,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#request-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request logging
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#cors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1742,17 +1792,29 @@
 <p>Errors as RFC 9457 problems, W3C Trace Context on every request, AIP-158 cursor
 pagination and camelCase JSON — the same wire an <code>rn-forge-fastapi</code> service
 speaks:</p>
-<div class="codehilite"><pre><span></span><code><span class="c1"># manage.py, wsgi.py, asgi.py — before Django loads</span>
+<div class="codehilite"><pre><span></span><code><span class="c1"># wsgi.py, asgi.py — before Django loads</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.commons.startup</span><span class="w"> </span><span class="kn">import</span> <span class="n">initialize_app</span>  <span class="c1"># rn-forge-commons[otel,settings]</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.django.tracing</span><span class="w"> </span><span class="kn">import</span> <span class="n">instrument</span>  <span class="c1"># the `otel` extra</span>
 
+<span class="n">initialize_app</span><span class="p">(</span><span class="s2">&quot;orders&quot;</span><span class="p">)</span>  <span class="c1"># logging, trace IDs and the server&#39;s access log</span>
 <span class="n">instrument</span><span class="p">()</span>
 </code></pre></div>
 
+<p><code>manage.py</code> makes the same calls with
+<code>initialize_app("orders", stream="stderr")</code>, because its commands print their
+results on stdout.</p>
+<p>With a tracing backend, pass the function that configures it as <code>tracing</code>.</p>
+<p>Django applies its <code>LOGGING</code> after this call. A project's own <code>LOGGING</code> must set
+<code>disable_existing_loggers</code> to <code>False</code>, because it is <code>True</code> when left out and
+then disables loggers that exist already. Leave <code>root</code> out of it to keep pykit's
+output: a <code>root</code> entry replaces pykit's handlers, so the lines are written in
+the project's format and pykit's log file gets none.</p>
 <div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.django.security</span><span class="w"> </span><span class="kn">import</span> <span class="n">SECURITY_SETTINGS</span>
 
 <span class="n">MIDDLEWARE</span> <span class="o">=</span> <span class="p">[</span>
     <span class="c1"># DjangoInstrumentor (from instrument(), above) inserts its own middleware</span>
     <span class="c1"># at position 0 here, ahead of everything below.</span>
+    <span class="s2">&quot;rn_forge.django.middleware.RequestLogMiddleware&quot;</span><span class="p">,</span>  <span class="c1"># request.complete, one per request</span>
     <span class="s2">&quot;django.middleware.http.ConditionalGetMiddleware&quot;</span><span class="p">,</span>  <span class="c1"># If-None-Match -&gt; 304 on any ETag response</span>
     <span class="s2">&quot;django.middleware.security.SecurityMiddleware&quot;</span><span class="p">,</span>  <span class="c1"># nosniff, Referrer-Policy, X-Frame-Options, HSTS</span>
     <span class="s2">&quot;django.middleware.clickjacking.XFrameOptionsMiddleware&quot;</span><span class="p">,</span>
@@ -1763,6 +1825,31 @@ speaks:</p>
 <span class="nb">globals</span><span class="p">()</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">SECURITY_SETTINGS</span><span class="p">)</span>  <span class="c1"># or assign SECURE_CONTENT_TYPE_NOSNIFF etc. yourself</span>
 </code></pre></div>
 
+<h3 id="request-logging">Request logging<a class="headerlink" href="#request-logging" title="Permanent link">&para;</a></h3>
+<p><code>RequestLogMiddleware</code> logs one <code>request.complete</code> record on <code>rn_forge.http</code> for
+each request, under WSGI and ASGI. Section 22 of <code>rn-forge-web</code>'s API
+conventions lists the fields. Nothing shows until logging is initialised, which
+<code>initialize_app()</code> does.</p>
+<p>The liveness and readiness paths log at <code>DEBUG</code>. To change which paths do,
+subclass the middleware and list the subclass in <code>MIDDLEWARE</code> instead:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.django.middleware</span><span class="w"> </span><span class="kn">import</span> <span class="n">RequestLogMiddleware</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">AppRequestLogMiddleware</span><span class="p">(</span><span class="n">RequestLogMiddleware</span><span class="p">):</span>
+    <span class="n">quiet_paths</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;/livez&quot;</span><span class="p">,</span> <span class="s2">&quot;/readyz&quot;</span><span class="p">,</span> <span class="s2">&quot;/metrics&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>The middleware logs no traceback; <code>django.request</code> still does.</p>
+<p>uvicorn's and gunicorn's access line repeats <code>request.complete</code>, and
+<code>initialize_app()</code> drops it; <code>server_access_log="keep"</code> keeps it. The line is
+dropped while the middleware is installed and <code>rn_forge.http</code> is enabled for
+<code>INFO</code>, and comes back otherwise, such as with <code>LOG_HTTP=WARNING</code> or <code>OFF</code>. A
+path that logs at <code>DEBUG</code> has no server line either. The call is process-wide,
+so it also drops the access lines of an application without the middleware in
+the same process.</p>
+<p>Not reported: a request that hangs (the server's worker timeout covers WSGI), a
+client that disconnects during a streamed response, and any disconnect under
+WSGI.</p>
 <h3 id="cors">CORS<a class="headerlink" href="#cors" title="Permanent link">&para;</a></h3>
 <p>Opt-in (the <code>cors</code> extra, <code>django-cors-headers</code>), and the application owns the
 origins:</p>
@@ -1801,8 +1888,8 @@ origins:</p>
 <p><code>health_urlpatterns</code> serves <code>/livez</code> (liveness), <code>/readyz</code> (readiness) and
 <code>/healthz</code> (a deprecated alias of <code>/livez</code>), each with no trailing slash — a
 probe on every host fails on a redirect, and <code>APPEND_SLASH</code> would send one.</p>
-<p>With the <code>otel</code> extra and <code>instrument()</code>, the request span is the access record:
-method, path, status and duration.</p>
+<p>With the <code>otel</code> extra and <code>instrument()</code>, the request span carries the method,
+path, status and duration; <code>request.complete</code> is the access record.</p>
 <h3 id="deprecating-a-view">Deprecating a view<a class="headerlink" href="#deprecating-a-view" title="Permanent link">&para;</a></h3>
 <div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC</span><span class="p">,</span> <span class="n">datetime</span>
 
