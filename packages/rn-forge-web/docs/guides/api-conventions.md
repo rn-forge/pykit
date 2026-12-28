@@ -946,6 +946,70 @@ fact, independent of any `status` field.
 `rn_forge.web` supplies `ResourceDeleted` and `ResourceNotDeleted` (both 409),
 `SHOW_DELETED_PARAM` and `require_live`.
 
+## 22. Request logging
+
+`RequestLogMiddleware` logs one `request.complete` record on `rn_forge.http` for
+each request. The message is the event name; the fields are:
+
+| Field | Value |
+| -- | -- |
+| `http.request.method` | the request method |
+| `url.path` | the path, without the query string |
+| `http.response.status_code` | the status sent; 500 when the application raised before a response started; absent when it ended without one |
+| `duration_ms` | how long the application took, in milliseconds |
+| `disconnected` | present, and `true`, only when the client left before the response was complete |
+
+The record is `INFO`, or `DEBUG` for a quiet path. A request with no response
+after `log_hung_seconds` also logs a `WARNING` `request.hung`, with the method
+and path.
+
+### At `DEBUG`
+
+With `rn_forge.http` enabled for `DEBUG`, a `request.started` record is written
+before the application is called, for quiet paths too:
+
+| Field | Value |
+| -- | -- |
+| `http.request.method` | the request method |
+| `url.path` | the path |
+| `url.query` | the query, decoded; absent when empty |
+| `http.request.headers` | lower-case name to value; repeated names are joined with `, ` |
+
+`request.complete` then also has `http.response.headers`, when a response
+started.
+
+With `log_http_bodies` as well, `request.complete` has these fields for each
+body that is not empty, under the prefix `http.request.body` or
+`http.response.body`. The request body is what the application read.
+
+| Field | Value |
+| -- | -- |
+| `<prefix>.size` | bytes that passed through |
+| `<prefix>.type` | the media type, without parameters; absent without a `content-type` |
+| `<prefix>` | the content, only for JSON and text |
+| `<prefix>.truncated` | present, and `true`, only when the content was cut |
+
+JSON (`application/json` or `+json`) has content up to 4096 bytes, when it is
+valid. Text (`text/*`) has its first 4096 bytes; a cut text ends at its last
+whitespace, and has no content without one. No other type has content, a form
+included, nor does a body with a `content-encoding` other than `identity`.
+Traffic is passed on unchanged.
+
+### What is redacted
+
+- A header, a query parameter or a JSON field whose name the default redaction
+  policy matches, such as `authorization`, `cookie`, `set-cookie`,
+  `x-api-key`, `password` or `token`.
+- The query parameters `code`, `sig`, `signature` and `x-amz-signature`, in any
+  case.
+- The query and the fragment of the URL in `referer`, `location` and
+  `content-location`, in the same way.
+- Credentials the policy recognises inside any value or text body, such as
+  `Bearer <token>` or a password in a URL.
+
+A secret under an unknown name, or written in free text, is **not** redacted.
+`url.path` is logged as it is.
+
 ## Conformance
 
 `rn_forge.web.conformance.CASES` is the executable form of this page. Each

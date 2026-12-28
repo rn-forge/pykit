@@ -55,8 +55,9 @@ ROWS = [{"id": "1"}, {"id": "2"}, {"id": "3"}]
 ITEM_VERSION, PAGE_DEFAULT, PAGE_CAP, REALM = 7, 2, 2, "conformance"
 
 
-# --- 1. tracing: rn_forge.django.tracing.instrument(), called once from
-# wsgi.py/asgi.py and manage.py, before Django loads — not a middleware.
+# --- 1. tracing: rn_forge.commons.startup.initialize_app() and then
+# rn_forge.django.tracing.instrument(), called once from wsgi.py/asgi.py and
+# manage.py, before Django loads — not a middleware.
 # DjangoInstrumentor inserts its own middleware into MIDDLEWARE at position 0.
 # Left out of this endpoint-only example — see `rn-forge-django`'s own
 # `docs/guides/quickstart.md`.

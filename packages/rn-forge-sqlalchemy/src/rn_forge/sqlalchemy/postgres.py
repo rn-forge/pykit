@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib
 from typing import Any
 
+from rn_forge.sqlalchemy.logging import log_sql
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
@@ -29,7 +30,9 @@ def create_postgres_engine(
 
     Every connection sets the session time zone to UTC, plus
     ``application_name``, ``statement_timeout`` and ``search_path`` when given.
-    The engine does not connect and creates no tables.
+    The engine does not connect and creates no tables. A database error's
+    message leaves out the statement's bound values.
+    :func:`~rn_forge.sqlalchemy.logging.log_sql` is applied to the engine.
 
     Args:
         url: A ``postgresql://``, ``postgres://`` or ``postgresql+asyncpg://``
@@ -101,11 +104,14 @@ def create_postgres_engine(
         "prepared_statement_cache_size": prepared_statement_cache_size,
         "statement_cache_size": prepared_statement_cache_size,
     }
-    return create_async_engine(
+    engine = create_async_engine(
         parsed.set(drivername="postgresql+asyncpg"),
         pool_size=pool_size,
         max_overflow=max_overflow,
         pool_pre_ping=pool_pre_ping,
         pool_recycle=pool_recycle_s,
         connect_args=connect_args,
+        hide_parameters=True,
     )
+    log_sql(engine)
+    return engine

@@ -22,6 +22,7 @@ deleted. A dropped idea is deleted too.
 | money-minor-units | Integer minor-unit money helpers: `to_minor` and `from_minor` over `Decimal`, refusing `float` and excess precision, with ISO 4217 exponents from a maintained source such as Babel. Waits for a second application that stores money. | E32 review, owner 2026-11-22 |
 | tenant-scoped-queries | A repository or `with_loader_criteria` helper in `rn-forge-sqlalchemy` that adds a tenant-column filter to every query and returns `None` for another tenant's id. Waits for a second multi-tenant SQLAlchemy application. | E32 review, owner 2026-11-22 |
 | [audited-saga-steps](#audited-saga-steps) | A helper for a multi-step operation whose steps each record their inverse before acting and undo newest first as one batch, run inside an F17.6 job. Waits for a second application after Apollo, likely PhotoTidy, that needs the same shape. | F15.5 review, owner 2026-12-06 |
+| [live-logging-control](live-logging-control.md) | Change log levels on a running application: an API a management console can call, and a scoped level for debugging one pass of a loop or recursion. Includes what to do with `AppLogger.update_level` and `restore_level`. | E55 review, owner 2026-12-27 |
 
 ## model-vocabulary
 

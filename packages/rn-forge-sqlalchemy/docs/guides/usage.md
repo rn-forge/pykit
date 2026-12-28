@@ -164,6 +164,70 @@ scheme is `postgresql://`, `postgres://` or `postgresql+asyncpg://`, and the
 driver is rewritten to `postgresql+asyncpg`. The engine does not connect and
 creates no tables.
 
+Both engine helpers hide a statement's bound values: a database error's message
+shows the SQL and not the parameters. An engine the application creates itself
+needs `hide_parameters=True` to do the same.
+
+## SQL logging
+
+An engine from either helper logs its statements on the `rn_forge.sql` logger.
+One statement gives at most one record, whose message is the event name:
+
+| Event | Level | When |
+| -- | -- | -- |
+| `sql.statement` | `DEBUG` | The statement succeeded and was not slow |
+| `sql.slow` | `WARNING` | It succeeded in over `LOG_SLOW_MS`; in place of `sql.statement` |
+| `sql.failed` | `WARNING` | The driver raised, slow or not |
+
+The exception of a failed statement still propagates. A cancelled statement logs
+nothing, and neither does an error with no statement, such as a refused
+connection.
+
+| Field | Content |
+| -- | -- |
+| `statement` | The text as sent to the driver |
+| `duration_ms` | Milliseconds, to 3 places. Absent when a failure came before the cursor ran |
+| `row_count` | The driver's row count. Absent when it reports none, and on `sql.failed` |
+| `error` | The class name of the driver's exception, on `sql.failed` only. Its message is not logged |
+| `parameters` | The bound values, only when `LOG_SQL_PARAMETERS` is true |
+
+`duration_ms` ends when the driver has executed the statement, not when the rows
+are read.
+
+| Setting | Effect |
+| -- | -- |
+| `LOG_SQL` | The level of `rn_forge.sql` |
+| `LOG_SLOW_MS` | Milliseconds after which a statement is slow; `0` turns the check off |
+| `LOG_SQL_PARAMETERS` | Log the bound values with all three events |
+
+For an engine the application makes itself, call `log_sql`, and pass
+`hide_parameters=True` so a database error's message leaves out the values:
+
+```python
+from rn_forge.sqlalchemy import log_sql
+from sqlalchemy.ext.asyncio import create_async_engine
+
+engine = create_async_engine(url, hide_parameters=True)
+log_sql(engine)
+```
+
+Put a query the application polls with inside `quiet_sql()`, so it does not fill
+the log at `DEBUG`:
+
+```python
+from rn_forge.sqlalchemy import quiet_sql
+
+with quiet_sql():
+    due = await session.scalar(select(func.count()).select_from(Reminder))
+```
+
+Inside the block `sql.statement` is not logged; `sql.slow` and `sql.failed` are.
+It applies to the current task or thread only, and can be nested. Do not hold it
+across a `yield` in a generator, where it would apply to the caller too.
+
+The polling the package does itself is already quiet: the job worker's look for
+pending jobs, a job's reads of its cancel flag, and the read in `job_deltas`.
+
 ## Testing against PostgreSQL
 
 Install `rn-forge-sqlalchemy[postgres,testing]`, then load the plugin in the
@@ -242,6 +306,49 @@ await worker.close()
 process sets `cancel_requested`. Jobs left running by a previous process are
 failed at `start()`; jobs left pending are held, run or failed per
 `leftover_pending`.
+
+One database supports one running `JobWorker`: a second worker's `start()` fails
+the first one's running jobs.
+
+### Job logging
+
+The worker logs each job on `rn_forge.jobs`. The message is the event name and
+the fields are `extra`.
+
+| Event | Level | When | Fields |
+| -- | -- | -- | -- |
+| `job.enqueued` | `INFO` | `enqueue` has committed | `job_id`, `job_type` |
+| `job.started` | `INFO` | The job begins, unless it was already cancelled | `job_id`, `job_type` |
+| `job.finished` | `INFO` | Success is committed | `job_id`, `job_type`, `duration_ms` |
+| `job.failed` | `ERROR` | The job fails, before the failure is stored | `job_id`, `job_type`, `reason`; `duration_ms` if it had started |
+| `job.cancelled` | `WARNING` | The cancel is committed | `job_id`, `job_type`; `duration_ms` if it had started |
+| `job.recovered` | `WARNING` | `start()` failed or held a job | `interrupted`, `failed`, `held` |
+| `job.progress` | `DEBUG` | `progress` has committed | `job_id`, `progress` (the percentage) |
+| `job.claim_failed` | `ERROR`, traceback | Claiming pending jobs raised |  |
+| `job.callback_failed` | `ERROR`, traceback | `on_terminal` raised | `job_id` |
+
+`reason` is `exception` (with the handler's traceback), `no_handler` (without
+one) or `result_not_json` (with the serialization error's). `duration_ms` counts
+from `job.started`. A running job that is cancelled logs when it ends, and one
+still running when `shutdown_grace` ends is counted by the next `start()`.
+
+The payload, the result and the progress note are not logged. `LOG_JOBS` sets
+the level of `rn_forge.jobs` when logging is configured through `LogSettings`,
+under its prefix.
+
+Every line logged while a job runs has its `job_id`, the handler's own lines
+included. The job also runs in a span named `job <type>`, with `job_id` and
+`job_type` attributes and an error status if it fails, so a tracing backend
+receives one span per job.
+
+The trace ID of a job's lines is that of the request that called `enqueue`. It
+is remembered in the memory of the worker that enqueued the job, for the last
+10,000 jobs. A job gets a new trace ID when it was enqueued outside a request,
+runs after a restart or in another process, or was dropped from that memory.
+`job_id` joins the two: `job.enqueued` has it under the request's trace ID.
+Trace IDs need a tracer provider and log correlation, as the
+[logging guide](https://rn-forge.github.io/pykit/packages/rn-forge-commons/latest/guides/logging.html)
+of `rn-forge-commons` describes.
 
 ### Job deltas
 

@@ -5,6 +5,75 @@ Notable changes to `rn-forge-commons`, newest first, in the
 
 ## [Unreleased]
 
+## [0.10.11] - 2026-12-28
+
+### Added
+
+- `JobRunner.start` takes `always_call`, to call a job that was cancelled before
+  it got a slot.
+- `initialize_app()` in `rn_forge.commons.startup` (`settings` and `otel`
+  extras) sets up logging, tracing and the server's access log with one call.
+  It logs to stdout.
+- Lines logged in a `JobRunner` job have a `job_id` field on the handlers
+  `AppLogger.initialize` configures.
+- `setup_tracing()` in `rn_forge.commons.tracing` sets a tracer provider that
+  exports nothing, for trace IDs with no tracing backend. The `otel` extra now
+  includes `opentelemetry-sdk`.
+- `replace_server_access_log()` drops uvicorn's and gunicorn's access lines
+  while a pykit request middleware logs them, and uvicorn's traceback for an
+  exception pykit has logged.
+- `ThreadActor` logs each call on `rn_forge.actor`, with how long it waited and
+  ran: `actor.call` at `DEBUG`, or `actor.slow` at `WARNING` past
+  `LogOptions.slow_ms`.
+- `SubprocessRunner` logs each command on `rn_forge.process` at `DEBUG`, as
+  `process.complete`, with secrets passed by name redacted.
+- `ResilientAsyncHttpClient` logs `client.attempt`, `client.retry` and
+  `client.failed`, without query strings.
+- `LogSettings` in `rn_forge.commons.logging.settings` (`settings` extra) reads
+  the logging configuration from environment variables, and its
+  `initialize_logging` configures logging with it. `LogSettings.log_stream`
+  chooses the console's stream.
+- `LogOptions` and `log_options()`, the logging switches that are not levels.
+- `AppLogger.initialize` takes `stream`, the console's stream: `stderr` by
+  default, or `stdout`.
+- `AppLogger.initialize` takes `append_fields`, to write `extra` fields in text
+  output, and `AppLogger.is_configured()` says whether it has run.
+- `AppLogger.initialize` takes `file_max_bytes` and `file_backups`, to rotate
+  the log file by size.
+- `AppLogger.capture_server_log()` sends uvicorn's server records to the
+  application's handlers.
+- `RedactionPolicy.scrub_postgres_details`, on by default, replaces the key and
+  row values PostgreSQL puts in an error.
+
+### Changed
+
+- `ThreadActor` runs and logs each call in a copy of the caller's `contextvars`
+  context.
+- `JobRunner` logs on `rn_forge.jobs`.
+- `ThreadActor`'s two records moved to the `rn_forge.actor` logger and were
+  renamed: `ThreadActor.close.timeout` is now `actor.close_timeout`, and
+  `ThreadActor.on_close.error` is now `actor.close_failed`.
+- `Process` logs on `rn_forge.process`, with secrets passed by name redacted,
+  and `ResilientAsyncHttpClient` on `rn_forge.client`; its circuit record is
+  now `client.circuit`.
+- `LogSettings.initialize_logging` sets the `stamina` logger to at least
+  `ERROR`, because its retry warning holds the full URL.
+- `initialize` calls `capture_server_log()` when it configures the root logger.
+  uvicorn's start-up lines now follow the application's level and format, so a
+  level above `INFO` hides them.
+- The default redaction policy redacts API keys by key name, such as
+  `x-api-key`, `api_key` and `apiKey`.
+- JSON output no longer has uvicorn's `color_message` field.
+
+### Fixed
+
+- Tracebacks are redacted in plain, JSON and Rich output, unless `redact=False`.
+- uvicorn's own error records reach the application's console and file.
+- An `update_loggers` level below `level` takes effect on the console and the
+  file; the handlers no longer drop those records. A logger given a lower
+  level in code, outside `update_loggers`, was dropped by the handlers before;
+  once an override lowers them, its own level applies.
+
 ## [0.10.10] - 2026-12-12
 
 ### Changed

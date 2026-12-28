@@ -1,6 +1,7 @@
 """Async SQLAlchemy models, upsert and keyset pagination over :mod:`rn_forge.web`."""
 
 from rn_forge.sqlalchemy.concurrency import update_versioned
+from rn_forge.sqlalchemy.logging import log_sql, quiet_sql
 from rn_forge.sqlalchemy.models import (
     NAMING_CONVENTION,
     AuditMixin,
@@ -29,7 +30,9 @@ __all__ = [
     "create_sqlite_engine",
     "keyset",
     "live",
+    "log_sql",
     "next_page_token",
+    "quiet_sql",
     "soft_delete",
     "undelete",
     "update_versioned",

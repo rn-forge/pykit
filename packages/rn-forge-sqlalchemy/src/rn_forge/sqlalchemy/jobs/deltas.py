@@ -4,6 +4,7 @@ import asyncio
 from collections.abc import AsyncIterator
 
 from rn_forge.sqlalchemy.jobs.models import TERMINAL, Job, JobSnapshot, JobState
+from rn_forge.sqlalchemy.logging import quiet_sql
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -45,7 +46,10 @@ async def job_deltas(
         if not first:
             await asyncio.sleep(interval)
         async with sessions() as session:
-            result = await session.scalars(select(Job).order_by(Job.created_at, Job.id))
+            with quiet_sql():
+                result = await session.scalars(
+                    select(Job).order_by(Job.created_at, Job.id)
+                )
             snapshots = [JobSnapshot.from_job(job) for job in result]
         current = {s.id: (s.state, s.progress, s.progress_note) for s in snapshots}
         if first:

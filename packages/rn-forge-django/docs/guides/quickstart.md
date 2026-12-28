@@ -44,11 +44,25 @@ pagination and camelCase JSON — the same wire an `rn-forge-fastapi` service
 speaks:
 
 ```python
-# manage.py, wsgi.py, asgi.py — before Django loads
+# wsgi.py, asgi.py — before Django loads
+from rn_forge.commons.startup import initialize_app  # rn-forge-commons[otel,settings]
 from rn_forge.django.tracing import instrument  # the `otel` extra
 
+initialize_app("orders")  # logging, trace IDs and the server's access log
 instrument()
 ```
+
+`manage.py` makes the same calls with
+`initialize_app("orders", stream="stderr")`, because its commands print their
+results on stdout.
+
+With a tracing backend, pass the function that configures it as `tracing`.
+
+Django applies its `LOGGING` after this call. A project's own `LOGGING` must set
+`disable_existing_loggers` to `False`, because it is `True` when left out and
+then disables loggers that exist already. Leave `root` out of it to keep pykit's
+output: a `root` entry replaces pykit's handlers, so the lines are written in
+the project's format and pykit's log file gets none.
 
 ```python
 from rn_forge.django.security import SECURITY_SETTINGS
@@ -56,6 +70,7 @@ from rn_forge.django.security import SECURITY_SETTINGS
 MIDDLEWARE = [
     # DjangoInstrumentor (from instrument(), above) inserts its own middleware
     # at position 0 here, ahead of everything below.
+    "rn_forge.django.middleware.RequestLogMiddleware",  # request.complete, one per request
     "django.middleware.http.ConditionalGetMiddleware",  # If-None-Match -> 304 on any ETag response
     "django.middleware.security.SecurityMiddleware",  # nosniff, Referrer-Policy, X-Frame-Options, HSTS
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -65,6 +80,38 @@ MIDDLEWARE = [
 
 globals().update(SECURITY_SETTINGS)  # or assign SECURE_CONTENT_TYPE_NOSNIFF etc. yourself
 ```
+
+### Request logging
+
+`RequestLogMiddleware` logs one `request.complete` record on `rn_forge.http` for
+each request, under WSGI and ASGI. Section 22 of `rn-forge-web`'s API
+conventions lists the fields. Nothing shows until logging is initialised, which
+`initialize_app()` does.
+
+The liveness and readiness paths log at `DEBUG`. To change which paths do,
+subclass the middleware and list the subclass in `MIDDLEWARE` instead:
+
+```python
+from rn_forge.django.middleware import RequestLogMiddleware
+
+
+class AppRequestLogMiddleware(RequestLogMiddleware):
+    quiet_paths = ("/livez", "/readyz", "/metrics")
+```
+
+The middleware logs no traceback; `django.request` still does.
+
+uvicorn's and gunicorn's access line repeats `request.complete`, and
+`initialize_app()` drops it; `server_access_log="keep"` keeps it. The line is
+dropped while the middleware is installed and `rn_forge.http` is enabled for
+`INFO`, and comes back otherwise, such as with `LOG_HTTP=WARNING` or `OFF`. A
+path that logs at `DEBUG` has no server line either. The call is process-wide,
+so it also drops the access lines of an application without the middleware in
+the same process.
+
+Not reported: a request that hangs (the server's worker timeout covers WSGI), a
+client that disconnects during a streamed response, and any disconnect under
+WSGI.
 
 ### CORS
 
@@ -110,8 +157,8 @@ urlpatterns = [
 `/healthz` (a deprecated alias of `/livez`), each with no trailing slash — a
 probe on every host fails on a redirect, and `APPEND_SLASH` would send one.
 
-With the `otel` extra and `instrument()`, the request span is the access record:
-method, path, status and duration.
+With the `otel` extra and `instrument()`, the request span carries the method,
+path, status and duration; `request.complete` is the access record.
 
 ### Deprecating a view
 

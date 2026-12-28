@@ -5,19 +5,24 @@
 
 - **Keys.** A value stored under a key matching ``field_pattern`` is replaced
   wholesale, whatever its type, except ``None`` and ``""``, which are kept.
-  :meth:`RedactionPolicy.default` matches a key whose final segment is
-  ``authorization``, ``cookie``, ``password``, ``secret`` or ``token`` (plural
-  allowed), case-insensitively. Segments split on ``_``, ``-``, ``.`` and a
-  camelCase boundary, so ``access_token`` and ``accessToken`` match while
-  ``token_count`` does not.
+  :meth:`RedactionPolicy.default` matches a key that ends in the segment
+  ``authorization``, ``cookie``, ``password``, ``secret`` or ``token``, or in an
+  API key (``api_key``, ``x-api-key``, ``apiKey``), plural allowed,
+  case-insensitively. Segments split on ``_``, ``-``, ``.`` and a camelCase
+  boundary, so ``access_token`` and ``accessToken`` match while ``token_count``
+  and a bare ``key`` do not.
 - **Values.** Any string, under any key, has the credential in
   ``Bearer <token>`` and ``Basic <credential>`` replaced when
   ``scrub_credentials`` is set, and the password in ``scheme://user:password@host``
   replaced when ``scrub_url_passwords`` is set. A credential must contain a
   digit, a symbol or an inner capital; a plain word after the scheme is kept.
+- **PostgreSQL details.** When ``scrub_postgres_details`` is set, any string has
+  the values in ``Key (<columns>)=(<values>)`` and
+  ``Failing row contains (<values>)`` replaced, and keeps the column names. When
+  the text PostgreSQL writes after the values is missing, the rest of the line
+  is replaced.
 
 Dicts, lists and tuples are rebuilt, at any depth; the input is never mutated.
-Exception tracebacks are not inspected.
 """
 
 # Exemption to design principle 1 (ADR-0001): no maintained library redacts
@@ -37,7 +42,7 @@ REDACTED: Final = "[redacted]"
 
 _DEFAULT_FIELD_PATTERN: Final = re.compile(
     r"(?:^|[_.-]|(?-i:(?<=[a-z])(?=[A-Z])))"
-    r"(?:authorization|cookie|password|secret|token)s?$",
+    r"(?:api[_.-]?key|authorization|cookie|password|secret|token)s?$",
     re.IGNORECASE,
 )
 # A credential must hold a digit, a symbol or an inner capital; a plain word after
@@ -48,6 +53,19 @@ _CREDENTIAL: Final = re.compile(
 )
 _URL_PASSWORD: Final = re.compile(
     r"(\b[A-Za-z][A-Za-z0-9+.-]*://[^\s:/@]*:)[^\s@/]+(?=@)"
+)
+# A value may hold ")" or a line break, so both end at the text PostgreSQL writes
+# after it.
+_PG_KEY: Final = re.compile(
+    r"(\bkey \([^\n]*?\)=\()"
+    r"(?:.*?(?=\)(?: already exists| is not present in| is still referenced from"
+    r"| is duplicated| conflicts with existing key|\.(?:\\n|[\"']|$)))"
+    r"|[^\n]*)",
+    re.IGNORECASE | re.DOTALL | re.MULTILINE,
+)
+_PG_ROW: Final = re.compile(
+    r"(\bFailing row contains \()(?:.*?(?=\)\.(?:\\n|[\"']|$))|[^\n]*)",
+    re.DOTALL | re.MULTILINE,
 )
 
 
@@ -61,11 +79,15 @@ class RedactionPolicy:
             ``Basic <credential>`` inside string values.
         scrub_url_passwords: Replace the password in
             ``scheme://user:password@host`` inside string values.
+        scrub_postgres_details: Replace the values in PostgreSQL's
+            ``Key (<columns>)=(<values>)`` and
+            ``Failing row contains (<values>)`` inside string values.
     """
 
     field_pattern: re.Pattern[str]
     scrub_credentials: bool = True
     scrub_url_passwords: bool = True
+    scrub_postgres_details: bool = True
 
     @classmethod
     def default(cls) -> RedactionPolicy:
@@ -73,7 +95,11 @@ class RedactionPolicy:
         return cls(field_pattern=_DEFAULT_FIELD_PATTERN)
 
     def scrub(self, text: str) -> str:
-        """Return *text* with credentials and URL passwords replaced."""
+        """Return *text* with the secrets its flags select replaced."""
+        # First, so that a credential scrub cannot eat the end of a value.
+        if self.scrub_postgres_details:
+            text = _PG_KEY.sub(lambda m: m.group(1) + REDACTED, text)
+            text = _PG_ROW.sub(lambda m: m.group(1) + REDACTED, text)
         if self.scrub_credentials:
             text = _CREDENTIAL.sub(lambda m: m.group(1) + REDACTED, text)
         if self.scrub_url_passwords:

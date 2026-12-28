@@ -1,23 +1,31 @@
 """Tests for standard FastAPI application construction."""
 
 import asyncio
+import logging
+import logging.config
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 import pytest
 from assertpy import assert_that
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Request
 from fastapi.testclient import TestClient
 from opentelemetry import trace
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from opentelemetry.trace import SpanKind
+from rn_forge.commons import AppLogger
+from rn_forge.commons.logging import LogOptions, options
 from rn_forge.fastapi import AppConfig, CorsPolicy, FastApiApp
 from rn_forge.web import (
     API_CATALOG_PATH,
     DOCS_PATH,
+    LEGACY_LIVENESS_PATH,
     LINKSET_MEDIA_TYPE,
+    LIVENESS_PATH,
     OPENAPI_PATH,
+    READINESS_PATH,
     CheckResult,
     ProblemType,
     default_registry,
@@ -257,3 +265,195 @@ def test_tracing_on_records_one_server_span(spans):
     client.get("/healthz")
     kinds = [span.kind for span in spans.get_finished_spans()]
     assert_that(kinds.count(SpanKind.SERVER)).is_equal_to(1)
+
+
+UVICORN_LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "default": {"class": "logging.StreamHandler", "stream": "ext://sys.stderr"},
+        "access": {"class": "logging.StreamHandler", "stream": "ext://sys.stdout"},
+    },
+    "loggers": {
+        "uvicorn": {"handlers": ["default"], "level": "INFO", "propagate": False},
+        "uvicorn.error": {"level": "INFO"},
+        "uvicorn.access": {"handlers": ["access"], "level": "INFO", "propagate": False},
+    },
+}
+
+
+def _logger_state(name: str) -> tuple[list[logging.Handler], int, bool]:
+    logger = logging.getLogger(name)
+    return list(logger.handlers), logger.level, logger.propagate
+
+
+@pytest.fixture
+def server_logging():
+    names = ("uvicorn", "uvicorn.error", "uvicorn.access")
+    saved = {name: _logger_state(name) for name in names}
+    AppLogger._configured = False
+    yield
+    AppLogger._configured = False
+    logging.getLogger().handlers.clear()
+    for name, (handlers, level, propagate) in saved.items():
+        logger = logging.getLogger(name)
+        logger.handlers[:] = handlers
+        logger.setLevel(level)
+        logger.propagate = propagate
+
+
+@pytest.mark.usefixtures("server_logging")
+def test_uvicorn_errors_are_captured_when_the_app_starts(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    AppLogger.initialize(
+        root_logger_name="test",
+        level=logging.INFO,
+        file=str(tmp_path / "app.log"),
+        enable_color=False,
+    )
+    app = FastApiApp()
+    logging.config.dictConfig(UVICORN_LOGGING)
+
+    with TestClient(app):
+        logging.getLogger("uvicorn.error").error("server exploded")
+
+    assert_that(capsys.readouterr().err.count("server exploded")).is_equal_to(1)
+    assert_that(
+        (tmp_path / "app.log").read_text().count("server exploded")
+    ).is_equal_to(1)
+
+
+@pytest.mark.usefixtures("server_logging")
+def test_startup_leaves_uvicorn_alone_without_app_logging():
+    app = FastApiApp()
+    logging.config.dictConfig(UVICORN_LOGGING)
+    before = _logger_state("uvicorn")
+
+    with TestClient(app):
+        assert_that(_logger_state("uvicorn")).is_equal_to(before)
+
+
+def test_on_startup_handlers_and_lifespan_state_survive():
+    events: list[str] = []
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        yield {"greeting": "hello"}
+
+    router = APIRouter()
+
+    @router.get("/greeting")
+    async def greeting(request: Request) -> dict[str, str]:
+        return {"greeting": request.state.greeting}
+
+    with TestClient(FastApiApp(on_startup=[lambda: events.append("startup")])):
+        assert_that(events).is_equal_to(["startup"])
+    with TestClient(FastApiApp(routers=(router,), lifespan=lifespan)) as client:
+        assert_that(client.get("/greeting").json()).is_equal_to({"greeting": "hello"})
+
+
+@pytest.fixture
+def http_log(caplog: pytest.LogCaptureFixture) -> pytest.LogCaptureFixture:
+    caplog.set_level(logging.DEBUG, logger="rn_forge.http")
+    return caplog
+
+
+def _completed(caplog: pytest.LogCaptureFixture) -> list[logging.LogRecord]:
+    return [
+        record
+        for record in caplog.records
+        if record.name == "rn_forge.http" and record.msg == "request.complete"
+    ]
+
+
+def _raising_app(config: AppConfig | None = None) -> TestClient:
+    router = APIRouter()
+
+    @router.get("/boom")
+    async def boom() -> None:
+        raise RuntimeError("boom")
+
+    app = FastApiApp(config, routers=(router,))
+    return TestClient(app, raise_server_exceptions=False)
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "body", "status"),
+    [
+        ("GET", "/openapi.json", None, 200),
+        ("GET", "/nope", None, 404),
+        ("POST", "/nope", b"x" * 1_048_577, 413),
+    ],
+)
+def test_requests_are_logged_by_default(http_log, method, path, body, status):
+    TestClient(FastApiApp()).request(method, path, content=body)
+
+    [record] = _completed(http_log)
+    assert_that(record.levelno).is_equal_to(logging.INFO)
+    assert_that(record.__dict__["http.response.status_code"]).is_equal_to(status)
+
+
+def test_a_cors_preflight_is_logged(http_log):
+    app = FastApiApp(AppConfig(cors=CorsPolicy(allow_origins=("https://example.com",))))
+    TestClient(app).options(
+        "/nope",
+        headers={
+            "Origin": "https://example.com",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+
+    [record] = _completed(http_log)
+    assert_that(record.__dict__["http.request.method"]).is_equal_to("OPTIONS")
+
+
+def test_a_route_that_raises_logs_one_traceback(http_log):
+    _raising_app().get("/boom")
+
+    [error] = [record for record in http_log.records if record.exc_info]
+    assert_that(error.levelno).is_equal_to(logging.ERROR)
+    [complete] = _completed(http_log)
+    assert_that(complete.__dict__["http.response.status_code"]).is_equal_to(500)
+
+
+@pytest.mark.parametrize(
+    ("config", "path"),
+    [
+        (AppConfig(), LIVENESS_PATH),
+        (AppConfig(), READINESS_PATH),
+        (AppConfig(), LEGACY_LIVENESS_PATH),
+        (AppConfig(liveness_path="/alive"), "/alive"),
+    ],
+)
+def test_health_paths_log_at_debug(http_log, config, path):
+    TestClient(FastApiApp(config)).get(path)
+
+    [record] = _completed(http_log)
+    assert_that(record.levelno).is_equal_to(logging.DEBUG)
+
+
+def test_log_none_logs_no_traceback(http_log):
+    _raising_app(AppConfig(log=None)).get("/boom")
+
+    assert_that([r for r in http_log.records if r.exc_info]).is_empty()
+    assert_that(_completed(http_log)).is_length(1)
+
+
+def test_bodies_are_logged_on_request(caplog, monkeypatch):
+    monkeypatch.setattr(options, "_current", LogOptions(http_bodies=True))
+    caplog.set_level(logging.DEBUG, logger="rn_forge.http")
+    app = FastApiApp()
+
+    @app.post("/login")
+    async def login(payload: dict[str, str]) -> dict[str, str]:
+        return payload
+
+    sent = {"user": "ann", "password": "sekret"}
+    response = TestClient(app).post("/login", json=sent)
+
+    assert_that(response.json()).is_equal_to(sent)
+    (record,) = [r for r in caplog.records if r.getMessage() == "request.complete"]
+    for key in ("http.request.body", "http.response.body"):
+        assert_that(record.__dict__[key]).contains("ann", "[redacted]")
+        assert_that(record.__dict__[key]).does_not_contain("sekret")

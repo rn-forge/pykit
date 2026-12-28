@@ -11,17 +11,25 @@ Tracing is W3C Trace Context, propagated and read through OpenTelemetry — not 
 house header or a WSGI middleware.
 
 ```python
-# manage.py, wsgi.py, asgi.py — before Django loads
+# wsgi.py, asgi.py — before Django loads
 from opentelemetry.instrumentation.django import DjangoInstrumentor
+from rn_forge.commons.startup import initialize_app  # rn-forge-commons[otel,settings]
 
+initialize_app("orders")  # logging, trace IDs and the server's access log
 DjangoInstrumentor().instrument()
 ```
+
+`manage.py` makes the same calls with
+`initialize_app("orders", stream="stderr")`, because its commands print their
+results on stdout.
 
 `DjangoInstrumentor` inserts its own middleware into `MIDDLEWARE` at position 0,
 so it wraps everything downstream — including the exception handler.
 `rn_forge.django.tracing.instrument()` (the `otel` extra) does this call and
 also installs a `TraceResponsePropagator` when the application has not already
 set one.
+
+With a tracing backend, pass the function that configures it as `tracing`.
 
 ## 2. Errors — a DRF exception handler
 

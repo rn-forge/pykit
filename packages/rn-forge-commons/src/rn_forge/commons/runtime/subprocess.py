@@ -22,8 +22,9 @@ from rn_forge.commons.exceptions import AppException
 from rn_forge.commons.lang.dataclasses import DataclassMixin
 from rn_forge.commons.lang.reflection import ReflectUtils
 from rn_forge.commons.logging import AppLogger
+from rn_forge.commons.runtime._argv import redact_argv, redact_output
 
-_LOGGER = AppLogger.get_logger(__name__)
+_LOGGER = AppLogger.get_logger("rn_forge.process")
 
 __all__ = ["Process"]
 
@@ -32,7 +33,7 @@ def _require_executable(name: str) -> str:
     """Return the full path to *name* or raise :exc:`~rn_forge.commons.AppException` if not on PATH."""
     path = shutil.which(name)
     if path is None:
-        _LOGGER.warning("Executable not found on PATH: {}", name)  # noqa: PLE1205  # brace-style log format
+        _LOGGER.warning("Executable not found on PATH: {}", *redact_argv([name]))
         raise AppException("Executable not found on PATH: {}", name)
     return path
 
@@ -163,8 +164,8 @@ class Process(DataclassMixin):
         completed: subprocess.CompletedProcess[Any] | None = None
         _LOGGER.info(  # noqa: PLE1205  # brace-style log format
             "Process.execute | name={} | args={} | cwd={}",
-            name,
-            args,
+            redact_output(name, args),
+            tuple(redact_argv(args)),
             kwargs.get("cwd"),
         )
 
@@ -196,9 +197,9 @@ class Process(DataclassMixin):
         if return_code != 0 and fail_on_error:
             _LOGGER.error(  # noqa: PLE1205  # brace-style log format
                 "Process failed | name={} exit={} stderr={}",
-                name,
+                redact_output(name, args),
                 return_code,
-                stderr,
+                redact_output(stderr or "", args),
             )
             raise AppException(
                 "Process '{}' failed (exit {}): {}",
@@ -212,14 +213,18 @@ class Process(DataclassMixin):
         if return_code != 0:
             _LOGGER.warning(  # noqa: PLE1205  # brace-style log format
                 "Process completed with non-zero exit | name={} exit={} stderr={}",
-                name,
+                redact_output(name, args),
                 return_code,
-                stderr,
+                redact_output(stderr or "", args),
             )
         elif completed is None:
-            _LOGGER.warning("Process not executed: {}", name)  # noqa: PLE1205  # brace-style log format
+            _LOGGER.warning("Process not executed: {}", redact_output(name, args))  # noqa: PLE1205  # brace-style log format
         else:
-            _LOGGER.verbose("Process completed successfully: {}[{}]", name, return_code)
+            _LOGGER.verbose(
+                "Process completed successfully: {}[{}]",
+                redact_output(name, args),
+                return_code,
+            )
 
         return process
 
@@ -249,9 +254,10 @@ class Process(DataclassMixin):
         """
         path = Path(file)
         if not path.is_file():
-            _LOGGER.warning("Python script not found: {}", path)  # noqa: PLE1205  # brace-style log format
+            _LOGGER.warning("Python script not found: {}", *redact_argv([str(path)]))
             raise AppException("Python script not found: {}", path)
-        _LOGGER.debug("Process.python | path={} | args={}", path, args)  # noqa: PLE1205  # brace-style log format
+        target, *shown = redact_argv([str(path), *args])
+        _LOGGER.debug("Process.python | path={} | args={}", target, tuple(shown))  # noqa: PLE1205  # brace-style log format
         return cls.execute(
             kwargs.pop("name", f"python[{path.stem}]"),
             sys.executable,
@@ -278,10 +284,11 @@ class Process(DataclassMixin):
         """
         path = Path(pom)
         if not path.is_file():
-            _LOGGER.warning("POM file not found: {}", path)  # noqa: PLE1205  # brace-style log format
+            _LOGGER.warning("POM file not found: {}", *redact_argv([str(path)]))
             raise AppException("POM file not found: {}", path)
         goal = args[-1] if args else ""
-        _LOGGER.debug("Process.mvn | pom={} | args={}", path, args)  # noqa: PLE1205  # brace-style log format
+        target, *shown = redact_argv([str(path), *args])
+        _LOGGER.debug("Process.mvn | pom={} | args={}", target, tuple(shown))  # noqa: PLE1205  # brace-style log format
         return cls.execute(
             kwargs.pop("name", f"mvn[{path.parent.stem}][{goal}]"),
             _require_executable("mvn"),
@@ -311,9 +318,12 @@ class Process(DataclassMixin):
         project_path = Path(project)
         package_json = project_path / "package.json"
         if not package_json.is_file():
-            _LOGGER.warning("package.json not found: {}", package_json)  # noqa: PLE1205  # brace-style log format
+            _LOGGER.warning(
+                "package.json not found: {}", *redact_argv([str(package_json)])
+            )
             raise AppException("package.json not found: {}", package_json)
-        _LOGGER.debug("Process.npm | project={} | args={}", project_path, args)  # noqa: PLE1205  # brace-style log format
+        target, *shown = redact_argv([str(project_path), *args])
+        _LOGGER.debug("Process.npm | project={} | args={}", target, tuple(shown))  # noqa: PLE1205  # brace-style log format
         return cls.execute(
             kwargs.pop("name", f"npm[{project_path.stem}]"),
             _require_executable("npm"),
@@ -343,8 +353,13 @@ class Process(DataclassMixin):
         if not cmd:
             _LOGGER.warning("az: cmd is required")
             raise AppException("az: cmd is required")
-        _LOGGER.debug("Process.az | cmd={} | args={}", cmd, args)  # noqa: PLE1205  # brace-style log format
         cmd_parts = cmd.split()
+        shown = redact_argv([*cmd_parts, *args])
+        _LOGGER.debug(  # noqa: PLE1205  # brace-style log format
+            "Process.az | cmd={} | args={}",
+            " ".join(shown[: len(cmd_parts)]),
+            tuple(shown[len(cmd_parts) :]),
+        )
         return cls.execute(
             kwargs.pop("name", f"az[{cmd}]"),
             _require_executable("az"),
@@ -385,13 +400,16 @@ class Process(DataclassMixin):
             raise AppException("pwsh: cmd_or_script is required")
         path = Path(cmd_or_script)
         if mode == "file" and not path.is_file():
-            _LOGGER.warning("PowerShell script not found: {}", path)  # noqa: PLE1205  # brace-style log format
+            _LOGGER.warning(
+                "PowerShell script not found: {}", *redact_argv([str(path)])
+            )
             raise AppException("PowerShell script not found: {}", path)
+        target, *shown = redact_argv([str(cmd_or_script), *args])
         _LOGGER.debug(  # noqa: PLE1205  # brace-style log format
             "Process.pwsh | mode={} | target={} | args={}",
             mode,
-            cmd_or_script,
-            args,
+            target,
+            tuple(shown),
         )
         return cls.execute(
             kwargs.pop("name", f"pwsh[{path.stem}]"),

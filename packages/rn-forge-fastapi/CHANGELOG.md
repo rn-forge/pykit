@@ -5,6 +5,34 @@ Notable changes to `rn-forge-fastapi`, newest first, in the
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
+### Changed
+
+- **Breaking:** `FastApiApp` with `AppConfig.tracing` on, the default, does not
+  start without a tracer provider. Call
+  `rn_forge.commons.startup.initialize_app()`
+  (`rn-forge-commons[otel,settings]`) or
+  `rn_forge.commons.tracing.setup_tracing()`, configure a tracing backend, or
+  set `AppConfig(tracing=False)`.
+- `FastApiApp` does not instrument an application that is already instrumented.
+- `FastApiApp` logs on `rn_forge.http` by default, so upgrading adds these
+  lines: a `request.complete` record for each request, and a traceback for
+  each server error, because `AppConfig.log` now defaults to
+  `log_server_errors()`.
+- `log_server_errors()` logs on `rn_forge.http` instead of
+  `rn_forge.fastapi.problem`. The record's message is now
+  `problem.server_error`, and the status, path and trace ID are the `extra`
+  fields `http.response.status_code`, `url.path` and `trace_id`.
+- After `replace_server_access_log()` from `rn-forge-commons`, uvicorn's
+  traceback is dropped for an exception `log_server_errors()` has logged.
+- Requires `rn-forge-commons>=0.10.11` and `rn-forge-web>=0.5.4`.
+
+### Fixed
+
+- `FastApiApp` calls `AppLogger.capture_server_log()` at startup, so uvicorn's
+  error records reach the application's console and file.
+
 ## [0.5.9] - 2026-12-12
 
 ### Changed

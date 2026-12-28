@@ -5,6 +5,7 @@ from rn_forge.web.asgi import (
     BodySizeLimitMiddleware,
     Message,
     Receive,
+    RequestLogMiddleware,
     Scope,
     Send,
 )
@@ -304,6 +305,7 @@ __all__ = [
     "ReadMask",
     "Receive",
     "RemoteProblem",
+    "RequestLogMiddleware",
     "RequestSpec",
     "ResourceDeleted",
     "ResourceNotDeleted",

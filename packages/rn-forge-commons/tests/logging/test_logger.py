@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import builtins
 import logging
+import logging.config
 import re
 import subprocess
 import sys
@@ -12,6 +13,7 @@ from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Barrier
+from typing import Any
 
 import pytest
 import rn_forge.commons.logging.logger as logging_module
@@ -532,16 +534,66 @@ def test_logging_config_defaults() -> None:
     assert defaults["enable_otel_correlation"] is False
 
 
+@pytest.mark.parametrize("stream", ["stdout", "stderr"])
 def test_logging_config_defaults_handles_isatty_error(
-    monkeypatch: pytest.MonkeyPatch,
+    stream: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    class BadStdout:
+    class BadStream:
         def isatty(self):
             raise RuntimeError("boom")
 
-    monkeypatch.setattr(logging_module.sys, "stdout", BadStdout())
-    defaults = LoggingConfig.defaults()
+    monkeypatch.setattr(logging_module.sys, stream, BadStream())
+    defaults = LoggingConfig.defaults(stream)
     assert defaults["isatty"] is False
+
+
+@pytest.mark.parametrize("stream", ["stdout", "stderr", None])
+@pytest.mark.parametrize(
+    "console",
+    [{}, {"use_json": True}, {"enable_color": True, "isatty": True}],
+    ids=["plain", "json", "rich"],
+)
+def test_the_console_writes_to_the_chosen_stream(
+    stream: str | None,
+    console: dict[str, bool],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setenv("COLUMNS", "400")
+    monkeypatch.delenv("FORCE_COLOR", raising=False)
+    monkeypatch.delenv("TTY_COMPATIBLE", raising=False)
+    monkeypatch.setattr(sys, "excepthook", sys.excepthook)
+    monkeypatch.setattr(AppLogger, "_rich_tracebacks_installed", False)
+    arguments: dict[str, Any] = {**console}
+    if stream is not None:
+        arguments["stream"] = stream
+    AppLogger.initialize(root_logger_name="test", force_reconfigure=True, **arguments)
+
+    _logger("test.stream").info("chosenline")
+
+    captured = capsys.readouterr()
+    chosen, other = (
+        (captured.out, captured.err)
+        if stream == "stdout"
+        else (captured.err, captured.out)
+    )
+    assert "chosenline" in chosen
+    assert "chosenline" not in other
+
+
+@pytest.mark.parametrize("terminal", ["stdout", "stderr"])
+def test_the_terminal_check_looks_at_the_chosen_stream(
+    terminal: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for name in ("stdout", "stderr"):
+        stream = types.SimpleNamespace(isatty=lambda tty=name == terminal: tty)
+        monkeypatch.setattr(logging_module.sys, name, stream)
+
+    for name in ("stdout", "stderr"):
+        config = LoggingConfig.build(stream=name)
+
+        assert config.isatty is (name == terminal)
+        assert config.enable_color is (name == terminal)
 
 
 def test_logging_config_build_derives_otel_format() -> None:
@@ -917,6 +969,116 @@ def test_initialize_update_loggers(monkeypatch: pytest.MonkeyPatch) -> None:
     logging.getLogger().handlers.clear()
 
 
+def _initialize_with_overrides(
+    tmp_path: Path,
+    update_loggers: dict[str, int],
+    *,
+    root_logger_name: str,
+    configure_root: bool = True,
+    use_json: bool = False,
+    rich: bool = False,
+) -> Path:
+    log_path = tmp_path / "app.log"
+    AppLogger.initialize(
+        root_logger_name=root_logger_name,
+        level=logging.INFO,
+        file=str(log_path),
+        update_loggers=update_loggers,
+        configure_root=configure_root,
+        use_json=use_json,
+        enable_color=rich,
+        isatty=rich,
+        force_reconfigure=True,
+    )
+    return log_path
+
+
+@pytest.fixture
+def restore_named_loggers():
+    names: list[str] = []
+    yield names.append
+    for name in names:
+        logger = logging.getLogger(name)
+        logger.handlers.clear()
+        logger.propagate = True
+
+
+@pytest.mark.parametrize(
+    ("use_json", "rich"),
+    [(False, False), (True, False), (False, True)],
+    ids=["plain", "json", "rich"],
+)
+def test_a_logger_below_the_level_reaches_the_console_and_the_file(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], use_json: bool, rich: bool
+) -> None:
+    log_path = _initialize_with_overrides(
+        tmp_path,
+        {"lowered.verbose": logging.DEBUG},
+        root_logger_name="test",
+        use_json=use_json,
+        rich=rich,
+    )
+    logging.getLogger("lowered.verbose").debug("kept-detail")
+    logging.getLogger("lowered.quiet").debug("dropped-detail")
+    for output in (capsys.readouterr().err, log_path.read_text()):
+        assert "kept-detail" in output
+        assert "dropped-detail" not in output
+
+
+def test_a_logger_below_the_level_works_without_the_root(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    restore_named_loggers: Callable[[str], None],
+) -> None:
+    restore_named_loggers("lowered_named")
+    log_path = _initialize_with_overrides(
+        tmp_path,
+        {"lowered_named.verbose": logging.DEBUG},
+        root_logger_name="lowered_named",
+        configure_root=False,
+    )
+    logging.getLogger("lowered_named.verbose").debug("kept-detail")
+    logging.getLogger("lowered_named.quiet").debug("dropped-detail")
+    for output in (capsys.readouterr().err, log_path.read_text()):
+        assert "kept-detail" in output
+        assert "dropped-detail" not in output
+
+
+@pytest.mark.parametrize("configure_root", [True, False])
+def test_a_logger_above_the_level_still_drops_records(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    restore_named_loggers: Callable[[str], None],
+    configure_root: bool,
+) -> None:
+    root_name = f"raised_{configure_root}"
+    restore_named_loggers(root_name)
+    log_path = _initialize_with_overrides(
+        tmp_path,
+        {f"{root_name}.noisy": logging.WARNING},
+        root_logger_name=root_name,
+        configure_root=configure_root,
+    )
+    logger = logging.getLogger(f"{root_name}.noisy")
+    logger.info("dropped-detail")
+    logger.warning("kept-detail")
+    for output in (capsys.readouterr().err, log_path.read_text()):
+        assert "kept-detail" in output
+        assert "dropped-detail" not in output
+
+
+def test_handler_levels_ignore_overrides_that_are_not_lower(tmp_path: Path) -> None:
+    _initialize_with_overrides(
+        tmp_path,
+        {"unlowered.noisy": logging.WARNING, "unlowered.inherit": logging.NOTSET},
+        root_logger_name="test",
+    )
+    assert [handler.level for handler in logging.getLogger().handlers] == [
+        logging.INFO,
+        logging.INFO,
+    ]
+
+
 def test_initialize_enables_optional_hooks(monkeypatch: pytest.MonkeyPatch) -> None:
     seen: dict[str, bool] = {"otel": False}
 
@@ -1093,7 +1255,7 @@ def test_handler_selection_matrix(
     )
     root = logging.getLogger()
     assert len(root.handlers) == 1
-    assert type(root.handlers[0]) is expected_type
+    assert isinstance(root.handlers[0], expected_type)
 
 
 def test_file_handler_is_never_rich_even_with_color(tmp_path: Path) -> None:
@@ -1203,3 +1365,182 @@ def test_logging_config_all_fields() -> None:
     assert cfg.update_loggers == {"boto3": logging.ERROR}
     assert cfg.enable_otel_correlation is True
     assert cfg.otel_optional is False
+
+
+# -- uvicorn's loggers and file rotation -----------------------------------
+
+UVICORN_LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "default": {"class": "logging.StreamHandler", "stream": "ext://sys.stderr"},
+        "access": {"class": "logging.StreamHandler", "stream": "ext://sys.stdout"},
+    },
+    "loggers": {
+        "uvicorn": {"handlers": ["default"], "level": "INFO", "propagate": False},
+        "uvicorn.error": {"level": "INFO"},
+        "uvicorn.access": {"handlers": ["access"], "level": "INFO", "propagate": False},
+    },
+}
+
+
+def _logger_state(name: str) -> tuple[list[logging.Handler], int, bool]:
+    logger = logging.getLogger(name)
+    return list(logger.handlers), logger.level, logger.propagate
+
+
+@pytest.fixture
+def restore_uvicorn_loggers():
+    names = ("uvicorn", "uvicorn.error", "uvicorn.access")
+    saved = {name: _logger_state(name) for name in names}
+    yield
+    for name, (handlers, level, propagate) in saved.items():
+        logger = logging.getLogger(name)
+        logger.handlers[:] = handlers
+        logger.setLevel(level)
+        logger.propagate = propagate
+
+
+def _initialize_to_file(
+    file: Path, *, root_logger_name: str = "test", **kwargs: Any
+) -> None:
+    AppLogger.initialize(
+        root_logger_name=root_logger_name,
+        level=logging.INFO,
+        file=str(file),
+        enable_color=False,
+        **kwargs,
+    )
+
+
+def _file_handler(directory: Path) -> logging.FileHandler:
+    [handler] = [
+        handler
+        for handler in logging.getLogger().handlers
+        if isinstance(handler, logging.FileHandler)
+        and Path(handler.baseFilename).parent == directory
+    ]
+    return handler
+
+
+@pytest.mark.usefixtures("restore_uvicorn_loggers")
+def test_uvicorn_errors_reach_the_console_and_the_file_once(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    logging.config.dictConfig(UVICORN_LOGGING)
+    _initialize_to_file(tmp_path / "app.log")
+
+    logging.getLogger("uvicorn.error").error("server exploded")
+
+    assert capsys.readouterr().err.count("server exploded") == 1
+    assert (tmp_path / "app.log").read_text().count("server exploded") == 1
+
+
+@pytest.mark.usefixtures("restore_uvicorn_loggers")
+def test_the_uvicorn_access_log_is_left_alone(tmp_path: Path) -> None:
+    logging.config.dictConfig(UVICORN_LOGGING)
+    before = _logger_state("uvicorn.access")
+
+    _initialize_to_file(tmp_path / "app.log")
+
+    assert _logger_state("uvicorn.access") == before
+
+
+@pytest.mark.usefixtures("restore_uvicorn_loggers")
+def test_uvicorn_is_left_alone_without_the_root(tmp_path: Path) -> None:
+    logging.config.dictConfig(UVICORN_LOGGING)
+    before = _logger_state("uvicorn")
+
+    # A name of its own: this logger keeps its handlers and stops propagating.
+    _initialize_to_file(
+        tmp_path / "app.log", root_logger_name="rootless", configure_root=False
+    )
+    assert _logger_state("uvicorn") == before
+
+    AppLogger.capture_server_log()
+    assert _logger_state("uvicorn") == before
+
+
+@pytest.mark.usefixtures("restore_uvicorn_loggers")
+def test_capture_server_log_does_nothing_before_initialize() -> None:
+    logging.config.dictConfig(UVICORN_LOGGING)
+    before = _logger_state("uvicorn")
+
+    AppLogger.capture_server_log()
+
+    assert _logger_state("uvicorn") == before
+
+
+def test_the_file_rotates_at_the_size_limit(tmp_path: Path) -> None:
+    _initialize_to_file(tmp_path / "app", file_max_bytes=500, file_backups=2)
+
+    for number in range(100):
+        logging.getLogger("test.rotation").info("record %d", number)
+
+    assert sorted(path.name for path in tmp_path.iterdir()) == [
+        "app.log",
+        "app.log.1",
+        "app.log.2",
+    ]
+
+
+@pytest.mark.parametrize(
+    "rotation",
+    [{}, {"file_max_bytes": 0}, {"file_max_bytes": 500, "file_backups": 0}],
+)
+def test_the_file_does_not_rotate_without_a_size(
+    tmp_path: Path, rotation: dict[str, int]
+) -> None:
+    _initialize_to_file(tmp_path / "app", **rotation)
+
+    handler = _file_handler(tmp_path)
+
+    assert re.fullmatch(r"app_\d{14}\.log", Path(handler.baseFilename).name)
+    assert type(handler) is logging.FileHandler
+
+
+def test_fields_are_not_appended_by_default(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _configure()
+
+    _logger("test.fields").info("plain message", extra={"url.path": "/a"})
+
+    assert capsys.readouterr().err.rstrip("\n").endswith("plain message")
+
+
+def test_an_explicit_field_wins_over_the_context() -> None:
+    from rn_forge.commons.logging._context import log_fields
+
+    enrich = EnrichFilter("svc")
+
+    def enriched(**extra: str) -> dict[str, Any]:
+        record = logging.makeLogRecord({"name": "test", **extra})
+        enrich.filter(record)
+        return vars(record)
+
+    with log_fields(job_id="context", tenant="t"):
+        fields = enriched(job_id="explicit")
+
+    assert (fields["job_id"], fields["tenant"]) == ("explicit", "t")
+    assert "job_id" not in enriched()
+
+
+def test_nested_log_fields_give_the_outer_value_back() -> None:
+    from rn_forge.commons.logging._context import log_fields
+
+    enrich = EnrichFilter("svc")
+
+    def fields() -> tuple[Any, Any]:
+        record = logging.makeLogRecord({"name": "test"})
+        enrich.filter(record)
+        return vars(record).get("job_id"), vars(record).get("tenant")
+
+    with log_fields(job_id="outer", tenant="t"):
+        with log_fields(job_id="inner"):
+            assert fields() == ("inner", "t")
+        assert fields() == ("outer", "t")
+        with pytest.raises(RuntimeError), log_fields(job_id="inner"):
+            raise_(RuntimeError())
+        assert fields() == ("outer", "t")
+    assert fields() == (None, None)

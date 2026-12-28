@@ -24,7 +24,7 @@ Optional extras:
 | -- | -- |
 | `json` | JSON-formatted log output (`python-json-logger`) |
 | `pydantic` | Strict pydantic models for configuration documents, with every failure named by dotted path |
-| `otel` | OpenTelemetry logging instrumentation |
+| `otel` | OpenTelemetry logging instrumentation and SDK |
 | `testing` | `assertpy` + `pytest` integration helpers |
 | `resilience` | Async circuit breakers and HTTP retries (`purgatory`, `stamina`, `httpx`) |
 | `structlog` | Structured logging over the existing stdlib handlers |
@@ -32,8 +32,8 @@ Optional extras:
 | `markdown` | Markdown structure, `rn_forge.commons.text.markdown` (`markdown`, `markdown-it-py`) |
 | `all` | Everything above |
 
-Console log output is Rich-formatted by default (a hard dependency) when stdout
-is a TTY.
+Console log output is Rich-formatted by default (a hard dependency) when the
+console's stream is a TTY.
 
 ## What's inside
 
@@ -121,7 +121,8 @@ directly (never through the facade).
 
 - **`logging`** — `AppLogger`, `LoggingConfig`: idempotent logging setup via
   `dictConfig`, built on `verboselogs` with a custom `TRACE` level. Console
-  records go to **stderr**, so a command's stdout carries only its result.
+  records go to **stderr** by default, so a command's stdout carries only its
+  result, and to **stdout** with `initialize_app()`.
 - **`redaction`** — `redact`, `RedactionPolicy`, `RedactFilter`: secret
   redaction by key and by value, applied to every handler by default.
 - **`structlog`** (`structlog` extra) — `StructLogger`, `redact_processor`:

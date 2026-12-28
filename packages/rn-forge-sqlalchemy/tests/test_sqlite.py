@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 import pytest_asyncio
 from assertpy import assert_that
+from rn_forge.commons.logging import LogOptions
 from rn_forge.sqlalchemy import create_sqlite_engine
 from sqlalchemy import inspect, text
 from sqlalchemy.exc import IntegrityError
@@ -146,6 +147,28 @@ async def test_memory_sessions_share_one_database(make_engine) -> None:
     assert_that(rows).is_equal_to(0)
     assert_that(await _pragma(engine, "journal_mode")).is_equal_to("memory")
     assert_that(await _pragma(engine, "foreign_keys")).is_equal_to(1)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("sql_parameters", [False, True])
+async def test_an_error_hides_its_parameters(
+    make_engine, monkeypatch, sql_parameters: bool
+) -> None:
+    monkeypatch.setattr(
+        "rn_forge.commons.logging.options._current",
+        LogOptions(sql_parameters=sql_parameters),
+    )
+    engine = make_engine(":memory:")
+    statement = text("INSERT INTO t VALUES (:email)")
+    async with engine.connect() as connection:
+        await connection.execute(text("CREATE TABLE t (email TEXT UNIQUE)"))
+        await connection.execute(statement, {"email": "ada@example.com"})
+        with pytest.raises(IntegrityError) as caught:
+            await connection.execute(statement, {"email": "ada@example.com"})
+
+    message = str(caught.value)
+    assert_that(message).does_not_contain("ada@example.com")
+    assert_that(message).contains("INSERT INTO t VALUES (?)")
 
 
 def test_create_sqlite_engine_without_aiosqlite_names_the_extra(monkeypatch) -> None:

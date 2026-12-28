@@ -18,6 +18,20 @@ Shortcuts:
 - `Process.az(...)`
 - `Process.pwsh(...)`
 
+### Logging
+
+`Process` and `SubprocessRunner` log on `rn_forge.process`; `log_process` sets
+its level. `SubprocessRunner.run` and `stream` log one `process.complete` record
+at `DEBUG`, with `command`, `exit_code` and `duration_ms`; a failed `run` adds
+`stderr`, the last 2048 bytes of it.
+
+A secret passed by name, such as `--password s3cret` or `TOKEN=abc`, is redacted
+from the arguments and from the output that is logged. A secret with no name,
+such as `-ps3cret`, or one inside a longer argument, such as a PowerShell
+command string, is hidden only when it has a shape the redaction policy knows,
+such as a `Bearer` token or a password in a URL. What is returned or raised to
+your code is not redacted.
+
 ## Tasks
 
 ```python
@@ -107,6 +121,16 @@ actor.close()
   `submit` after it raises `AppException`.
 - The owner thread is a daemon, so a forgotten `close()` does not block
   interpreter exit; the resource is then not closed.
+- A call runs in a copy of its caller's `contextvars` context, so it sees the
+  caller's trace and log fields, and its `actor.call` record has them too.
+  What the call sets reaches neither the caller nor the next call. `factory`
+  and `on_close` run outside any call's context.
+
+Each call that runs logs one record on `rn_forge.actor`: `actor.call` at
+`DEBUG`, or `actor.slow` at `WARNING` when its wait or its run took longer than
+`log_slow_ms` (500 by default; `0` turns the check off). The fields are `actor`,
+`function`, `wait_ms`, `run_ms` and, when the call raised, `error`, the
+exception's class name. A cancelled call logs nothing.
 
 ### Keep the actor short
 

@@ -10,6 +10,7 @@ application genuinely owns.
 ```python
 from fastapi import APIRouter, FastAPI
 
+from rn_forge.commons.startup import initialize_app
 from rn_forge.fastapi import (
     AppConfig,
     FastApiApp,
@@ -37,6 +38,22 @@ def build_app(*, settings: Settings, checks) -> FastAPI:
     )
 ```
 
+The process sets itself up first, with one call before it builds the
+application:
+
+```python
+from rn_forge.commons.startup import initialize_app
+
+from myapp.wiring import build_app
+
+initialize_app("orders")  # rn-forge-commons[otel,settings]
+app = build_app(settings=settings, checks=checks)
+```
+
+`initialize_app()` initialises logging, sets a tracer provider and replaces the
+server's access log. The logging guide of `rn-forge-commons` describes its
+arguments.
+
 `FastApiApp` installs the common adapters only. The application's composition
 root constructs `Settings`, checks, routers and infrastructure explicitly, so
 tests can pass fakes and the factory never reads the environment or starts a
@@ -58,9 +75,8 @@ resource.
    application that configures its own response propagator first is left
    alone. `FastApiApp` turns off FastAPI's native tracing unless the
    application passes `telemetry=`, so `AppConfig.tracing` alone decides
-   whether server spans are recorded. Configure a `TracerProvider` and exporter
-   in the application, or run under `opentelemetry-instrument`; `FastApiApp`
-   never does either.
+   whether server spans are recorded. `FastApiApp` sets no `TracerProvider`
+   and no exporter; see [Tracing](#tracing).
 1. **Derive every model from `rn_forge.web.WireModel`.** camelCase on the wire
    is enforced by the base class, including in a hand-built
    `JSONResponse(model.model_dump(mode="json"))`.
@@ -70,21 +86,81 @@ resource.
    (`/orders/{order_id}/cancel`) is indistinguishable from a sub-collection
    and needs an explicit `operation_id=`.
 
-## Logging server errors
+## Tracing
 
-A 5xx problem body carries no detail, so the cause goes to the log.
-`AppConfig.log` is `None` by default and logs nothing; pass
-`log=log_server_errors()` to log each 5xx at `ERROR` with the original
-traceback, status, request path and trace id:
+With `AppConfig.tracing` on, an application needs a tracer provider when it
+starts, or its lifespan raises `RuntimeError`. There are three ways to run:
 
-```python
-from rn_forge.fastapi import AppConfig, log_server_errors
+- **No tracing backend.** Call `initialize_app()` from
+  `rn_forge.commons.startup` (`rn-forge-commons[otel,settings]`). Requests get
+  trace IDs and nothing is exported.
+- **A tracing backend.** Pass the function that configures it:
+  `initialize_app("orders", tracing=configure_backend)`. Under
+  `opentelemetry-instrument`, the provider it set is kept. A provider can be
+  set once per process, so a backend configured after the call does not take
+  effect.
+- **No tracing.** Set `AppConfig(tracing=False)`.
 
-AppConfig(registry=registry, log=log_server_errors())
-```
+A distribution that instruments FastAPI, configured before `rn_forge.fastapi` is
+imported, traces the application even with `tracing=False`. With tracing on,
+such an application is not instrumented a second time.
 
-It logs through `AppLogger.get_logger("rn_forge.fastapi.problem")`; pass an
-`AppLogger` to use another. A 4xx logs nothing.
+The check runs after the application's own lifespan has started, so that
+lifespan may configure the backend. A server or a test that runs no lifespan
+skips it. A test that enters `TestClient` as a context manager runs it. A test
+that imports the module that calls `initialize_app()` needs nothing more; one
+that does not calls it itself, or sets `AppConfig(tracing=False)`.
+
+## Request logging
+
+`FastApiApp` logs on the `rn_forge.http` logger with no configuration:
+
+- one `request.complete` record at `INFO` for each request;
+- one `problem.server_error` record at `ERROR`, with the traceback, for each 5xx
+  problem response. A 4xx adds no error record.
+
+The fields of the request record are listed under
+[Request logging](https://rn-forge.github.io/pykit/packages/rn-forge-web/latest/guides/api-conventions.html#22-request-logging)
+in the API conventions of `rn-forge-web`. The error record carries
+`http.response.status_code`, `url.path` and, when there is one, `trace_id`.
+
+The `INFO` lines do not show until logging is initialised, which
+`initialize_app()` does.
+
+- **Health paths.** The liveness, readiness and legacy liveness paths log at
+  `DEBUG`.
+
+- **Level.** `LOG_HTTP=OFF` silences both records; `LOG_HTTP=WARNING`, or any
+  other level, changes what shows. There is no other switch for the request
+  record.
+
+- **Headers and bodies.** `LOG_HTTP=DEBUG` adds a `request.started` record with
+  the query and headers; `LOG_HTTP_BODIES=true` with it adds the JSON and text
+  bodies. Secrets under known names are redacted.
+
+- **Server errors.** `AppConfig(log=None)` turns the error record off.
+  `AppConfig(log=log_server_errors(logger))` writes it to another `AppLogger`.
+
+- **Hung requests.** A request with no response after `LOG_HUNG_SECONDS` logs a
+  `request.hung` warning. A worker that is killed cannot log, so the server's
+  own message is what reports it.
+
+- **The server's lines.** uvicorn's and gunicorn's access line, and uvicorn's
+  traceback for an unhandled exception, repeat the two records above.
+  `initialize_app()` drops them; `server_access_log="keep"` keeps them.
+
+    The access line is dropped while the request middleware is installed and
+    `rn_forge.http` is enabled for `INFO`, and comes back otherwise, such as
+    with `LOG_HTTP=WARNING` or `OFF`. A health path, which logs at `DEBUG`, has
+    no server line either. The traceback is dropped when `log_server_errors()`
+    has logged the exception; it stays with `AppConfig(log=None)`, with your own
+    sink and while the sink's logger does not pass `ERROR`. The call is
+    process-wide, so it also drops the access lines of an application without
+    the middleware in the same process.
+
+- **Tracing.** Set `OTEL_PYTHON_FASTAPI_EXCLUDED_URLS` to leave the health paths
+  out of tracing. A probe handler should then make no traced call, because its
+  SQL and client spans would become separate traces.
 
 ## Routes
 

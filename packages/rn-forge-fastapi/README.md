@@ -62,13 +62,18 @@ and `pytest`).
 ## Minimum example
 
 ```python
+from rn_forge.commons.startup import initialize_app
 from rn_forge.fastapi import FastApiApp
 
+initialize_app("orders")  # logging, trace IDs and the server's access log
 app = FastApiApp(title="Orders")
 ```
 
-The app serves `/healthz` and `/readyz` and renders every error as a problem
-body; the
+`initialize_app` needs `rn-forge-commons[otel,settings]`. With a tracing
+backend, pass the function that configures it as `tracing`. An application with
+tracing on and no tracer provider does not start unless
+`AppConfig(tracing=False)` is set. The app serves `/healthz` and `/readyz` and
+renders every error as a problem body; the
 [quickstart](https://rn-forge.github.io/pykit/packages/rn-forge-fastapi/latest/guides/quickstart.html)
 adds pagination and readiness checks.
 
@@ -83,10 +88,11 @@ adds pagination and readiness checks.
   application.
 - **A tracing middleware.** Tracing is W3C Trace Context through OpenTelemetry's
   own `FastAPIInstrumentor`, not a house middleware — `FastApiApp` calls it by
-  default (`AppConfig.tracing`). The current trace id reaches a 500 the same
-  way it reaches any other response: `render_problem` reads it from the active
-  span, and `ServerErrorMiddleware` sits inside the instrumentation's span,
-  not outside it.
+  default (`AppConfig.tracing`), and refuses to start when no tracer provider
+  is set. The current trace id reaches a 500 the same way it reaches any other
+  response: `render_problem` reads it from the active span, and
+  `ServerErrorMiddleware` sits inside the instrumentation's span, not outside
+  it.
 - **A token verifier.** The auth binding takes any
   `rn_forge.auth.Authenticator`; verifying a JWT against a JWKS is that
   authenticator's job. For OIDC that authenticator already exists —

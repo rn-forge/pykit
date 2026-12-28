@@ -1,6 +1,6 @@
 [project]
 name = "rn-forge-commons"
-version = "0.10.10"
+version = "0.10.11"
 description = "Shared, framework-agnostic utilities for Python programming"
 readme = "README.md"
 authors = [{ name = "Rohit Narayanan", email = "rohit.nn@gmail.com" }]
@@ -28,7 +28,10 @@ dependencies = [
 json = ["python-json-logger>=4.0.0"]
 structlog = ["structlog>=25.1.0"]
 resilience = ["purgatory>=3.0.2", "stamina>=26.2.0", "httpx>=0.28"]
-otel = ["opentelemetry-instrumentation-logging>=0.64b0"]
+otel = [
+    "opentelemetry-instrumentation-logging>=0.64b0",
+    "opentelemetry-sdk>=1.45.2",
+]
 pydantic = ["pydantic>=2.14.4"]
 settings = ["pydantic-settings>=2.16.4"]
 markdown = ["markdown>=3.11.4", "markdown-it-py>=3.0"]
@@ -41,6 +44,7 @@ all = [
     "markdown>=3.11.4",
     "markdown-it-py>=3.0",
     "opentelemetry-instrumentation-logging>=0.64b0",
+    "opentelemetry-sdk>=1.45.2",
     "purgatory>=3.0.2",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
@@ -85,7 +89,7 @@ dev = [
     "pytest-cov>=7.1.0",
     "pytest-randomly>=4.1.0",
     "rn-forge-commons[all]",
-    "ruff>=0.17.4",
+    "ruff>=0.17.8",
 ]
 docs = [
     "mkdocs>=1.6.1",

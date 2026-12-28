@@ -6,6 +6,7 @@ import importlib
 from pathlib import Path
 from typing import Any
 
+from rn_forge.sqlalchemy.logging import log_sql
 from sqlalchemy import event
 from sqlalchemy.engine import URL
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
@@ -30,7 +31,9 @@ def create_sqlite_engine(
     The parent directory of *path* is created. Every new connection runs
     ``busy_timeout``, then ``journal_mode=WAL`` when *wal* is true,
     ``synchronous``, and ``foreign_keys=ON`` when *foreign_keys* is true. A false
-    flag leaves that pragma at SQLite's default. No tables are created.
+    flag leaves that pragma at SQLite's default. No tables are created. A
+    database error's message leaves out the statement's bound values.
+    :func:`~rn_forge.sqlalchemy.logging.log_sql` is applied to the engine.
 
     The exact string ``":memory:"`` opens an in-memory database: no directory is
     created, WAL is not enabled, and a ``StaticPool`` makes every session share
@@ -80,7 +83,8 @@ def create_sqlite_engine(
     else:
         Path(path).parent.mkdir(parents=True, exist_ok=True)
     url = URL.create("sqlite+aiosqlite", database=str(path))
-    engine = create_async_engine(url, **kwargs)
+    engine = create_async_engine(url, hide_parameters=True, **kwargs)
+    log_sql(engine)
 
     @event.listens_for(engine.sync_engine, "connect")
     def _set_pragmas(dbapi_connection: Any, _record: Any) -> None:

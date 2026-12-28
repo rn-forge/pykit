@@ -8,7 +8,7 @@ from assertpy import assert_that
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
-from rn_forge.commons.logging import AppLogger
+from rn_forge.commons.logging import AppLogger, replace_server_access_log
 from rn_forge.fastapi import AppConfig, log_server_errors, register_problem_handlers
 from rn_forge.fastapi.problem import _validation_errors
 from rn_forge.web import (
@@ -249,14 +249,21 @@ def captured():
 
 def test_log_server_errors_logs_a_5xx_with_the_original_traceback(captured):
     logger, handler = captured
-    response = build(log=log_server_errors(logger)).get("/boom")
+    response = build(log=log_server_errors(logger)).get(
+        "/boom", headers={"traceparent": TRACEPARENT}
+    )
 
     assert_problem(response, 500)
     assert_that(response.text).does_not_contain("Traceback")
     assert_that(response.text).does_not_contain("division")
     [record] = handler.records
     assert_that(record.levelno).is_equal_to(logging.ERROR)
-    assert_that(record.getMessage()).contains("status=500", "instance=/boom")
+    assert_that(record.getMessage()).is_equal_to("problem.server_error")
+    assert_that(record.__dict__["http.response.status_code"]).is_equal_to(500)
+    assert_that(record.__dict__["url.path"]).is_equal_to("/boom")
+    assert_that(record.__dict__["trace_id"]).is_equal_to(
+        "4bf92f3577b34da6a3ce929d0e0e4736"
+    )
     assert record.exc_info is not None
     frames = traceback.format_exception(*record.exc_info)
     assert_that("".join(frames)).contains("in boom", "ZeroDivisionError")
@@ -271,5 +278,53 @@ def test_log_server_errors_records_nothing_for_a_4xx(captured):
     assert_that(handler.records).is_empty()
 
 
-def test_app_config_log_defaults_to_none():
-    assert_that(AppConfig().log).is_none()
+def test_log_server_errors_uses_the_http_logger(caplog: pytest.LogCaptureFixture):
+    build(tracing=False, log=log_server_errors()).get("/boom")
+
+    [record] = [r for r in caplog.records if r.exc_info]
+    assert_that(record.name).is_equal_to("rn_forge.http")
+    assert_that(record.__dict__).does_not_contain_key("trace_id")
+
+
+def test_app_config_logs_server_errors_by_default():
+    assert_that(AppConfig().log).is_not_none()
+
+
+@pytest.fixture
+def server_errors():
+    logger = logging.getLogger("uvicorn.error")
+    filters = list(logger.filters)
+    logger.filters.clear()
+    handler = _Capture()
+    logger.addHandler(handler)
+    yield logger, handler
+    logger.removeHandler(handler)
+    logger.filters[:] = filters
+
+
+@pytest.mark.parametrize(
+    ("sink", "level", "dropped"),
+    [
+        ("pykit", logging.DEBUG, True),
+        ("none", logging.DEBUG, False),
+        ("pykit", logging.CRITICAL + 1, False),
+        ("own", logging.DEBUG, False),
+    ],
+    ids=["logged", "log-none", "logger-off", "own-sink"],
+)
+def test_the_sink_marks_what_it_logged(captured, server_errors, sink, level, dropped):
+    logger, _ = captured
+    logger.setLevel(level)
+    server_logger, handler = server_errors
+    log = {
+        "pykit": log_server_errors(logger),
+        "none": AppConfig(log=None).log,
+        "own": lambda event, context: None,
+    }[sink]
+    replace_server_access_log()
+
+    with pytest.raises(ZeroDivisionError) as raised:
+        build(log=log, raise_server_exceptions=True).get("/boom")
+    server_logger.error("Exception in ASGI application", exc_info=raised.value)
+
+    assert_that(handler.records).is_length(0 if dropped else 1)

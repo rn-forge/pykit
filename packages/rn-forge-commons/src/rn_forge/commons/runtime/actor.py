@@ -23,18 +23,34 @@ Typical usage::
 from __future__ import annotations
 
 import asyncio
+import contextvars
+import functools
+import logging
 import queue
 import threading
+import time
 from collections.abc import Callable
 from concurrent.futures import Future
 from typing import Any
 
 from rn_forge.commons.exceptions import AppException
+from rn_forge.commons.lang.reflection import ReflectUtils
 from rn_forge.commons.logging import AppLogger
+from rn_forge.commons.logging.options import log_options
 
 __all__ = ["ThreadActor"]
 
-_LOGGER = AppLogger.get_logger(__name__)
+_LOGGER = AppLogger.get_logger("rn_forge.actor")
+
+
+def _function_name(fn: Callable[..., Any]) -> str:
+    try:
+        target: Any = fn.func if isinstance(fn, functools.partial) else fn
+        # A bound method reports its own class, "builtins.method".
+        target = getattr(target, "__func__", target)
+        return ReflectUtils.get_fully_qualified_name(target)
+    except Exception:  # noqa: BLE001  # a name must never stop the owner thread
+        return "<unknown>"
 
 
 class ThreadActor[R]:
@@ -42,6 +58,14 @@ class ThreadActor[R]:
 
     The thread is a daemon, named after *name*.  Calls run one at a time in
     the order they were queued.
+
+    The ``rn_forge.actor`` logger gets one record for each call that runs:
+    ``actor.call`` at ``DEBUG``, or ``actor.slow`` at ``WARNING`` when the wait
+    or the run took longer than
+    :attr:`~rn_forge.commons.logging.options.LogOptions.slow_ms`.  Its fields
+    are ``actor``, ``function``, ``wait_ms``, ``run_ms`` and, if the call
+    raised, ``error``.  A cancelled call is not logged.  The same logger gets
+    ``actor.close_timeout`` and ``actor.close_failed``.
 
     Example::
 
@@ -82,7 +106,7 @@ class ThreadActor[R]:
         self._close_timeout = close_timeout
         self._on_close = on_close
         self._queue: queue.SimpleQueue[
-            tuple[Callable[[R], Any], Future[Any]] | None
+            tuple[Callable[[R], Any], Future[Any], float, contextvars.Context] | None
         ] = queue.SimpleQueue()
         self._lock = threading.Lock()
         self._closed = False
@@ -115,6 +139,9 @@ class ThreadActor[R]:
 
         A cancelled future is skipped.  An exception, including
         ``BaseException``, raised by *fn* is set on the returned future.
+        *fn* runs, and the call is logged, in a copy of the caller's
+        :mod:`contextvars` context; what it sets reaches neither the caller nor
+        another call.
 
         Args:
             fn: Called with the resource.
@@ -129,11 +156,14 @@ class ThreadActor[R]:
         with self._lock:
             if self._closed:
                 raise AppException("ThreadActor {} is closed", self._name)
-            self._queue.put((fn, future))
+            context = contextvars.copy_context()
+            self._queue.put((fn, future, time.perf_counter(), context))
         return future
 
     async def run[T](self, fn: Callable[[R], T]) -> T:
         """Queue ``fn(resource)`` and await its result without blocking the loop.
+
+        *fn* runs in a copy of the caller's context, as in :meth:`submit`.
 
         Args:
             fn: Called with the resource.
@@ -162,10 +192,9 @@ class ThreadActor[R]:
             return
         self._thread.join(self._close_timeout)
         if self._thread.is_alive():
-            _LOGGER.warning(  # noqa: PLE1205  # brace-style log format
-                "ThreadActor.close.timeout | name={} | close_timeout={}",
-                self._name,
-                self._close_timeout,
+            _LOGGER.warning(
+                "actor.close_timeout",
+                extra={"actor": self._name, "close_timeout_s": self._close_timeout},
             )
 
     def _main(self) -> None:
@@ -190,15 +219,42 @@ class ThreadActor[R]:
 
     def _serve(self, resource: R) -> None:
         while (job := self._queue.get()) is not None:
-            fn, future = job
+            fn, future, submitted, context = job
             if not future.set_running_or_notify_cancel():
                 continue
+            started = time.perf_counter()
             try:
-                result = fn(resource)
+                result = context.run(fn, resource)
             except BaseException as exc:  # noqa: BLE001  # delivered to the future
+                context.run(self._log_call, fn, submitted, started, exc)
                 future.set_exception(exc)
             else:
+                context.run(self._log_call, fn, submitted, started, None)
                 future.set_result(result)
+
+    def _log_call(
+        self,
+        fn: Callable[[R], Any],
+        submitted: float,
+        started: float,
+        error: BaseException | None,
+    ) -> None:
+        wait_ms = (started - submitted) * 1000
+        run_ms = (time.perf_counter() - started) * 1000
+        slow_ms = log_options().slow_ms
+        slow = slow_ms > 0 and max(wait_ms, run_ms) > slow_ms
+        level = logging.WARNING if slow else logging.DEBUG
+        if not _LOGGER.isEnabledFor(level):
+            return
+        fields: dict[str, object] = {
+            "actor": self._name,
+            "function": _function_name(fn),
+            "wait_ms": round(wait_ms, 3),
+            "run_ms": round(run_ms, 3),
+        }
+        if error is not None:
+            fields["error"] = type(error).__name__
+        _LOGGER.log(level, "actor.slow" if slow else "actor.call", extra=fields)
 
     def _release(self, resource: R) -> None:
         if self._on_close is None:
@@ -206,6 +262,4 @@ class ThreadActor[R]:
         try:
             self._on_close(resource)
         except Exception:
-            _LOGGER.exception(  # noqa: PLE1205  # brace-style log format
-                "ThreadActor.on_close.error | name={}", self._name
-            )
+            _LOGGER.exception("actor.close_failed", extra={"actor": self._name})

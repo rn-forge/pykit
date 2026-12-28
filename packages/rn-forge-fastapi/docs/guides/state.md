@@ -48,8 +48,10 @@ is not an `AppState` raises `TypeError` at startup, and the application never
 serves.
 
 ```python
+from rn_forge.commons.startup import initialize_app
 from rn_forge.fastapi import FastApiApp, state_lifespan
 
+initialize_app("orders")  # rn-forge-commons[otel,settings]
 app = FastApiApp(lifespan=state_lifespan(AppState, open_state))
 ```
 

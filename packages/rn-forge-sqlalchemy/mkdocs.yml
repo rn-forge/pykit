@@ -52,4 +52,5 @@ nav:
       - Upsert: reference/upsert.md
       - Pagination: reference/pagination.md
       - Jobs: reference/jobs.md
+      - SQL logging: reference/logging.md
   - Changelog: changelog.md

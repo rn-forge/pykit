@@ -7,6 +7,7 @@ handler also logs the current trace id.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any, cast
 
@@ -14,6 +15,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from rn_forge.commons.logging import AppLogger
+from rn_forge.commons.logging.server import mark_exception_logged
 from rn_forge.web import (
     NULL_FIELD_DETAIL,
     PROBLEM_MEDIA_TYPE,
@@ -37,32 +39,34 @@ type Log = Callable[[str, Mapping[str, Any]], None]
 def log_server_errors(logger: AppLogger | None = None) -> Log:
     """Return a :data:`Log` that logs each 5xx problem at ``ERROR``, with its traceback.
 
-    The record carries the event, status, instance and trace id in its message
-    and the exception's traceback as ``exc_info``. Events other than
-    ``problem.server_error`` are ignored.
+    The record's message is the event name, its ``extra`` fields are
+    ``http.response.status_code``, ``url.path`` and, when there is one,
+    ``trace_id``, and ``exc_info`` is the exception's traceback. Events other
+    than ``problem.server_error`` are ignored.
 
     Args:
         logger: Where to log. Defaults to
-            ``AppLogger.get_logger("rn_forge.fastapi.problem")``.
+            ``AppLogger.get_logger("rn_forge.http")``.
 
     Example::
 
-        AppConfig(log=log_server_errors())
+        AppConfig(log=log_server_errors(AppLogger.get_logger("myapp.errors")))
     """
-    sink = logger or AppLogger.get_logger("rn_forge.fastapi.problem")
+    sink = logger or AppLogger.get_logger("rn_forge.http")
 
     def log(event: str, context: Mapping[str, Any]) -> None:
         if event != "problem.server_error":
             return
         exc = cast("BaseException", context["exc"])
-        sink.error(
-            "{} | status={} | instance={} | trace_id={}",
-            event,
-            context["status"],
-            context["instance"],
-            context["trace_id"],
-            exc_info=(type(exc), exc, exc.__traceback__),
-        )
+        fields = {
+            "http.response.status_code": context["status"],
+            "url.path": context["instance"],
+        }
+        if context["trace_id"] is not None:
+            fields["trace_id"] = context["trace_id"]
+        sink.error(event, extra=fields, exc_info=(type(exc), exc, exc.__traceback__))
+        if sink.isEnabledFor(logging.ERROR):
+            mark_exception_logged(exc)
 
     return log
 
