@@ -16,14 +16,14 @@
         <link rel="prev" href="pagination.html">
       
       
-        <link rel="next" href="../changelog.html">
+        <link rel="next" href="logging.html">
       
       
         
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -52,7 +52,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -896,6 +896,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="logging.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SQL logging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1833,6 +1861,13 @@ them.</p>
 
         <p>Runs jobs stored in the application's database.</p>
 <p>Call :meth:<code>start</code> and :meth:<code>close</code> from the application's lifespan.</p>
+<p>Each job's lifecycle and the worker's failures are logged on
+<code>rn_forge.jobs</code>, without payloads, results or progress notes.</p>
+<p>Each job runs in a span named <code>job &lt;type&gt;</code>, with <code>job_id</code> and
+<code>job_type</code> attributes and an error status if the job fails.  The span
+continues the trace that was current at :meth:<code>enqueue</code> when this worker
+enqueued the job and still remembers it; otherwise it has no parent.  The
+last 10,000 are remembered, in memory.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2147,6 +2182,8 @@ flag set and ends at its next checkpoint.</p>
     <div class="doc doc-contents ">
 
         <p>Insert a <code>pending</code> job and wake the poller.</p>
+<p>If this worker runs the job, it runs in the trace of the span that is
+current now.  No other part of the caller's context reaches the job.</p>
 
 
     <p><span class="doc-section-title">Returns:</span></p>

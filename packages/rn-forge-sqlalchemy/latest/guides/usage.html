@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -52,7 +52,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -471,6 +471,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sql-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SQL logging
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#testing-against-postgresql" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -492,6 +503,17 @@
   
     <nav class="md-nav" aria-label="Durable jobs">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#job-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Job logging
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#job-deltas" class="md-nav__link">
@@ -790,6 +812,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/logging.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SQL logging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -928,6 +978,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sql-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SQL logging
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#testing-against-postgresql" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -949,6 +1010,17 @@
   
     <nav class="md-nav" aria-label="Durable jobs">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#job-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Job logging
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#job-deltas" class="md-nav__link">
@@ -1224,6 +1296,117 @@ extra, which adds <code>asyncpg</code>; without it the helper raises <code>Impor
 scheme is <code>postgresql://</code>, <code>postgres://</code> or <code>postgresql+asyncpg://</code>, and the
 driver is rewritten to <code>postgresql+asyncpg</code>. The engine does not connect and
 creates no tables.</p>
+<p>Both engine helpers hide a statement's bound values: a database error's message
+shows the SQL and not the parameters. An engine the application creates itself
+needs <code>hide_parameters=True</code> to do the same.</p>
+<h2 id="sql-logging">SQL logging<a class="headerlink" href="#sql-logging" title="Permanent link">&para;</a></h2>
+<p>An engine from either helper logs its statements on the <code>rn_forge.sql</code> logger.
+One statement gives at most one record, whose message is the event name:</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Level</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sql.statement</code></td>
+<td><code>DEBUG</code></td>
+<td>The statement succeeded and was not slow</td>
+</tr>
+<tr>
+<td><code>sql.slow</code></td>
+<td><code>WARNING</code></td>
+<td>It succeeded in over <code>LOG_SLOW_MS</code>; in place of <code>sql.statement</code></td>
+</tr>
+<tr>
+<td><code>sql.failed</code></td>
+<td><code>WARNING</code></td>
+<td>The driver raised, slow or not</td>
+</tr>
+</tbody>
+</table>
+<p>The exception of a failed statement still propagates. A cancelled statement logs
+nothing, and neither does an error with no statement, such as a refused
+connection.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>statement</code></td>
+<td>The text as sent to the driver</td>
+</tr>
+<tr>
+<td><code>duration_ms</code></td>
+<td>Milliseconds, to 3 places. Absent when a failure came before the cursor ran</td>
+</tr>
+<tr>
+<td><code>row_count</code></td>
+<td>The driver's row count. Absent when it reports none, and on <code>sql.failed</code></td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>The class name of the driver's exception, on <code>sql.failed</code> only. Its message is not logged</td>
+</tr>
+<tr>
+<td><code>parameters</code></td>
+<td>The bound values, only when <code>LOG_SQL_PARAMETERS</code> is true</td>
+</tr>
+</tbody>
+</table>
+<p><code>duration_ms</code> ends when the driver has executed the statement, not when the rows
+are read.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LOG_SQL</code></td>
+<td>The level of <code>rn_forge.sql</code></td>
+</tr>
+<tr>
+<td><code>LOG_SLOW_MS</code></td>
+<td>Milliseconds after which a statement is slow; <code>0</code> turns the check off</td>
+</tr>
+<tr>
+<td><code>LOG_SQL_PARAMETERS</code></td>
+<td>Log the bound values with all three events</td>
+</tr>
+</tbody>
+</table>
+<p>For an engine the application makes itself, call <code>log_sql</code>, and pass
+<code>hide_parameters=True</code> so a database error's message leaves out the values:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.sqlalchemy</span><span class="w"> </span><span class="kn">import</span> <span class="n">log_sql</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy.ext.asyncio</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_async_engine</span>
+
+<span class="n">engine</span> <span class="o">=</span> <span class="n">create_async_engine</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">hide_parameters</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">log_sql</span><span class="p">(</span><span class="n">engine</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Put a query the application polls with inside <code>quiet_sql()</code>, so it does not fill
+the log at <code>DEBUG</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.sqlalchemy</span><span class="w"> </span><span class="kn">import</span> <span class="n">quiet_sql</span>
+
+<span class="k">with</span> <span class="n">quiet_sql</span><span class="p">():</span>
+    <span class="n">due</span> <span class="o">=</span> <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">scalar</span><span class="p">(</span><span class="n">select</span><span class="p">(</span><span class="n">func</span><span class="o">.</span><span class="n">count</span><span class="p">())</span><span class="o">.</span><span class="n">select_from</span><span class="p">(</span><span class="n">Reminder</span><span class="p">))</span>
+</code></pre></div>
+
+<p>Inside the block <code>sql.statement</code> is not logged; <code>sql.slow</code> and <code>sql.failed</code> are.
+It applies to the current task or thread only, and can be nested. Do not hold it
+across a <code>yield</code> in a generator, where it would apply to the caller too.</p>
+<p>The polling the package does itself is already quiet: the job worker's look for
+pending jobs, a job's reads of its cancel flag, and the read in <code>job_deltas</code>.</p>
 <h2 id="testing-against-postgresql">Testing against PostgreSQL<a class="headerlink" href="#testing-against-postgresql" title="Permanent link">&para;</a></h2>
 <p>Install <code>rn-forge-sqlalchemy[postgres,testing]</code>, then load the plugin in the
 root <code>conftest.py</code>. The plugin is never loaded by installing the extra.</p>
@@ -1290,6 +1473,96 @@ them through the commons <code>JobRunner</code>. Import the subpackage so the <c
 process sets <code>cancel_requested</code>. Jobs left running by a previous process are
 failed at <code>start()</code>; jobs left pending are held, run or failed per
 <code>leftover_pending</code>.</p>
+<p>One database supports one running <code>JobWorker</code>: a second worker's <code>start()</code> fails
+the first one's running jobs.</p>
+<h3 id="job-logging">Job logging<a class="headerlink" href="#job-logging" title="Permanent link">&para;</a></h3>
+<p>The worker logs each job on <code>rn_forge.jobs</code>. The message is the event name and
+the fields are <code>extra</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Level</th>
+<th>When</th>
+<th>Fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>job.enqueued</code></td>
+<td><code>INFO</code></td>
+<td><code>enqueue</code> has committed</td>
+<td><code>job_id</code>, <code>job_type</code></td>
+</tr>
+<tr>
+<td><code>job.started</code></td>
+<td><code>INFO</code></td>
+<td>The job begins, unless it was already cancelled</td>
+<td><code>job_id</code>, <code>job_type</code></td>
+</tr>
+<tr>
+<td><code>job.finished</code></td>
+<td><code>INFO</code></td>
+<td>Success is committed</td>
+<td><code>job_id</code>, <code>job_type</code>, <code>duration_ms</code></td>
+</tr>
+<tr>
+<td><code>job.failed</code></td>
+<td><code>ERROR</code></td>
+<td>The job fails, before the failure is stored</td>
+<td><code>job_id</code>, <code>job_type</code>, <code>reason</code>; <code>duration_ms</code> if it had started</td>
+</tr>
+<tr>
+<td><code>job.cancelled</code></td>
+<td><code>WARNING</code></td>
+<td>The cancel is committed</td>
+<td><code>job_id</code>, <code>job_type</code>; <code>duration_ms</code> if it had started</td>
+</tr>
+<tr>
+<td><code>job.recovered</code></td>
+<td><code>WARNING</code></td>
+<td><code>start()</code> failed or held a job</td>
+<td><code>interrupted</code>, <code>failed</code>, <code>held</code></td>
+</tr>
+<tr>
+<td><code>job.progress</code></td>
+<td><code>DEBUG</code></td>
+<td><code>progress</code> has committed</td>
+<td><code>job_id</code>, <code>progress</code> (the percentage)</td>
+</tr>
+<tr>
+<td><code>job.claim_failed</code></td>
+<td><code>ERROR</code>, traceback</td>
+<td>Claiming pending jobs raised</td>
+<td></td>
+</tr>
+<tr>
+<td><code>job.callback_failed</code></td>
+<td><code>ERROR</code>, traceback</td>
+<td><code>on_terminal</code> raised</td>
+<td><code>job_id</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>reason</code> is <code>exception</code> (with the handler's traceback), <code>no_handler</code> (without
+one) or <code>result_not_json</code> (with the serialization error's). <code>duration_ms</code> counts
+from <code>job.started</code>. A running job that is cancelled logs when it ends, and one
+still running when <code>shutdown_grace</code> ends is counted by the next <code>start()</code>.</p>
+<p>The payload, the result and the progress note are not logged. <code>LOG_JOBS</code> sets
+the level of <code>rn_forge.jobs</code> when logging is configured through <code>LogSettings</code>,
+under its prefix.</p>
+<p>Every line logged while a job runs has its <code>job_id</code>, the handler's own lines
+included. The job also runs in a span named <code>job &lt;type&gt;</code>, with <code>job_id</code> and
+<code>job_type</code> attributes and an error status if it fails, so a tracing backend
+receives one span per job.</p>
+<p>The trace ID of a job's lines is that of the request that called <code>enqueue</code>. It
+is remembered in the memory of the worker that enqueued the job, for the last
+10,000 jobs. A job gets a new trace ID when it was enqueued outside a request,
+runs after a restart or in another process, or was dropped from that memory.
+<code>job_id</code> joins the two: <code>job.enqueued</code> has it under the request's trace ID.
+Trace IDs need a tracer provider and log correlation, as the
+<a href="https://rn-forge.github.io/pykit/packages/rn-forge-commons/latest/guides/logging.html">logging guide</a>
+of <code>rn-forge-commons</code> describes.</p>
 <h3 id="job-deltas">Job deltas<a class="headerlink" href="#job-deltas" title="Permanent link">&para;</a></h3>
 <p><code>job_deltas(sessions)</code> is an async iterator for an application's event stream.
 The first list holds every active job; each later list, one per <code>interval</code>
