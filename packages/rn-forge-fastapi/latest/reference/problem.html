@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -52,7 +52,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1432,9 +1432,10 @@ handler also logs the current trace id.</p>
     <div class="doc doc-contents ">
 
         <p>Return a :data:<code>Log</code> that logs each 5xx problem at <code>ERROR</code>, with its traceback.</p>
-<p>The record carries the event, status, instance and trace id in its message
-and the exception's traceback as <code>exc_info</code>. Events other than
-<code>problem.server_error</code> are ignored.</p>
+<p>The record's message is the event name, its <code>extra</code> fields are
+<code>http.response.status_code</code>, <code>url.path</code> and, when there is one,
+<code>trace_id</code>, and <code>exc_info</code> is the exception's traceback. Events other
+than <code>problem.server_error</code> are ignored.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -1458,7 +1459,7 @@ and the exception's traceback as <code>exc_info</code>. Events other than
             <td>
               <div class="doc-md-description">
                 <p>Where to log. Defaults to
-<code>AppLogger.get_logger("rn_forge.fastapi.problem")</code>.</p>
+<code>AppLogger.get_logger("rn_forge.http")</code>.</p>
               </div>
             </td>
             <td>
@@ -1468,7 +1469,7 @@ and the exception's traceback as <code>exc_info</code>. Events other than
       </tbody>
     </table>
         <p>Example::</p>
-<div class="codehilite"><pre><span></span><code>AppConfig(log=log_server_errors())
+<div class="codehilite"><pre><span></span><code>AppConfig(log=log_server_errors(AppLogger.get_logger(&quot;myapp.errors&quot;)))
 </code></pre></div>
 
 

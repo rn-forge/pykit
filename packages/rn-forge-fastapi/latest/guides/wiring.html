@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -52,7 +52,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -472,10 +472,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#logging-server-errors" class="md-nav__link">
+  <a href="#tracing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Logging server errors
+        Tracing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#request-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request logging
       
     </span>
   </a>
@@ -1431,10 +1442,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#logging-server-errors" class="md-nav__link">
+  <a href="#tracing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Logging server errors
+        Tracing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#request-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request logging
       
     </span>
   </a>
@@ -1601,6 +1623,7 @@ application genuinely owns.</p>
 <h2 id="the-wiring-module">The wiring module<a class="headerlink" href="#the-wiring-module" title="Permanent link">&para;</a></h2>
 <div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">APIRouter</span><span class="p">,</span> <span class="n">FastAPI</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.commons.startup</span><span class="w"> </span><span class="kn">import</span> <span class="n">initialize_app</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">AppConfig</span><span class="p">,</span>
     <span class="n">FastApiApp</span><span class="p">,</span>
@@ -1628,6 +1651,19 @@ application genuinely owns.</p>
     <span class="p">)</span>
 </code></pre></div>
 
+<p>The process sets itself up first, with one call before it builds the
+application:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.commons.startup</span><span class="w"> </span><span class="kn">import</span> <span class="n">initialize_app</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">myapp.wiring</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_app</span>
+
+<span class="n">initialize_app</span><span class="p">(</span><span class="s2">&quot;orders&quot;</span><span class="p">)</span>  <span class="c1"># rn-forge-commons[otel,settings]</span>
+<span class="n">app</span> <span class="o">=</span> <span class="n">build_app</span><span class="p">(</span><span class="n">settings</span><span class="o">=</span><span class="n">settings</span><span class="p">,</span> <span class="n">checks</span><span class="o">=</span><span class="n">checks</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>initialize_app()</code> initialises logging, sets a tracer provider and replaces the
+server's access log. The logging guide of <code>rn-forge-commons</code> describes its
+arguments.</p>
 <p><code>FastApiApp</code> installs the common adapters only. The application's composition
 root constructs <code>Settings</code>, checks, routers and infrastructure explicitly, so
 tests can pass fakes and the factory never reads the environment or starts a
@@ -1648,9 +1684,8 @@ resource.</p>
    application that configures its own response propagator first is left
    alone. <code>FastApiApp</code> turns off FastAPI's native tracing unless the
    application passes <code>telemetry=</code>, so <code>AppConfig.tracing</code> alone decides
-   whether server spans are recorded. Configure a <code>TracerProvider</code> and exporter
-   in the application, or run under <code>opentelemetry-instrument</code>; <code>FastApiApp</code>
-   never does either.</li>
+   whether server spans are recorded. <code>FastApiApp</code> sets no <code>TracerProvider</code>
+   and no exporter; see <a href="#tracing">Tracing</a>.</li>
 <li><strong>Derive every model from <code>rn_forge.web.WireModel</code>.</strong> camelCase on the wire
    is enforced by the base class, including in a hand-built
    <code>JSONResponse(model.model_dump(mode="json"))</code>.</li>
@@ -1660,18 +1695,84 @@ resource.</p>
    (<code>/orders/{order_id}/cancel</code>) is indistinguishable from a sub-collection
    and needs an explicit <code>operation_id=</code>.</li>
 </ol>
-<h2 id="logging-server-errors">Logging server errors<a class="headerlink" href="#logging-server-errors" title="Permanent link">&para;</a></h2>
-<p>A 5xx problem body carries no detail, so the cause goes to the log.
-<code>AppConfig.log</code> is <code>None</code> by default and logs nothing; pass
-<code>log=log_server_errors()</code> to log each 5xx at <code>ERROR</code> with the original
-traceback, status, request path and trace id:</p>
-<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">AppConfig</span><span class="p">,</span> <span class="n">log_server_errors</span>
-
-<span class="n">AppConfig</span><span class="p">(</span><span class="n">registry</span><span class="o">=</span><span class="n">registry</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="n">log_server_errors</span><span class="p">())</span>
-</code></pre></div>
-
-<p>It logs through <code>AppLogger.get_logger("rn_forge.fastapi.problem")</code>; pass an
-<code>AppLogger</code> to use another. A 4xx logs nothing.</p>
+<h2 id="tracing">Tracing<a class="headerlink" href="#tracing" title="Permanent link">&para;</a></h2>
+<p>With <code>AppConfig.tracing</code> on, an application needs a tracer provider when it
+starts, or its lifespan raises <code>RuntimeError</code>. There are three ways to run:</p>
+<ul>
+<li><strong>No tracing backend.</strong> Call <code>initialize_app()</code> from
+  <code>rn_forge.commons.startup</code> (<code>rn-forge-commons[otel,settings]</code>). Requests get
+  trace IDs and nothing is exported.</li>
+<li><strong>A tracing backend.</strong> Pass the function that configures it:
+  <code>initialize_app("orders", tracing=configure_backend)</code>. Under
+  <code>opentelemetry-instrument</code>, the provider it set is kept. A provider can be
+  set once per process, so a backend configured after the call does not take
+  effect.</li>
+<li><strong>No tracing.</strong> Set <code>AppConfig(tracing=False)</code>.</li>
+</ul>
+<p>A distribution that instruments FastAPI, configured before <code>rn_forge.fastapi</code> is
+imported, traces the application even with <code>tracing=False</code>. With tracing on,
+such an application is not instrumented a second time.</p>
+<p>The check runs after the application's own lifespan has started, so that
+lifespan may configure the backend. A server or a test that runs no lifespan
+skips it. A test that enters <code>TestClient</code> as a context manager runs it. A test
+that imports the module that calls <code>initialize_app()</code> needs nothing more; one
+that does not calls it itself, or sets <code>AppConfig(tracing=False)</code>.</p>
+<h2 id="request-logging">Request logging<a class="headerlink" href="#request-logging" title="Permanent link">&para;</a></h2>
+<p><code>FastApiApp</code> logs on the <code>rn_forge.http</code> logger with no configuration:</p>
+<ul>
+<li>one <code>request.complete</code> record at <code>INFO</code> for each request;</li>
+<li>one <code>problem.server_error</code> record at <code>ERROR</code>, with the traceback, for each 5xx
+  problem response. A 4xx adds no error record.</li>
+</ul>
+<p>The fields of the request record are listed under
+<a href="https://rn-forge.github.io/pykit/packages/rn-forge-web/latest/guides/api-conventions.html#22-request-logging">Request logging</a>
+in the API conventions of <code>rn-forge-web</code>. The error record carries
+<code>http.response.status_code</code>, <code>url.path</code> and, when there is one, <code>trace_id</code>.</p>
+<p>The <code>INFO</code> lines do not show until logging is initialised, which
+<code>initialize_app()</code> does.</p>
+<ul>
+<li>
+<p><strong>Health paths.</strong> The liveness, readiness and legacy liveness paths log at
+  <code>DEBUG</code>.</p>
+</li>
+<li>
+<p><strong>Level.</strong> <code>LOG_HTTP=OFF</code> silences both records; <code>LOG_HTTP=WARNING</code>, or any
+  other level, changes what shows. There is no other switch for the request
+  record.</p>
+</li>
+<li>
+<p><strong>Headers and bodies.</strong> <code>LOG_HTTP=DEBUG</code> adds a <code>request.started</code> record with
+  the query and headers; <code>LOG_HTTP_BODIES=true</code> with it adds the JSON and text
+  bodies. Secrets under known names are redacted.</p>
+</li>
+<li>
+<p><strong>Server errors.</strong> <code>AppConfig(log=None)</code> turns the error record off.
+  <code>AppConfig(log=log_server_errors(logger))</code> writes it to another <code>AppLogger</code>.</p>
+</li>
+<li>
+<p><strong>Hung requests.</strong> A request with no response after <code>LOG_HUNG_SECONDS</code> logs a
+  <code>request.hung</code> warning. A worker that is killed cannot log, so the server's
+  own message is what reports it.</p>
+</li>
+<li>
+<p><strong>The server's lines.</strong> uvicorn's and gunicorn's access line, and uvicorn's
+  traceback for an unhandled exception, repeat the two records above.
+  <code>initialize_app()</code> drops them; <code>server_access_log="keep"</code> keeps them.</p>
+<p>The access line is dropped while the request middleware is installed and
+<code>rn_forge.http</code> is enabled for <code>INFO</code>, and comes back otherwise, such as
+with <code>LOG_HTTP=WARNING</code> or <code>OFF</code>. A health path, which logs at <code>DEBUG</code>, has
+no server line either. The traceback is dropped when <code>log_server_errors()</code>
+has logged the exception; it stays with <code>AppConfig(log=None)</code>, with your own
+sink and while the sink's logger does not pass <code>ERROR</code>. The call is
+process-wide, so it also drops the access lines of an application without
+the middleware in the same process.</p>
+</li>
+<li>
+<p><strong>Tracing.</strong> Set <code>OTEL_PYTHON_FASTAPI_EXCLUDED_URLS</code> to leave the health paths
+  out of tracing. A probe handler should then make no traced call, because its
+  SQL and client spans would become separate traces.</p>
+</li>
+</ul>
 <h2 id="routes">Routes<a class="headerlink" href="#routes" title="Permanent link">&para;</a></h2>
 <div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
 

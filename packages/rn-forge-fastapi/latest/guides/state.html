@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -48,7 +48,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1305,8 +1305,10 @@ shutdown.</p>
 <p>Pass <code>state_lifespan(...)</code> as <code>lifespan=</code>. An opener that yields something that
 is not an <code>AppState</code> raises <code>TypeError</code> at startup, and the application never
 serves.</p>
-<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastApiApp</span><span class="p">,</span> <span class="n">state_lifespan</span>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.commons.startup</span><span class="w"> </span><span class="kn">import</span> <span class="n">initialize_app</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastApiApp</span><span class="p">,</span> <span class="n">state_lifespan</span>
 
+<span class="n">initialize_app</span><span class="p">(</span><span class="s2">&quot;orders&quot;</span><span class="p">)</span>  <span class="c1"># rn-forge-commons[otel,settings]</span>
 <span class="n">app</span> <span class="o">=</span> <span class="n">FastApiApp</span><span class="p">(</span><span class="n">lifespan</span><span class="o">=</span><span class="n">state_lifespan</span><span class="p">(</span><span class="n">AppState</span><span class="p">,</span> <span class="n">open_state</span><span class="p">))</span>
 </code></pre></div>
 
