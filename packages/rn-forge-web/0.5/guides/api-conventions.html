@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -52,7 +52,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -772,6 +772,45 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#22-request-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22. Request logging
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="22. Request logging">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#at-debug" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        At DEBUG
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-is-redacted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is redacted
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1876,6 +1915,45 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#22-request-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22. Request logging
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="22. Request logging">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#at-debug" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        At DEBUG
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-is-redacted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is redacted
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2995,6 +3073,121 @@ fact, independent of any <code>status</code> field.</p>
 </ul>
 <p><code>rn_forge.web</code> supplies <code>ResourceDeleted</code> and <code>ResourceNotDeleted</code> (both 409),
 <code>SHOW_DELETED_PARAM</code> and <code>require_live</code>.</p>
+<h2 id="22-request-logging">22. Request logging<a class="headerlink" href="#22-request-logging" title="Permanent link">&para;</a></h2>
+<p><code>RequestLogMiddleware</code> logs one <code>request.complete</code> record on <code>rn_forge.http</code> for
+each request. The message is the event name; the fields are:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>http.request.method</code></td>
+<td>the request method</td>
+</tr>
+<tr>
+<td><code>url.path</code></td>
+<td>the path, without the query string</td>
+</tr>
+<tr>
+<td><code>http.response.status_code</code></td>
+<td>the status sent; 500 when the application raised before a response started; absent when it ended without one</td>
+</tr>
+<tr>
+<td><code>duration_ms</code></td>
+<td>how long the application took, in milliseconds</td>
+</tr>
+<tr>
+<td><code>disconnected</code></td>
+<td>present, and <code>true</code>, only when the client left before the response was complete</td>
+</tr>
+</tbody>
+</table>
+<p>The record is <code>INFO</code>, or <code>DEBUG</code> for a quiet path. A request with no response
+after <code>log_hung_seconds</code> also logs a <code>WARNING</code> <code>request.hung</code>, with the method
+and path.</p>
+<h3 id="at-debug">At <code>DEBUG</code><a class="headerlink" href="#at-debug" title="Permanent link">&para;</a></h3>
+<p>With <code>rn_forge.http</code> enabled for <code>DEBUG</code>, a <code>request.started</code> record is written
+before the application is called, for quiet paths too:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>http.request.method</code></td>
+<td>the request method</td>
+</tr>
+<tr>
+<td><code>url.path</code></td>
+<td>the path</td>
+</tr>
+<tr>
+<td><code>url.query</code></td>
+<td>the query, decoded; absent when empty</td>
+</tr>
+<tr>
+<td><code>http.request.headers</code></td>
+<td>lower-case name to value; repeated names are joined with <code>,</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>request.complete</code> then also has <code>http.response.headers</code>, when a response
+started.</p>
+<p>With <code>log_http_bodies</code> as well, <code>request.complete</code> has these fields for each
+body that is not empty, under the prefix <code>http.request.body</code> or
+<code>http.response.body</code>. The request body is what the application read.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;prefix&gt;.size</code></td>
+<td>bytes that passed through</td>
+</tr>
+<tr>
+<td><code>&lt;prefix&gt;.type</code></td>
+<td>the media type, without parameters; absent without a <code>content-type</code></td>
+</tr>
+<tr>
+<td><code>&lt;prefix&gt;</code></td>
+<td>the content, only for JSON and text</td>
+</tr>
+<tr>
+<td><code>&lt;prefix&gt;.truncated</code></td>
+<td>present, and <code>true</code>, only when the content was cut</td>
+</tr>
+</tbody>
+</table>
+<p>JSON (<code>application/json</code> or <code>+json</code>) has content up to 4096 bytes, when it is
+valid. Text (<code>text/*</code>) has its first 4096 bytes; a cut text ends at its last
+whitespace, and has no content without one. No other type has content, a form
+included, nor does a body with a <code>content-encoding</code> other than <code>identity</code>.
+Traffic is passed on unchanged.</p>
+<h3 id="what-is-redacted">What is redacted<a class="headerlink" href="#what-is-redacted" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A header, a query parameter or a JSON field whose name the default redaction
+  policy matches, such as <code>authorization</code>, <code>cookie</code>, <code>set-cookie</code>,
+  <code>x-api-key</code>, <code>password</code> or <code>token</code>.</li>
+<li>The query parameters <code>code</code>, <code>sig</code>, <code>signature</code> and <code>x-amz-signature</code>, in any
+  case.</li>
+<li>The query and the fragment of the URL in <code>referer</code>, <code>location</code> and
+  <code>content-location</code>, in the same way.</li>
+<li>Credentials the policy recognises inside any value or text body, such as
+  <code>Bearer &lt;token&gt;</code> or a password in a URL.</li>
+</ul>
+<p>A secret under an unknown name, or written in free text, is <strong>not</strong> redacted.
+<code>url.path</code> is logged as it is.</p>
 <h2 id="conformance">Conformance<a class="headerlink" href="#conformance" title="Permanent link">&para;</a></h2>
 <p><code>rn_forge.web.conformance.CASES</code> is the executable form of this page. Each
 framework package ships a ~15-line driver that builds a small application over

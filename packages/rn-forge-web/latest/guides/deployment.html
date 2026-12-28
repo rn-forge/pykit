@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -52,7 +52,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1375,7 +1375,8 @@ current vendor docs. Register the safe default — a handler that always answers
 <li><strong>Port.</strong> The server binds to the host's port variable (<code>PORT</code> on App Engine
   and Cloud Run, <code>WEBSITES_PORT</code> for Azure custom containers). That is server
   configuration, not kit code.</li>
-<li><strong>Logs and traces.</strong> All four hosts collect JSON logs from stdout. Tracing is
+<li><strong>Logs and traces.</strong> All four hosts collect JSON logs from stdout;
+  <code>initialize_app()</code> writes there, as JSON with <code>LOG_FORMAT=json</code>. Tracing is
   W3C Trace Context through OpenTelemetry: the application configures a
   <code>TracerProvider</code>, a span processor and an exporter of its choice —
   <code>azure-monitor-opentelemetry</code> on Azure, <code>opentelemetry-exporter-gcp-trace</code>

@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -52,7 +52,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1186,6 +1186,34 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#rn_forge.web.asgi.RequestLogMiddleware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;RequestLogMiddleware
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label=" RequestLogMiddleware">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rn_forge.web.asgi.RequestLogMiddleware.__call__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__call__
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1397,6 +1425,34 @@
         
           <li class="md-nav__item">
   <a href="#rn_forge.web.asgi.BodySizeLimitMiddleware.__call__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__call__
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rn_forge.web.asgi.RequestLogMiddleware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;RequestLogMiddleware
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label=" RequestLogMiddleware">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rn_forge.web.asgi.RequestLogMiddleware.__call__" class="md-nav__link">
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__call__
@@ -1661,6 +1717,99 @@ can be done and the partial response stands.</p>
   </span>
 
 <a href="#rn_forge.web.asgi.BodySizeLimitMiddleware.__call__" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Run the middleware for one connection.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="rn_forge.web.asgi.RequestLogMiddleware" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>              <code class=" language-python"><span class="n">RequestLogMiddleware</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">quiet_paths</span><span class="o">=</span><span class="p">())</span></code>
+
+<a href="#rn_forge.web.asgi.RequestLogMiddleware" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Log one line per HTTP request, and a warning while a request hangs.</p>
+<p>Records go to the <code>rn_forge.http</code> logger. The message is the event name
+and the fields are <code>extra</code> attributes: <code>http.request.method</code>,
+<code>url.path</code>, <code>http.response.status_code</code>, <code>duration_ms</code> and, only when
+true, <code>disconnected</code>.</p>
+<p><code>request.complete</code> is written once, when the application returns or
+raises, at <code>INFO</code>, or at <code>DEBUG</code> for a path in <em>quiet_paths</em>. The status
+is the one sent; 500 when the application raises before a response starts,
+and absent when it returns without one. Exceptions propagate unchanged and
+no traceback is logged.</p>
+<p><code>disconnected</code> means the client had left before the response was
+complete.</p>
+<p>While <code>rn_forge.http</code> is enabled for <code>DEBUG</code> as a request begins,
+<code>request.started</code> is written at <code>DEBUG</code> before the application is
+called, for quiet paths too, with <code>http.request.method</code>, <code>url.path</code>,
+<code>url.query</code> (absent when empty) and <code>http.request.headers</code>.
+<code>request.complete</code> then also has <code>http.response.headers</code>, when a
+response started. With <code>log_options().http_bodies</code> it has, for
+<code>http.request.body</code> and <code>http.response.body</code> alike, <code>.size</code> and
+<code>.type</code>, the content of a JSON or text body, and <code>.truncated</code> when that
+content was cut. Secrets are redacted in the records, and the messages are
+passed on unchanged.</p>
+<p><code>request.hung</code> is a <code>WARNING</code> written when no response has started
+<code>log_options().hung_seconds</code> after the request began; <code>0</code> turns it off.</p>
+<p>Other scopes, and every request while <code>rn_forge.http</code> is not enabled for
+<code>WARNING</code>, pass straight through.</p>
+<p>No maintained request-logging library covers both FastAPI and Django.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rn_forge.web.asgi.RequestLogMiddleware.__call__" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class=" language-python"><span class="fm">__call__</span><span class="p">(</span><span class="n">scope</span><span class="p">,</span> <span class="n">receive</span><span class="p">,</span> <span class="n">send</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#rn_forge.web.asgi.RequestLogMiddleware.__call__" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">

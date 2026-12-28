@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -52,7 +52,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1420,17 +1420,23 @@ show how an application can compose the shared HTTP primitives itself.</p>
 <h2 id="1-tracing-instrument-once-before-django-loads">1. Tracing — instrument once, before Django loads<a class="headerlink" href="#1-tracing-instrument-once-before-django-loads" title="Permanent link">&para;</a></h2>
 <p>Tracing is W3C Trace Context, propagated and read through OpenTelemetry — not a
 house header or a WSGI middleware.</p>
-<div class="codehilite"><pre><span></span><code><span class="c1"># manage.py, wsgi.py, asgi.py — before Django loads</span>
+<div class="codehilite"><pre><span></span><code><span class="c1"># wsgi.py, asgi.py — before Django loads</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">opentelemetry.instrumentation.django</span><span class="w"> </span><span class="kn">import</span> <span class="n">DjangoInstrumentor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rn_forge.commons.startup</span><span class="w"> </span><span class="kn">import</span> <span class="n">initialize_app</span>  <span class="c1"># rn-forge-commons[otel,settings]</span>
 
+<span class="n">initialize_app</span><span class="p">(</span><span class="s2">&quot;orders&quot;</span><span class="p">)</span>  <span class="c1"># logging, trace IDs and the server&#39;s access log</span>
 <span class="n">DjangoInstrumentor</span><span class="p">()</span><span class="o">.</span><span class="n">instrument</span><span class="p">()</span>
 </code></pre></div>
 
+<p><code>manage.py</code> makes the same calls with
+<code>initialize_app("orders", stream="stderr")</code>, because its commands print their
+results on stdout.</p>
 <p><code>DjangoInstrumentor</code> inserts its own middleware into <code>MIDDLEWARE</code> at position 0,
 so it wraps everything downstream — including the exception handler.
 <code>rn_forge.django.tracing.instrument()</code> (the <code>otel</code> extra) does this call and
 also installs a <code>TraceResponsePropagator</code> when the application has not already
 set one.</p>
+<p>With a tracing backend, pass the function that configures it as <code>tracing</code>.</p>
 <h2 id="2-errors-a-drf-exception-handler">2. Errors — a DRF exception handler<a class="headerlink" href="#2-errors-a-drf-exception-handler" title="Permanent link">&para;</a></h2>
 <div class="codehilite"><pre><span></span><code><span class="c1"># myapp/handlers.py</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ValidationError</span>

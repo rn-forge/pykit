@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -52,7 +52,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1441,8 +1441,13 @@ is an application that uses the primitives <em>almost</em> everywhere.</p>
 <h2 id="tracing">Tracing<a class="headerlink" href="#tracing" title="Permanent link">&para;</a></h2>
 <ul>
 <li>[ ] <code>traceparent</code>/<code>tracestate</code> are the only trace headers read or written.</li>
-<li>[ ] The application configures a <code>TracerProvider</code> (or runs under
-  <code>opentelemetry-instrument</code>); <code>rn_forge.web</code> never does.</li>
+<li>[ ] The application calls <code>rn_forge.commons.startup.initialize_app()</code>
+  (<code>rn-forge-commons[otel,settings]</code>) before it builds its application object;
+  <code>rn_forge.web</code> does not. With a tracing backend, the function that
+  configures it is passed as <code>tracing</code>.</li>
+<li>[ ] A FastAPI application that must not be traced sets
+  <code>AppConfig(tracing=False)</code> and configures no distribution that instruments
+  FastAPI before importing <code>rn_forge.fastapi</code>.</li>
 <li>[ ] The log configuration includes
   <code>rn_forge.commons.logging.structlog.otel_processor</code>.</li>
 <li>[ ] No module defines its own request-id ContextVar or header constant.</li>
