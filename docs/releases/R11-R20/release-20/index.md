@@ -72,6 +72,13 @@ its startup failure. The `rn-forge-commons` floor of the other four rises to
 names that are new in it. `rn-forge-auth`, `rn-forge-cli`, `rn-forge-data` and
 `rn-forge-tooling` have no source change and keep their versions.
 
+The logger renames ship in patch versions of `rn-forge-commons`,
+`rn-forge-django` and `rn-forge-sqlalchemy`, which departs from
+[ADR-0004](../../../adr/ADR-0004.md)'s minor version for a breaking change. They
+affect only levels and filters set on an old name, and no import or call. A
+minor version of `rn-forge-commons` would make every other package widen its
+range and be released again.
+
 ## Commits
 
 Commits whose subject names a scope ID, newest first:
