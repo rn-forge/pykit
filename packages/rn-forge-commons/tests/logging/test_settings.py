@@ -315,3 +315,33 @@ def test_httpx_is_never_louder_than_the_application(
     logging.getLogger("httpx").warning("from-httpx")
 
     assert "from-httpx" not in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("environ", "kwargs", "stream"),
+    [
+        ({"APP_LOG_STREAM": "stdout"}, {}, "stdout"),
+        ({}, {}, "stderr"),
+        ({"APP_LOG_STREAM": "stdout"}, {"stream": "stderr"}, "stderr"),
+    ],
+    ids=["setting", "unset", "argument"],
+)
+def test_log_stream_chooses_the_console_stream(
+    environ: dict[str, str],
+    kwargs: dict[str, Any],
+    stream: str,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _initialize(environ, **kwargs)
+
+    logging.getLogger("app.stream").info("chosenline")
+
+    captured = capsys.readouterr()
+    output = {"stdout": captured.out, "stderr": captured.err}
+    assert "chosenline" in output.pop(stream)
+    assert "chosenline" not in output.popitem()[1]
+
+
+def test_an_unknown_stream_names_the_variable() -> None:
+    with pytest.raises(SettingsError, match="APP_LOG_STREAM"):
+        AppSettings.load({"APP_LOG_STREAM": "nowhere"})

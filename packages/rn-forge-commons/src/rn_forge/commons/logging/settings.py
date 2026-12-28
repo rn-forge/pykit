@@ -76,6 +76,10 @@ class LogSettings(EnvSettings):
         log_level: Level of every logger without one of its own. Default
             ``INFO``.
         log_format: ``text`` or ``json``. Default ``text``.
+        log_stream: The console's stream, ``stdout`` or ``stderr``. Default
+            unset, which is stdout with
+            :func:`~rn_forge.commons.startup.initialize_app` and stderr
+            otherwise.
         log_http: Level of ``rn_forge.http``. Default unset, which follows
             *log_level*.
         log_sql: Level of ``rn_forge.sql``. Default unset.
@@ -97,6 +101,7 @@ class LogSettings(EnvSettings):
 
     log_level: _Level = logging.INFO
     log_format: Literal["text", "json"] = "text"
+    log_stream: Literal["stdout", "stderr"] | None = None
     log_http: _Level | None = None
     log_sql: _Level | None = None
     log_jobs: _Level | None = None
@@ -157,6 +162,7 @@ class LogSettings(EnvSettings):
             "file_backups": self.log_file_backups,
             "enable_otel_correlation": True,
             "append_fields": True,
+            "stream": self.log_stream,
             **passed,
             "update_loggers": update_loggers,
         }

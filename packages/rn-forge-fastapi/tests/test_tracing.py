@@ -16,12 +16,8 @@ from assertpy import assert_that
 pytestmark = pytest.mark.unit
 
 
-def run_script(script: str, *args: str) -> tuple[Any, str]:
-    """Run *script* in a new interpreter.
-
-    Returns the JSON on the last line of its standard output, and its standard
-    error.
-    """
+def run_process(script: str, *args: str) -> subprocess.CompletedProcess[str]:
+    """Run *script* in a new interpreter that exits successfully."""
     env = {
         name: value
         for name, value in os.environ.items()
@@ -36,6 +32,16 @@ def run_script(script: str, *args: str) -> tuple[Any, str]:
         check=False,
     )
     assert result.returncode == 0, result.stderr
+    return result
+
+
+def run_script(script: str, *args: str) -> tuple[Any, str]:
+    """Run *script* in a new interpreter.
+
+    Returns the JSON on the last line of its standard output, and its standard
+    error.
+    """
+    result = run_process(script, *args)
     return json.loads(result.stdout.splitlines()[-1]), result.stderr
 
 
@@ -300,10 +306,10 @@ def test_an_incoming_traceparent_is_kept(flags, exported):
 
 
 def test_initialize_app_is_enough():
-    traceresponse, logged = run_script(CALLS_INITIALIZE_APP)
+    output = run_process(CALLS_INITIALIZE_APP).stdout.splitlines()
 
-    trace_id = traceresponse.split("-")[1]
-    lines = [line for line in logged.splitlines() if "request.complete" in line]
+    trace_id = json.loads(output[-1]).split("-")[1]
+    lines = [line for line in output if "request.complete" in line]
     assert_that(lines).is_length(1)
     assert_that(lines[0]).contains(trace_id)
 

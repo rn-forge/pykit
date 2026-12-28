@@ -17,8 +17,8 @@ from assertpy import assert_that
 pytestmark = pytest.mark.unit
 
 
-def run_script(script: str, *args: str) -> Any:
-    """Run *script* in a new interpreter and return the JSON on its last line."""
+def run_process(script: str, *args: str) -> subprocess.CompletedProcess[str]:
+    """Run *script* in a new interpreter that exits successfully."""
     env = {
         name: value
         for name, value in os.environ.items()
@@ -33,7 +33,12 @@ def run_script(script: str, *args: str) -> Any:
         check=False,
     )
     assert result.returncode == 0, result.stderr
-    return json.loads(result.stdout.splitlines()[-1])
+    return result
+
+
+def run_script(script: str, *args: str) -> Any:
+    """Run *script* in a new interpreter and return the JSON on its last line."""
+    return json.loads(run_process(script, *args).stdout.splitlines()[-1])
 
 
 PRELUDE = """
@@ -204,6 +209,16 @@ print(json.dumps({
 """
 
 
+LOGS_A_LINE = """
+from rn_forge.commons.logging.settings import LogSettings
+
+arguments = json.loads(sys.argv[1])
+if "setting" in arguments:
+    arguments["settings"] = LogSettings(log_stream=arguments.pop("setting"))
+initialize_app("app", **arguments).info("chosenline")
+"""
+
+
 def test_a_name_is_enough():
     result = run_script(PRELUDE + NAME_ONLY)
 
@@ -266,6 +281,24 @@ def test_other_arguments_reach_initialize_logging(tmp_path: Path):
     logged = run_script(PRELUDE + OTHER_ARGUMENTS, str(tmp_path / "app.log"))
 
     assert_that(logged).contains("loud").does_not_contain("quiet")
+
+
+@pytest.mark.parametrize(
+    ("arguments", "stream"),
+    [
+        ({}, "stdout"),
+        ({"setting": "stderr"}, "stderr"),
+        ({"stream": "stderr"}, "stderr"),
+        ({"setting": "stderr", "stream": "stdout"}, "stdout"),
+    ],
+    ids=["nothing", "setting", "argument", "argument-over-setting"],
+)
+def test_the_log_goes_to_stdout_unless_told_otherwise(arguments, stream):
+    result = run_process(PRELUDE + LOGS_A_LINE, json.dumps(arguments))
+
+    output = {"stdout": result.stdout, "stderr": result.stderr}
+    assert_that(output.pop(stream)).contains("chosenline")
+    assert_that(output.popitem()[1]).does_not_contain("chosenline")
 
 
 def test_a_second_call_changes_nothing(tmp_path: Path):

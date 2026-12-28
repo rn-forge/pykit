@@ -133,6 +133,6 @@ def test_it_works_before_django_loads(
 
     assert result.returncode == 0, result.stderr
     trace_id = json.loads(result.stdout.splitlines()[-1]).split("-")[1]
-    lines = [line for line in result.stderr.splitlines() if "request.complete" in line]
+    lines = [line for line in result.stdout.splitlines() if "request.complete" in line]
     assert_that(lines).is_length(1)
     assert_that(lines[0]).contains(trace_id)

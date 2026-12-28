@@ -49,7 +49,8 @@ async def ah_start() -> dict[str, str]:
 - **Port.** The server binds to the host's port variable (`PORT` on App Engine
   and Cloud Run, `WEBSITES_PORT` for Azure custom containers). That is server
   configuration, not kit code.
-- **Logs and traces.** All four hosts collect JSON logs from stdout. Tracing is
+- **Logs and traces.** All four hosts collect JSON logs from stdout;
+  `initialize_app()` writes there, as JSON with `LOG_FORMAT=json`. Tracing is
   W3C Trace Context through OpenTelemetry: the application configures a
   `TracerProvider`, a span processor and an exporter of its choice —
   `azure-monitor-opentelemetry` on Azure, `opentelemetry-exporter-gcp-trace`

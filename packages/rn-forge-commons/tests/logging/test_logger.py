@@ -534,16 +534,66 @@ def test_logging_config_defaults() -> None:
     assert defaults["enable_otel_correlation"] is False
 
 
+@pytest.mark.parametrize("stream", ["stdout", "stderr"])
 def test_logging_config_defaults_handles_isatty_error(
-    monkeypatch: pytest.MonkeyPatch,
+    stream: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    class BadStdout:
+    class BadStream:
         def isatty(self):
             raise RuntimeError("boom")
 
-    monkeypatch.setattr(logging_module.sys, "stdout", BadStdout())
-    defaults = LoggingConfig.defaults()
+    monkeypatch.setattr(logging_module.sys, stream, BadStream())
+    defaults = LoggingConfig.defaults(stream)
     assert defaults["isatty"] is False
+
+
+@pytest.mark.parametrize("stream", ["stdout", "stderr", None])
+@pytest.mark.parametrize(
+    "console",
+    [{}, {"use_json": True}, {"enable_color": True, "isatty": True}],
+    ids=["plain", "json", "rich"],
+)
+def test_the_console_writes_to_the_chosen_stream(
+    stream: str | None,
+    console: dict[str, bool],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setenv("COLUMNS", "400")
+    monkeypatch.delenv("FORCE_COLOR", raising=False)
+    monkeypatch.delenv("TTY_COMPATIBLE", raising=False)
+    monkeypatch.setattr(sys, "excepthook", sys.excepthook)
+    monkeypatch.setattr(AppLogger, "_rich_tracebacks_installed", False)
+    arguments: dict[str, Any] = {**console}
+    if stream is not None:
+        arguments["stream"] = stream
+    AppLogger.initialize(root_logger_name="test", force_reconfigure=True, **arguments)
+
+    _logger("test.stream").info("chosenline")
+
+    captured = capsys.readouterr()
+    chosen, other = (
+        (captured.out, captured.err)
+        if stream == "stdout"
+        else (captured.err, captured.out)
+    )
+    assert "chosenline" in chosen
+    assert "chosenline" not in other
+
+
+@pytest.mark.parametrize("terminal", ["stdout", "stderr"])
+def test_the_terminal_check_looks_at_the_chosen_stream(
+    terminal: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for name in ("stdout", "stderr"):
+        stream = types.SimpleNamespace(isatty=lambda tty=name == terminal: tty)
+        monkeypatch.setattr(logging_module.sys, name, stream)
+
+    for name in ("stdout", "stderr"):
+        config = LoggingConfig.build(stream=name)
+
+        assert config.isatty is (name == terminal)
+        assert config.enable_color is (name == terminal)
 
 
 def test_logging_config_build_derives_otel_format() -> None:

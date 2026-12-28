@@ -12,6 +12,9 @@ from rn_forge.commons.startup import initialize_app
 logger = initialize_app("billing")
 ```
 
+The log goes to stdout. A program whose stdout is its result passes
+`stream="stderr"`.
+
 The call makes these three, in this order:
 
 ```python
@@ -19,7 +22,8 @@ from rn_forge.commons.logging import replace_server_access_log
 from rn_forge.commons.logging.settings import LogSettings
 from rn_forge.commons.tracing import setup_tracing
 
-LogSettings.load().initialize_logging("billing")
+settings = LogSettings.load()
+settings.initialize_logging("billing", stream=settings.log_stream or "stdout")
 setup_tracing()
 replace_server_access_log()
 ```
@@ -75,7 +79,11 @@ APP_LOG_LEVEL=WARNING
 APP_LOG_SQL=DEBUG
 APP_LOG_HTTP=OFF
 APP_LOG_FORMAT=json
+APP_LOG_STREAM=stderr
 ```
+
+`APP_LOG_STREAM` is the console's stream, `stdout` or `stderr`. Unset, it is
+stdout with `initialize_app()` and stderr otherwise.
 
 `APP_LOG_LEVEL` applies to every logger without a level of its own. The area
 variables, `LOG_HTTP`, `LOG_SQL`, `LOG_JOBS`, `LOG_ACTOR`, `LOG_PROCESS` and
@@ -99,9 +107,9 @@ requests get trace IDs. Settings are read once, so a change needs a restart.
 
 ## In production
 
-- Set `log_format=json` and pass no `file`; the console, which is stderr, is the
-  output. The rotating file is for a single process, because several would
-  rotate it under each other.
+- Set `log_format=json` and pass no `file`; the console, which is stdout with
+  `initialize_app()`, is the output. The rotating file is for a single
+  process, because several would rotate it under each other.
 - With a tracing backend, avoid recording a request twice. Either set `log_http`
   to `WARNING`, which relies on the span, and only when the backend samples
   every request; or keep the line and turn off one of the two log routes, the
@@ -117,7 +125,7 @@ and TTY detection (`isatty`), in this precedence order:
 
 1. `use_json=True` → a JSON formatter (`json` extra) on a plain `StreamHandler`.
    Machine output is never decorated — JSON always wins over Rich.
-1. `enable_color=True` (default when stdout is a TTY) →
+1. `enable_color=True` (default when the console's stream is a TTY) →
    [`rich.logging.RichHandler`][rich], with Rich's own time/level/path columns
    and `rich.traceback` exception rendering (`rich_tracebacks=True` by
    default, `show_locals=False` since tracebacks routinely carry credentials

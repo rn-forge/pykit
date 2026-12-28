@@ -2,14 +2,15 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-26 |
+| **Closed Date** | 2026-12-27 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F55.1 — Logging settings and outputs](F55.1-logging-settings.md) | Active | release-20 | 1 Active · 5 Closed |
+| [F55.1 — Logging settings and outputs](F55.1-logging-settings.md) | Closed | release-20 | 6 Closed |
 | [F55.2 — Request logging](F55.2-request-logging.md) | Closed | release-20 | 5 Closed |
 | [F55.3 — SQL logging](F55.3-sql-logging.md) | Closed | release-20 | 3 Closed |
 | [F55.4 — Jobs, actors, commands and outbound calls](F55.4-jobs-actor-process-client.md) | Closed | release-20 | 3 Closed |

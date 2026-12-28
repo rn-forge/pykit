@@ -22,7 +22,7 @@ import time
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Literal, cast
 
 import verboselogs
 from rich.console import Console, ConsoleRenderable
@@ -396,6 +396,7 @@ class LoggingConfig:
     rich_fmt: str
     enable_color: bool
     isatty: bool
+    stream: Literal["stdout", "stderr"]
     use_json: bool
     configure_root: bool
     update_loggers: dict[str, int]
@@ -409,7 +410,7 @@ class LoggingConfig:
     append_fields: bool
 
     @classmethod
-    def defaults(cls) -> dict[str, Any]:
+    def defaults(cls, stream: Literal["stdout", "stderr"] = "stderr") -> dict[str, Any]:
         """Return all concrete defaults as a plain dict.
 
         This is the single source of truth for every default value.
@@ -417,7 +418,7 @@ class LoggingConfig:
         at call time, not at import time.
         """
         try:
-            isatty = bool(getattr(sys.stderr, "isatty", lambda: False)())
+            isatty = bool(getattr(getattr(sys, stream), "isatty", lambda: False)())
         except Exception:  # noqa: BLE001  # tty probe must not raise
             isatty = False
 
@@ -433,7 +434,9 @@ class LoggingConfig:
                 "DEFAULT_LOG_FORMAT", _DEFAULT_FORMAT
             ),  # env: DEFAULT_LOG_FORMAT; swapped to _OTEL_FORMAT by build() when enable_otel_correlation=True
             "rich_fmt": _RICH_FORMAT,  # swapped to _RICH_OTEL_FORMAT by build() under the same condition
-            "isatty": isatty,  # auto-detected from sys.stderr at configuration time
+            # a command's stdout carries only its result
+            "stream": stream,
+            "isatty": isatty,  # auto-detected from the stream at configuration time
             "enable_color": isatty,  # colour on when the log stream is a TTY
             "use_json": False,  # plain-text output by default
             "configure_root": True,  # configure the root logger; set False inside libraries
@@ -469,7 +472,7 @@ class LoggingConfig:
         wins for every handler type, including Rich.
         """
         merged = {
-            **cls.defaults(),
+            **cls.defaults(overrides.get("stream") or "stderr"),
             **{k: v for k, v in overrides.items() if v is not None},
         }
         if overrides.get("fmt") is not None:
@@ -557,6 +560,7 @@ class AppLogger(VerboseLoggerBase):
         fmt: str | None = None,
         enable_color: bool | None = None,
         isatty: bool | None = None,
+        stream: Literal["stdout", "stderr"] | None = None,
         use_json: bool | None = None,
         configure_root: bool | None = None,
         update_loggers: dict[str, int] | None = None,
@@ -587,9 +591,11 @@ class AppLogger(VerboseLoggerBase):
                 ``<name>_<YYYYmmddHHMMSS>.log``, or ``<name>.log`` when the file
                 rotates.
             fmt: Log format string. Defaults to :attr:`AppLogger.DEFAULT_FORMAT`.
-            enable_color: Enable the Rich console handler. Defaults to TTY detection.
+            enable_color: Enable the Rich console handler. Defaults to whether
+                *stream* is a TTY.
                 ``use_json=True`` always wins over this, even when set.
             isatty: Override TTY detection used by *enable_color*.
+            stream: The console's stream. Default ``"stderr"``.
             use_json: Emit JSON log records instead of plain text. Default ``False``.
             configure_root: Configure the root logger (``True``) or only the named
                 logger (``False``, useful inside libraries). Default ``True``.
@@ -639,6 +645,7 @@ class AppLogger(VerboseLoggerBase):
             fmt=fmt,
             enable_color=enable_color,
             isatty=isatty,
+            stream=stream,
             use_json=use_json,
             configure_root=configure_root,
             update_loggers=update_loggers,
@@ -1266,12 +1273,7 @@ class AppLogger(VerboseLoggerBase):
                 "level": handler_level,
                 "formatter": console_formatter_name,
                 "filters": handler_filters,
-                # Logs are diagnostics, not results. They go to stderr so that
-                # a command's stdout carries only its structured output — a
-                # `--json` payload stays parseable even when the flag was given
-                # after the subcommand name, too late for the root callback to
-                # have suppressed a default-level log line.
-                "stream": "ext://sys.stderr",
+                "stream": f"ext://sys.{config.stream}",
             }
 
         handlers: dict[str, Any] = {"console": console_handler}
@@ -1340,13 +1342,14 @@ def _build_rich_console(config: LoggingConfig) -> Console:
     which Rich has no built-in theme entries for), merged with any
     ``config.level_styles`` overrides.
     """
+    stderr = config.stream == "stderr"
     if not config.level_styles:
-        return Console(stderr=True, theme=_RICH_THEME)
+        return Console(stderr=stderr, theme=_RICH_THEME)
     overrides = {
         f"logging.level.{name.lower()}": style
         for name, style in config.level_styles.items()
     }
-    return Console(stderr=True, theme=Theme({**_RICH_LEVEL_STYLES, **overrides}))
+    return Console(stderr=stderr, theme=Theme({**_RICH_LEVEL_STYLES, **overrides}))
 
 
 def _enable_otel_log_correlation(*, optional: bool) -> None:

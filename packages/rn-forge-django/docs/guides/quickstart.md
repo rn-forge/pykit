@@ -44,13 +44,17 @@ pagination and camelCase JSON — the same wire an `rn-forge-fastapi` service
 speaks:
 
 ```python
-# manage.py, wsgi.py, asgi.py — before Django loads
+# wsgi.py, asgi.py — before Django loads
 from rn_forge.commons.startup import initialize_app  # rn-forge-commons[otel,settings]
 from rn_forge.django.tracing import instrument  # the `otel` extra
 
 initialize_app("orders")  # logging, trace IDs and the server's access log
 instrument()
 ```
+
+`manage.py` makes the same calls with
+`initialize_app("orders", stream="stderr")`, because its commands print their
+results on stdout.
 
 With a tracing backend, pass the function that configures it as `tracing`.
 

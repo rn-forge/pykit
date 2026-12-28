@@ -30,6 +30,9 @@ def initialize_app(
 ) -> AppLogger:
     """Set up logging, tracing and the server's access log.
 
+    The log goes to stdout unless :attr:`LogSettings.log_stream` or a *stream*
+    argument says otherwise.
+
     In this order:
 
     1. :meth:`LogSettings.initialize_logging` configures logging.
@@ -80,6 +83,8 @@ def initialize_app(
 
     if settings is None:
         settings = LogSettings.load()
+    if settings.log_stream is None and logging_options.get("stream") is None:
+        logging_options["stream"] = "stdout"
     logger = settings.initialize_logging(name, **logging_options)
     if callable(tracing):
         tracing()

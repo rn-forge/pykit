@@ -11,6 +11,7 @@ Notable changes to `rn-forge-commons`, newest first, in the
   it got a slot.
 - `initialize_app()` in `rn_forge.commons.startup` (`settings` and `otel`
   extras) sets up logging, tracing and the server's access log with one call.
+  It logs to stdout.
 - Lines logged in a `JobRunner` job have a `job_id` field on the handlers
   `AppLogger.initialize` configures.
 - `setup_tracing()` in `rn_forge.commons.tracing` sets a tracer provider that
@@ -28,8 +29,11 @@ Notable changes to `rn-forge-commons`, newest first, in the
   `client.failed`, without query strings.
 - `LogSettings` in `rn_forge.commons.logging.settings` (`settings` extra) reads
   the logging configuration from environment variables, and its
-  `initialize_logging` configures logging with it.
+  `initialize_logging` configures logging with it. `LogSettings.log_stream`
+  chooses the console's stream.
 - `LogOptions` and `log_options()`, the logging switches that are not levels.
+- `AppLogger.initialize` takes `stream`, the console's stream: `stderr` by
+  default, or `stdout`.
 - `AppLogger.initialize` takes `append_fields`, to write `extra` fields in text
   output, and `AppLogger.is_configured()` says whether it has run.
 - `AppLogger.initialize` takes `file_max_bytes` and `file_backups`, to rotate
