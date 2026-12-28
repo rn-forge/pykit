@@ -40,6 +40,7 @@ prefix: with `env_prefix="APP_"`, `log_sql` is `APP_LOG_SQL`.
 | -- | -- | -- |
 | `log_level` | `INFO` | every logger without a level of its own |
 | `log_format` | `text` | `text` or `json` |
+| `log_stream` | unset | `stdout` or `stderr`; unset is stdout with `initialize_app()` and stderr otherwise |
 | `log_http`, `log_sql`, `log_jobs`, `log_actor`, `log_process`, `log_client` | unset | that area's level, or `OFF`; unset follows `log_level` |
 | `log_http_bodies` | `false` | log request and response bodies, at `DEBUG` |
 | `log_sql_parameters` | `false` | log bound values |
