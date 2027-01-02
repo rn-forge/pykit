@@ -243,7 +243,7 @@ dev = [
     "rn-forge-data[pandas]",
     "ruff>=0.17.8",
     "taplo>=0.9",
-    "types-authlib>=1.9.12.20261218",
+    "types-authlib>=1.9.12.20261223",
     "zizmor>=1.33.1",
 ]
 docs = [

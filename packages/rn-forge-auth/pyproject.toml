@@ -94,7 +94,7 @@ dev = [
     "pytest-randomly>=4.1.0",
     "rn-forge-auth[oidc,redis]",
     "ruff>=0.17.8",
-    "types-authlib>=1.9.10.20261123",
+    "types-authlib>=1.9.12.20261223",
 ]
 docs = [
     "mkdocs>=1.6.1",
