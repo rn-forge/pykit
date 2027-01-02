@@ -28,7 +28,7 @@ dev = [
     { name = "assertpy", specifier = ">=2.36.0" },
     { name = "asyncpg", specifier = ">=0.32.0" },
     { name = "coverage", extras = ["toml"], specifier = ">=7.6" },
-    { name = "django-stubs", specifier = ">=6.1.3" },
+    { name = "django-stubs", specifier = ">=6.1.4" },
     { name = "google-yamlfmt", specifier = ">=0.21.0" },
     { name = "import-linter", specifier = ">=2.18" },
     { name = "opentelemetry-instrumentation-asgi", specifier = ">=0.67b1" },
@@ -224,15 +224,15 @@ wheels = [
 
 [[package]]
 name = "authlib"
-version = "1.9.12"
+version = "1.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
     { name = "joserfc" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/80/71/c9c93ab116069720d99643768e7099ad47b2792c95abf0be47be1f228e93/authlib-1.9.12.tar.gz", hash = "sha256:b963a6dec9d0412ec1566432083d2772c7b06e6fc617192043381a031386b44e", size = 184624, upload-time = "2026-12-16T13:43:16.583Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/98/bd/b9a04743846979e3c35dfe06cabebc9ad5ab918d2bc1d97dd850467b0ba6/authlib-1.10.0.tar.gz", hash = "sha256:8c233b38d02c2fbae1da0c88b57f7b2333b433e25f930e06468d96f9c6570db7", size = 285775, upload-time = "2026-12-21T21:01:44.396Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/76/d0/699367b4ff583f98c030297382296c7b272bfe16be0084f7db572856c613/authlib-1.9.12-py2.py3-none-any.whl", hash = "sha256:a280b16ca395aedf037c8e0137349f2302369a8f0b07b66cf184c9b10f7108e0", size = 267995, upload-time = "2026-12-16T13:43:15.287Z" },
+    { url = "https://files.pythonhosted.org/packages/9c/a2/eac4b72d1519d48490ad74bf1132321301331d861677efbb8153f29e65f2/authlib-1.10.0-py3-none-any.whl", hash = "sha256:6bd720624b7c8ff9ac2bf31ef88d7e957be6f2f0feccea5062a0aae713abe701", size = 395457, upload-time = "2026-12-21T21:01:42.621Z" },
 ]
 
 [[package]]
@@ -649,7 +649,7 @@ wheels = [
 
 [[package]]
 name = "django-stubs"
-version = "6.1.3"
+version = "6.1.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
@@ -657,9 +657,9 @@ dependencies = [
     { name = "types-pyyaml" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ff/8b/7526386c0ee5be4a8bb12796347eb9b260941d03be63f53a6fb2b5a6dfd2/django_stubs-6.1.3.tar.gz", hash = "sha256:ee74a2ac567dcfb99a135cc5d9f092ce9a56266b8b58431e608be1211a42f7a3", size = 348653, upload-time = "2026-12-05T18:38:21.022Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0b/c4/da3118ea49eca82611b082d04661f4d207bd92e09b4a5ccc9d920c9acaba/django_stubs-6.1.4.tar.gz", hash = "sha256:e9ef202ef2307100f4c5fe3ff56bfe3b8b44d426ea2b74fb5f0556f011b14a49", size = 352255, upload-time = "2026-12-25T12:07:53.316Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/04/47/9da25128418f78b87bffc5559340391d4377a9e9de6b4177794306828d1a/django_stubs-6.1.3-py3-none-any.whl", hash = "sha256:e23bc1b9e700817d1f369bfea62016c55c1d9ad7bc9ba73d3a21fc2008797816", size = 572723, upload-time = "2026-12-05T18:38:19.722Z" },
+    { url = "https://files.pythonhosted.org/packages/3b/00/809fa568c1fadd5810fd5407d4494516d4d3339f5554995bec99882b46b8/django_stubs-6.1.4-py3-none-any.whl", hash = "sha256:0bc0e534b6d78ea94f63929664b231f12eb1915e36cf81a6ebfa9bcaad12b16f", size = 576364, upload-time = "2026-12-25T12:07:51.405Z" },
 ]
 
 [[package]]
@@ -715,7 +715,7 @@ wheels = [
 
 [[package]]
 name = "fastapi"
-version = "0.168.3"
+version = "0.168.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-doc" },
@@ -726,9 +726,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "typing-inspection" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/10/90/26e35edac22d795c259f9c54dc97c28a08b53ec03c35225bfc5426974341/fastapi-0.168.3.tar.gz", hash = "sha256:cf94ae7ed632d1aefcd67c57367eef87550e553be913298775648f731fcc6c02", size = 569014, upload-time = "2026-12-17T21:44:07.009Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/af/d7/01905eb5767d515e69ba920cb0d498ec5d7d496840b16a6a9619caa042a2/fastapi-0.168.5.tar.gz", hash = "sha256:7d3b4f4377ac398b9e5ccb4bce7aa51f59151b871c6589cb09d5f6ec13e49706", size = 574327, upload-time = "2026-12-25T15:27:15.002Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5e/96/f77bb3a0a3fdaa6877bbe4cebf2b9792e495a267c3ded1483fe73f296b58/fastapi-0.168.3-py3-none-any.whl", hash = "sha256:8e53f25ff06f116f30b2478938bce798b8456b2c0ae0d3ef91939ae423226fcb", size = 165471, upload-time = "2026-12-17T21:44:05.508Z" },
+    { url = "https://files.pythonhosted.org/packages/53/a8/a3e5c64bf73a47ed5dcaebffa8f870e141cb764cc77315a99f88cf3e2962/fastapi-0.168.5-py3-none-any.whl", hash = "sha256:2abdef5085a70245d5e87ba742ef791abf14417879a9cd4471192712b967df64", size = 167103, upload-time = "2026-12-25T15:27:13.228Z" },
 ]
 
 [[package]]
@@ -1049,11 +1049,11 @@ wheels = [
 
 [[package]]
 name = "markdown"
-version = "3.11.4"
+version = "3.11.5"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/1c/ff/8644daa33bfdf552c9cfec8d1fc2c690f57a347808f62c406ac6557329c2/markdown-3.11.4.tar.gz", hash = "sha256:c911a757f33d64a2578bed2d20c57e007b2aedd8a67bceabd593b31143d54ead", size = 505340, upload-time = "2026-11-25T16:26:12.029Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5e/95/13b149762bf89b86124cb1938b248dcc7419b6bd0fedc4383704d61fac75/markdown-3.11.5.tar.gz", hash = "sha256:83f67474e06186dd2e60ff10c324dcdb90342479a83d9d16413b39ab3e4899d8", size = 515751, upload-time = "2026-12-25T01:29:02.324Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/61/54/188fcc228c71a4ae33244008af08c2e7b1945b657390f56d82dfbe4059f0/markdown-3.11.4-py3-none-any.whl", hash = "sha256:2e30b19cead1968f391206e184ca67dfe6805c2eb8f383fb07b4dc90f8288075", size = 119551, upload-time = "2026-11-25T16:26:10.692Z" },
+    { url = "https://files.pythonhosted.org/packages/90/c6/a60b9c563fac91489ec9c90b325ae2c375716dc84b84702bfad71c35d85a/markdown-3.11.5-py3-none-any.whl", hash = "sha256:4bf779938bcae68e41a4dafe94d1162e15ceb29ef2812d2507642c82bc608151", size = 123864, upload-time = "2026-12-25T01:29:01.239Z" },
 ]
 
 [[package]]
@@ -2271,7 +2271,7 @@ docs = [
 
 [package.metadata]
 requires-dist = [
-    { name = "authlib", marker = "extra == 'oidc'", specifier = ">=1.9.11" },
+    { name = "authlib", marker = "extra == 'oidc'", specifier = ">=1.10.0" },
     { name = "joserfc", marker = "extra == 'oidc'", specifier = ">=1.8.0" },
     { name = "pyjwt", extras = ["crypto"], marker = "extra == 'oidc'", specifier = ">=2.15.1" },
     { name = "redis", marker = "extra == 'redis'", specifier = ">=8.2.0" },
@@ -2448,8 +2448,8 @@ requires-dist = [
     { name = "httpx", marker = "extra == 'resilience'", specifier = ">=0.28" },
     { name = "jinja2", marker = "extra == 'all'", specifier = ">=3.1.6" },
     { name = "jinja2", marker = "extra == 'templates'", specifier = ">=3.1.6" },
-    { name = "markdown", marker = "extra == 'all'", specifier = ">=3.11.4" },
-    { name = "markdown", marker = "extra == 'markdown'", specifier = ">=3.11.4" },
+    { name = "markdown", marker = "extra == 'all'", specifier = ">=3.11.5" },
+    { name = "markdown", marker = "extra == 'markdown'", specifier = ">=3.11.5" },
     { name = "markdown-it-py", marker = "extra == 'all'", specifier = ">=3.0" },
     { name = "markdown-it-py", marker = "extra == 'markdown'", specifier = ">=3.0" },
     { name = "opentelemetry-instrumentation-logging", marker = "extra == 'all'", specifier = ">=0.64b0" },
@@ -2669,7 +2669,7 @@ provides-extras = ["drf", "transfer", "fixtures", "oidc", "redis", "celery", "op
 [package.metadata.requires-dev]
 dev = [
     { name = "assertpy", specifier = ">=2.36.0" },
-    { name = "django-stubs", specifier = ">=6.1.3" },
+    { name = "django-stubs", specifier = ">=6.1.4" },
     { name = "opentelemetry-sdk", specifier = ">=1.45.3" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.5" },
     { name = "pyright", specifier = ">=1.1.411" },
@@ -2742,7 +2742,7 @@ docs = [
 [package.metadata]
 requires-dist = [
     { name = "assertpy", marker = "extra == 'testing'", specifier = ">=2.36.0" },
-    { name = "fastapi", specifier = ">=0.165.1" },
+    { name = "fastapi", specifier = ">=0.168.5" },
     { name = "httpx", marker = "extra == 'testing'", specifier = ">=0.29.0" },
     { name = "opentelemetry-instrumentation-fastapi", specifier = ">=0.65b0" },
     { name = "pytest", marker = "extra == 'testing'", specifier = ">=9.1.1" },
